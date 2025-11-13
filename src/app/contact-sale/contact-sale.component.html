@@ -1,0 +1,155 @@
+<div class="contact-page">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Contact Sales</mat-card-title>
+      <mat-card-subtitle>Get in touch with our team</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="intro-text">
+        <p>Develop across all platforms. Learn one way to build your schedules.</p>
+        <p>
+          Speed & Performance: Achieve maximum speed with our reports based on Angular, Syncfusion, Java and Spring.
+        </p>
+      </div>
+
+      <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit()">
+        <!-- Email Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" required />
+          @if (contactForm.controls.email.hasError('required') && contactForm.controls.email.touched) {
+            <mat-error>Email is required.</mat-error>
+          }
+          @if (contactForm.controls.email.hasError('email') && contactForm.controls.email.touched) {
+            <mat-error>Invalid email format.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- First Name Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>First Name</mat-label>
+          <input matInput formControlName="firstName" required />
+          @if (contactForm.controls.firstName.hasError('required') && contactForm.controls.firstName.touched) {
+            <mat-error>First name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Last Name Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Last Name</mat-label>
+          <input matInput formControlName="lastName" required />
+          @if (contactForm.controls.lastName.hasError('required') && contactForm.controls.lastName.touched) {
+            <mat-error>Last name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Company Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Company</mat-label>
+          <input matInput formControlName="company" />
+        </mat-form-field>
+
+        <!-- Hosting Type Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Hosting Type</mat-label>
+          <mat-select formControlName="cloudHosted">
+            <mat-option value="publicCloud">Cloud</mat-option>
+            <mat-option value="onPremise">On Premise</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Message Field -->
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Message</mat-label>
+          <textarea matInput formControlName="message" rows="4" required></textarea>
+          @if (contactForm.controls.message.hasError('required') && contactForm.controls.message.touched) {
+            <mat-error>Message is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- CAPTCHA Section -->
+        <div class="captcha-section">
+          <div class="captcha-display">
+            <span class="captcha-text">{{ captchaText }}</span>
+            <button type="button" mat-icon-button (click)="generateCaptcha()" title="Generate new CAPTCHA">
+              <mat-icon>refresh</mat-icon>
+            </button>
+          </div>
+          
+          <mat-form-field appearance="fill" class="form-field">
+            <mat-label>Type the characters above</mat-label>
+            <input 
+              matInput 
+              formControlName="captcha"
+              (input)="verifyCaptcha()"
+              required />
+            @if (contactForm.controls.captcha.hasError('required') && contactForm.controls.captcha.touched) {
+              <mat-error>CAPTCHA is required</mat-error>
+            }
+          </mat-form-field>
+
+          @if (contactForm.controls.captcha.value && !captchaVerified) {
+            <div class="captcha-error">
+              <mat-icon>error</mat-icon>
+              CAPTCHA verification failed. Please try again.
+            </div>
+          }
+          
+          @if (captchaVerified) {
+            <div class="captcha-success">
+              <mat-icon>check_circle</mat-icon>
+              CAPTCHA verified successfully!
+            </div>
+          }
+        </div>
+
+        <!-- Success and Loading Messages -->
+        @if (successMessage) {
+          <div class="alert alert-success" role="alert">
+            <div class="alert-content">
+              <mat-icon>check_circle</mat-icon>
+              <span class="alert-text">{{ successMessage }}</span>
+              <button class="alert-close" (click)="successMessage = ''" type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (isLoading) {
+          <div class="alert alert-info" role="alert">
+            <div class="alert-content">
+              <mat-icon>schedule</mat-icon>
+              <span class="alert-text">Sending your message, please wait...</span>
+            </div>
+          </div>
+        }
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            mat-button 
+            type="button"
+            (click)="onCancel()">
+            Cancel
+          </button>
+          <button 
+            mat-raised-button 
+            color="primary"
+            type="submit" 
+            [disabled]="!canSubmit()">
+            @if (isLoading) {
+              <span class="btn-loading">
+                <span class="spinner"></span>
+                Sending...
+              </span>
+            } @else {
+              Send Message
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,63 @@
+<ejs-chart 
+  id="chart" 
+
+    [primaryXAxis]="primaryXAxis" 
+    [primaryYAxis]="primaryYAxis"
+    [zoomSettings]="zoomSettings"
+    [tooltip]="tooltipSettings"
+    [legendSettings]="legendSettings"
+    title="Project Quantities Comparison"
+    >
+  
+  <e-series-collection>
+    <!-- Target Equipment Qty -->
+    <e-series 
+      type="Column" 
+      [dataSource]="objectData" 
+      xName="WBS_NAME" 
+      yName="TARGET_EQUIP_QTY" 
+      name="Target Equipment Qty"
+      [columnWidth]="0.2">
+    </e-series>
+
+    <!-- Actual Equipment Qty -->
+    <e-series 
+      type="Column" 
+      [dataSource]="objectData" 
+      xName="WBS_NAME" 
+      yName="ACT_EQUIP_QTY" 
+      name="Actual Equipment Qty"
+      [columnWidth]="0.2">
+    </e-series>
+
+    <!-- Target Work Qty -->
+    <e-series 
+      type="Column" 
+      [dataSource]="objectData" 
+      xName="WBS_NAME" 
+      yName="TARGET_WORK_QTY" 
+      name="Target Work Qty"
+      [columnWidth]="0.2">
+    </e-series>
+
+    <!-- Actual Work Qty -->
+    <e-series 
+      type="Column" 
+      [dataSource]="objectData" 
+      xName="WBS_NAME" 
+      yName="ACT_WORK_QTY" 
+      name="Actual Work Qty"
+      [columnWidth]="0.2">
+    </e-series>
+  </e-series-collection>
+</ejs-chart>
+
+<!-- {
+    "WBS_NAME": "Baytown, TX - Refuel Outage",
+    "TARGET_EQUIP_QTY": 0,
+    "ACT_WORK_QTY": 0,
+    "WBS_SHORT_NAME": "NRG00870RFO",
+    "TASK_CODE": "FO20006B",
+    "ACT_EQUIP_QTY": 0,
+    "TARGET_WORK_QTY": 4.4
+  } -->

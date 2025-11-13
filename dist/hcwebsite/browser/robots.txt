@@ -1,0 +1,6 @@
+# Allow all crawlers to index the site
+User-agent: *
+Disallow:
+
+# Sitemap location
+Sitemap: https://www.project-management-services.com/sitemap.xml

@@ -1,0 +1,82 @@
+<div class="timesheet-container">
+  <div class="timesheet-header">
+    <h1>Timesheet</h1>
+    <p class="username">Welcome, {{ username }}</p>
+  </div>
+
+  <div class="week-navigation">
+    <button class="btn-nav" (click)="previousWeek()">← Previous Week</button>
+    <div class="week-display">{{ getWeekRange() }}</div>
+    <button class="btn-nav" (click)="nextWeek()">Next Week →</button>
+  </div>
+
+  <div class="code-section">
+    <button class="btn-add-code" (click)="openCodeSelector()">+ Add Project Code</button>
+  </div>
+
+  <div class="timesheet-grid">
+    <div class="grid-header">
+      <div class="header-cell code-header">Project Code</div>
+      <div class="header-cell day-header" *ngFor="let date of weekDates; let i = index">
+        <div class="day-name">{{ daysOfWeek[i] }}</div>
+        <div class="day-date">{{ formatDate(date) }}</div>
+      </div>
+      <div class="header-cell total-header">Total</div>
+      <div class="header-cell action-header"></div>
+    </div>
+
+    <div class="grid-row" *ngFor="let entry of weekEntries; let idx = index">
+      <div class="cell code-cell">{{ entry.code }}</div>
+      <div class="cell hours-cell" *ngFor="let day of daysOfWeek">
+        <input
+          type="number"
+          [(ngModel)]="entry.hours[day]"
+          min="0"
+          max="14"
+          step="0.5"
+          class="hours-input"
+          [class.invalid]="isDayInvalid(day)"
+          placeholder="0"
+        />
+      </div>
+      <div class="cell total-cell">{{ getEntryTotal(entry) }}</div>
+      <div class="cell action-cell">
+        <button class="btn-remove" (click)="removeEntry(idx)" title="Remove">×</button>
+      </div>
+    </div>
+
+    <div class="grid-day-totals">
+      <div class="cell total-label">Day Total:</div>
+      <div class="cell day-total" *ngFor="let day of daysOfWeek" [class.invalid]="isDayInvalid(day)">
+        {{ getDayTotal(day) }}
+      </div>
+      <div class="cell grand-total">{{ getTotalHours() }}</div>
+      <div class="cell"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-submit" (click)="onSubmit()" [disabled]="!isFormValid()">Submit Timesheet</button>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showCodeSelector" (click)="closeCodeSelector()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Select Project Code</h2>
+      <button class="btn-close" (click)="closeCodeSelector()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="code-list">
+        <div
+          class="code-item"
+          *ngFor="let code of availableCodes"
+          (click)="selectCode(code)"
+        >
+          <div class="code-name">{{ code.name }}</div>
+          <div class="code-description">{{ code.description }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

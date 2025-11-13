@@ -1,0 +1,100 @@
+@if(isFetching())
+{
+    <h3>Loading data....</h3>
+    <mat-spinner></mat-spinner>
+}
+@else {
+    <h3>You can sort, group, filter</h3>
+    <ejs-grid #nonEditableGrid [dataSource]="objectData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"   
+            allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [autoFit]="true" [frozenRows]="1">
+        <e-columns >
+            <e-column field = 'WBS_ID' headerText = 'WBS ID' [autoFit]="true"></e-column>
+            <e-column field = 'PARENT_WBS_ID' headerText = 'PARENT WBS ID' [autoFit]="true"></e-column>
+            <e-column field = 'PROJ_ID' headerText = 'PROJ ID' [autoFit]="true"></e-column>
+            <e-column field = 'PROJ_NODE_FLAG' headerText = 'PROJ NODE FLAG' [autoFit]="true"></e-column>
+            <e-column field = 'PROJECT_FLAG' headerText = 'PROJECT FLAG' [autoFit]="true"></e-column>
+            <e-column field = 'WBS_SHORT_NAME' headerText = 'WBS SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'WBS_NAME' headerText = 'WBS NAME' [autoFit]="true"></e-column>
+            <e-column field = 'TASK_NAME' headerText = 'TASK NAME' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_START_DATE' headerText = 'TARGET START DATE' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_END_DATE' headerText = 'TARGET END DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_START_DATE' headerText = 'ACT START DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_END_DATE' headerText = 'ACT END DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_WORK_QTY' headerText = 'ACT WORK QTY' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_EQUIP_QTY' headerText = 'TARGET EQUIP QTY' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_WORK_QTY' headerText = 'TARGET WORK QTY' [autoFit]="true"></e-column>
+            <e-column field = 'OVERTIME' headerText = 'OVERTIME' [autoFit]="true"></e-column>
+            <e-column field = 'ACTUAL_QTY' headerText = 'ACTUAL QTY' [autoFit]="true"></e-column>
+            <e-column field = 'COST_PER_QTY' headerText = 'COST PER QTY' [autoFit]="true"></e-column>
+            <e-column field = 'PEND_ACT_OT_QTY' headerText = 'PEND ACT OT QTY' [autoFit]="true"></e-column>
+            <e-column field = 'PEND_COMPLETE_PCT' headerText = 'PEND COMPLETE PCT' [autoFit]="true"></e-column>
+            <e-column field = 'RSRC_NAME' headerText = 'RSRC NAME' [autoFit]="true"></e-column>
+            <e-column field = 'RSRC_SHORT_NAME' headerText = 'RSRC SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_DESCR' headerText = 'ROLE DESCR' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_SHORT_NAME' headerText = 'ROLE SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_NAME' headerText = 'ROLE NAME' [autoFit]="true"></e-column>
+        </e-columns>
+    </ejs-grid>
+
+    <h3>On this part it is allowed to change the data</h3>
+    <ejs-grid #editableGrid [dataSource]="objectData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true" [editSettings]="editSettings"
+    [toolbar]="toolbar" allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" 
+    [allowExcelExport]="true" (toolbarClick)="toolbarClick($event)" height="315px" [frozenRows]="0">
+        <e-columns>
+            <e-column field = 'WBS_ID' headerText = 'WBS ID' [autoFit]="true"></e-column>
+            <e-column field = 'PARENT_WBS_ID' headerText = 'PARENT WBS ID' [autoFit]="true"></e-column>
+            <e-column field = 'PROJ_ID' headerText = 'PROJ ID' [autoFit]="true"></e-column>
+            <e-column field = 'PROJ_NODE_FLAG' headerText = 'PROJ NODE FLAG' [autoFit]="true"></e-column>
+            <e-column field = 'PROJECT_FLAG' headerText = 'PROJECT FLAG' [autoFit]="true"></e-column>
+            <e-column field = 'WBS_SHORT_NAME' headerText = 'WBS SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'WBS_NAME' headerText = 'WBS NAME' [autoFit]="true"></e-column>
+            <e-column field = 'TASK_NAME' headerText = 'TASK NAME' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_START_DATE' headerText = 'TARGET START DATE' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_END_DATE' headerText = 'TARGET END DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_START_DATE' headerText = 'ACT START DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_END_DATE' headerText = 'ACT END DATE' [autoFit]="true"></e-column>
+            <e-column field = 'ACT_WORK_QTY' headerText = 'ACT WORK QTY' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_EQUIP_QTY' headerText = 'TARGET EQUIP QTY' [autoFit]="true"></e-column>
+            <e-column field = 'TARGET_WORK_QTY' headerText = 'TARGET WORK QTY' [autoFit]="true"></e-column>
+            <e-column field = 'OVERTIME' headerText = 'OVERTIME' [autoFit]="true"></e-column>
+            <e-column field = 'ACTUAL_QTY' headerText = 'ACTUAL QTY' [autoFit]="true"></e-column>
+            <e-column field = 'COST_PER_QTY' headerText = 'COST PER QTY' [autoFit]="true"></e-column>
+            <e-column field = 'PEND_ACT_OT_QTY' headerText = 'PEND ACT OT QTY' [autoFit]="true"></e-column>
+            <e-column field = 'PEND_COMPLETE_PCT' headerText = 'PEND COMPLETE PCT' [autoFit]="true"></e-column>
+            <e-column field = 'RSRC_NAME' headerText = 'RSRC NAME' [autoFit]="true"></e-column>
+            <e-column field = 'RSRC_SHORT_NAME' headerText = 'RSRC SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_DESCR' headerText = 'ROLE DESCR' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_SHORT_NAME' headerText = 'ROLE SHORT NAME' [autoFit]="true"></e-column>
+            <e-column field = 'ROLE_NAME' headerText = 'ROLE NAME' [autoFit]="true"></e-column>
+        </e-columns>
+        <e-aggregates>
+            <e-aggregate>
+                <e-columns>
+                <e-column field="ACT_WORK_QTY" type="sum">
+                    <ng-template #footerTemplate let-data>
+                    Sum: {{data.sum}}
+                    </ng-template>
+                </e-column>
+                </e-columns>
+            </e-aggregate>
+        </e-aggregates>
+    </ejs-grid>    
+}
+
+<style>
+    /* Custom CSS for header height */
+    .e-grid .e-headercontent .e-headercell {
+        height: auto !important;
+        padding: 8px !important;
+    }
+    
+    /* Make headers visually distinct */
+    .e-grid .e-headercontent .e-headercell {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    /* Freeze header style */
+   
+</style>

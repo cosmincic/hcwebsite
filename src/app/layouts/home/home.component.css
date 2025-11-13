@@ -1,0 +1,304 @@
+/* Colors: dirty white and greys */
+:root {
+  --bg-dirty: #f6f5f3;   /* dirty white background */
+  --panel: #777673;      /* light grey panel */
+  --muted: #424141;      /* medium grey text */
+  --text: #222222;       /* main body text */
+  --card-shadow: rgba(0,0,0,0.06);
+}
+
+/* Page wrapper ensures footer sits after content */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-dirty);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* HERO */
+.hero-section {
+  width: 100%;
+  background: linear-gradient(180deg, var(--bg-dirty) 0%, #f1f0ee 100%);
+  padding: 64px 16px;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.02);
+  text-align: center;
+}
+
+.hero-overlay {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero-content {
+  display: inline-block;
+  max-width: 880px;
+  text-align: center;
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.hero-subtitle {
+  margin: 0 0 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* CTA primary button */
+.cta-button {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid #e1e0de;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.main-content {
+  flex: 1 0 auto;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+/* FEATURES */
+.features-section {
+  margin-top: 8px;
+}
+
+.section-title {
+  font-size: 20px;
+  margin: 0 0 12px;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 18px;
+}
+
+.feature-card {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 6px 18px var(--card-shadow);
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.feature-icon {
+  margin-bottom: 12px;
+  color: var(--muted);
+  display: inline-flex;
+}
+
+/* Titles now grey */
+.feature-card h3 {
+  margin: 6px 0 8px;
+  font-size: 16px;
+  color: var(--muted);   /* changed from var(--text) to var(--muted) */
+  font-weight: 600;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* CTA Section */
+.cta-section {
+  background: linear-gradient(180deg, #fbfbfa 0%, var(--bg-dirty) 100%);
+  border-radius: 12px;
+  padding: 56px 20px;
+  margin-top: 28px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  text-align: center;
+}
+
+.cta-content h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.cta-content p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* secondary CTA button */
+.cta-button-secondary {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid #e6e5e3;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Stats section */
+.stats-section {
+  margin-top: 28px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.stat-item {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 10px var(--card-shadow);
+}
+
+.stat-number {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Footer */
+.site-footer {
+  background: #e8e7e5;
+  padding: 22px 0;
+  margin-top: 32px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------------------
+   RESPONSIVE RULES
+   --------------------- */
+@media (max-width: 1024px) {
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 40px 12px;
+  }
+
+  .hero-title {
+    font-size: 22px;
+  }
+
+  .section-title {
+    text-align: center;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .feature-card {
+    min-height: auto;
+    padding: 16px;
+  }
+
+  .cta-section {
+    margin-top: 20px;
+    padding: 28px 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .container {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* existing styles remain above this section */
+
+/* Make feature cards act like buttons */
+.feature-card {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 6px 18px var(--card-shadow);
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: 1px solid transparent;
+}
+
+/* Hover & focus: subtle lift and border highlight */
+.feature-card:hover,
+.feature-card:focus {
+  transform: translateY(-4px);
+  border-color: #d0cfcd;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  background: #f9f8f7;
+}
+
+/* When pressing (active) */
+.feature-card:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+/* Keep the muted greys */
+.feature-card h3 {
+  margin: 6px 0 8px;
+  font-size: 16px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}

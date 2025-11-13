@@ -1,0 +1,74 @@
+.footer {
+  background: linear-gradient(135deg, #495057 0%, #6c757d 100%);
+  color: white;
+  margin-top: auto;
+  border-top: 4px solid #6c757d;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.footer-content {
+  text-align: center;
+}
+
+.company-info {
+  margin-bottom: 25px;
+}
+
+.company-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: white;
+  letter-spacing: 0.5px;
+}
+
+.contact-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.contact-info:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.contact-info svg {
+  color: #adb5bd;
+}
+
+.footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-bottom p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 768px) {
+  .footer-container {
+    padding: 30px 20px;
+  }
+
+  .company-name {
+    font-size: 1.1rem;
+  }
+
+  .contact-info {
+    font-size: 1rem;
+  }
+}

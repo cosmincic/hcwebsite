@@ -1,0 +1,78 @@
+import { Routes } from '@angular/router';
+import { BodycComponent } from './layouts/body/bodyc/bodyc.component';
+import { P6eppmComponent } from './p6eppmreports/p6eppm.component';
+import { PivotReportsComponent } from './p6eppmreports/pivotreports/pivot-reports/pivot-reports.component';
+import { GridReportsP6Component } from './p6eppmreports/gridreports/grid-reports-p6/grid-reports-p6.component';
+import { ChartQtyComponent } from './p6eppmreports/chartsreport/chart-qty/chart-qty.component';
+import { ContactSaleComponent } from './contact-sale/contact-sale.component';
+import { P6eppmtechnicalsupportComponent } from './layouts/p6eppmtechnicalsupport/p6eppmtechnicalsupport.component';
+import { P6eppmIntegrationComponent } from './p6eppm-integration/p6eppm-integration.component';
+import { TimeLoginComponent } from './time-app/time-login/time-login.component';
+import { TimeHoursComponent } from './time-app/time-hours/time-hours.component';
+import { HomeComponent } from './layouts/home/home.component';
+
+
+
+
+export const routes: Routes = [
+    {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full'
+    },
+    {
+        path: 'home',
+        component: HomeComponent
+    },
+    {
+        path: 'products',
+        component: BodycComponent
+    },
+    {
+        path: 'contact',
+        component: ContactSaleComponent
+    },
+  
+    {
+        path: 'p6-reports',
+        component: P6eppmComponent,
+    },
+    {
+        path: 'p6-grid-reports',
+        // component: GridReportsP6Component
+            loadComponent: () => import('./p6eppmreports/gridreports/grid-reports-p6/grid-reports-p6.component').then(grid => grid.GridReportsP6Component)
+    },
+    {
+        path: 'p6-pivot-reports',
+        component: PivotReportsComponent
+    },
+    {
+        path: 'p6-chart-report-compareunits',
+        component: ChartQtyComponent
+    },
+    {
+        path: 'contact',
+        component: ContactSaleComponent
+    },
+    {
+        path: 'p6-eppm-technical-support',
+        component: P6eppmtechnicalsupportComponent
+    },
+    {
+        path: 'p6eppm-integration',
+        component: P6eppmIntegrationComponent
+    },
+    {
+        path: 'time-app',
+        component: TimeLoginComponent
+    },
+    { 
+        path: 'timesheet', 
+        component: TimeHoursComponent 
+    },
+    {
+        path: '**',
+        component: HomeComponent
+    },
+    
+];

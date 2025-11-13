@@ -1,0 +1,97 @@
+<div class="container-fluid main-container">
+  <div class="left-panel">
+    <div>
+      <h2>EPPM Analytics Dashboard</h2>
+      <h3>
+        Our reports leverage modern Angular UI components designed for performance - lightweight, responsive, 
+        modular and optimized for all devices.
+      </h3>
+      <h3>
+        Visualizing project data directly from your Primavera P6 EPPM database with real-time connectivity 
+        to the sample dataset provided with P6 EPPM installations.
+      </h3>
+      <hr class="d-sm-none">
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>Reports</h2>
+          <ul class="feature-list">
+            <li>Optimized for rapid data loading and display</li>
+            <li>Multiple customization options</li>
+            <li>Real-time data refresh capabilities</li>
+          </ul>
+          <button class="btn btn-report mt-2" (click)="navigateToGridReports()">Explore Reports</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>Pivot Analytics</h2>
+          <ul class="feature-list">
+            <li>Dynamic grouping and filtering</li>
+            <li>Customizable report layouts</li>
+            <li>Drill-down capabilities</li>
+          </ul>
+          <button class="btn btn-report mt-2" (click)="navigateToPivotReports()">View Analytics</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>Visual Charts</h2>
+          <ul class="feature-list">
+            <li>Interactive data visualization</li>
+            <li>Multiple chart types</li>
+            <li>Export to image/PDF</li>
+          </ul>
+          <button class="btn btn-report mt-2" (click)="navigateToChartReports()">See Visualizations</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>P6 EPPM Technical Support</h2>
+          <ul class="feature-list">
+            <li>High-level project metrics</li>
+            <li>Status indicators</li>
+            <li>Key performance indicators</li>
+          </ul>
+          <button class="btn btn-report mt-2" >View Summary</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>Resource Analysis</h2>
+          <ul class="feature-list">
+            <li>Resource allocation</li>
+            <li>Utilization metrics</li>
+            <li>Capacity planning</li>
+          </ul>
+          <button class="btn btn-report mt-2" (click)="navigateToPivotReports()">Analyze Resources</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="report-card">
+          <h2>Schedule Trends</h2>
+          <ul class="feature-list">
+            <li>Historical performance</li>
+            <li>Variance analysis</li>
+            <li>Forecast modeling</li>
+          </ul>
+          <button class="btn btn-report mt-2" (click)="navigateToPivotReports()">Track Trends</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<router-outlet></router-outlet>

@@ -1,0 +1,25 @@
+<section>
+  <h3>FIELD LIST</h3>
+  <ejs-pivotview
+    #pivotview1
+    id="PivotView1"
+    height="400px"
+    width="100%"
+    [dataSourceSettings]="dataSourceSettings1"
+    showFieldList="true">
+  </ejs-pivotview>
+</section>
+
+<!-- GROUPING SETTINGS Section -->
+<section style="margin-top: 50px;">
+  <h3>GROUPING SETTINGS</h3>
+  <ejs-pivotview
+    #pivotview2
+    id="PivotView2"
+    height="400px"
+    width="100%"
+    [dataSourceSettings]="dataSourceSettings2"
+    [showGroupingBar]="true"
+    [allowGrouping]="true">
+  </ejs-pivotview>
+</section>

@@ -1,0 +1,11 @@
+#chart-container {
+  height: 100vh;       /* Full viewport height */
+  width: 100%;         /* Full width */
+  overflow: auto;      /* Enables scrollbars if content overflows */
+}
+
+/* Syncfusion chart element */
+.e-chart {
+  height: 100% !important;
+  width: 100% !important;
+}
