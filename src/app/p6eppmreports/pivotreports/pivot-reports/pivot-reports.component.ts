@@ -2,10 +2,11 @@ import { Component } from '@angular/core';
 import { DataManager, WebApiAdaptor } from '@syncfusion/ej2-data'
 import { PivotViewAllModule, PivotFieldListAllModule, FieldListService, GroupingBarService } from '@syncfusion/ej2-angular-pivotview';
 import { ReportsServiceService } from '../../psreportservices/reports-service.service';
+import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-component.component';
 @Component({
   selector: 'app-reports',
   imports: [PivotViewAllModule,
-        PivotFieldListAllModule, ],
+        PivotFieldListAllModule, SeoMetaComponentComponent,],
   providers: [FieldListService, GroupingBarService],
 
   templateUrl: './pivot-reports.component.html',

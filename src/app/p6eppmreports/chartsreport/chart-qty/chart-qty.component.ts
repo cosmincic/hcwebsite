@@ -3,13 +3,15 @@ import { ChartModule, ChartAllModule, ColumnSeriesService, ZoomService, BarSerie
 import { CategoryService, LegendService, TooltipService } from '@syncfusion/ej2-angular-charts';
 import { DataLabelService, LineSeriesService} from '@syncfusion/ej2-angular-charts';
 import { ReportsServiceService } from '../../psreportservices/reports-service.service';
+import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-component.component';
 
 
 @Component({
   selector: 'app-chart-qty',
   imports: [ChartModule,
            ChartAllModule,
-          AccumulationChartModule],
+          AccumulationChartModule,
+         SeoMetaComponentComponent],
   templateUrl: './chart-qty.component.html',
   providers: [DataLabelService,
             ColumnSeriesService,  // ✅ correct for column chart

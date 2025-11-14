@@ -3,11 +3,12 @@ import { Component, DestroyRef, signal, ViewChild } from '@angular/core';
 import { EditSettings, EditSettingsModel, GridAllModule, GridComponent, PageSettingsModel, ToolbarItems } from '@syncfusion/ej2-angular-grids';
 import { ReportsServiceService } from '../../psreportservices/reports-service.service';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-component.component';
 
 
 @Component({
   selector: 'app-grid-reports-p6',
-  imports: [GridAllModule, MatProgressSpinnerModule],
+  imports: [GridAllModule, MatProgressSpinnerModule, SeoMetaComponentComponent],
   templateUrl: './grid-reports-p6.component.html',
   styleUrl: './grid-reports-p6.component.css'
 })
