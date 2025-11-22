@@ -10,6 +10,7 @@ import { P6eppmIntegrationComponent } from './p6eppm-integration/p6eppm-integrat
 import { TimeLoginComponent } from './time-app/time-login/time-login.component';
 import { TimeHoursComponent } from './time-app/time-hours/time-hours.component';
 import { HomeComponent } from './layouts/home/home.component';
+import { ProjectManagementBlogComponent } from './layouts/project-management-blog/project-management-blog.component';
 
 
 
@@ -69,6 +70,10 @@ export const routes: Routes = [
     { 
         path: 'timesheet', 
         component: TimeHoursComponent 
+    },
+    {
+        path: 'blog',
+        component: ProjectManagementBlogComponent
     },
     {
         path: '**',
