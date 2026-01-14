@@ -16,7 +16,7 @@ export class HomeComponent {
     this.router.navigate(['/products']);
   }
 
-  navigateTo() {
-    console.log('Feature clicked');
+  navigateTo(route: string) {
+    this.router.navigate([route]);
   }
 }
