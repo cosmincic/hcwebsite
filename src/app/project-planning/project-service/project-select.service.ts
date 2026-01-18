@@ -8,11 +8,17 @@ import { Observable } from 'rxjs';
 export class ProjectSelectService {
   private uploadUrl = 'http://localhost:8091/project-upload/upload';
 
+  // private ganttDataUrl = 'http://localhost:8091/project-upload/upload'; // Adjust if needed
+
   constructor(private http: HttpClient) { }
 
   uploadXerFile(file: File): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post(this.uploadUrl, formData);
+  }
+
+  getGanttData(): Observable<any> {
+    return this.http.get(this.uploadUrl);
   }
 }

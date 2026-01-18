@@ -330,7 +330,6 @@ import {
   beforeExport,
   beforePrint,
   beforeResize,
-  blazorTemplatesReset,
   bulletChartMouseClick,
   calculateLegendShapes,
   calculateRect,
@@ -474,8 +473,8 @@ import {
   withInBounds,
   withInRange,
   zoomComplete
-} from "./chunk-PHDLZR5O.js";
-import "./chunk-OWJDVNVW.js";
+} from "./chunk-E6X5EHUM.js";
+import "./chunk-LVDKW6L4.js";
 import {
   ArrayBase,
   ComplexBase,
@@ -483,7 +482,8 @@ import {
   ComponentMixins,
   Template,
   setValue
-} from "./chunk-62GFR7AI.js";
+} from "./chunk-BCUDQ6GE.js";
+import "./chunk-7TO5VNR7.js";
 import {
   CommonModule
 } from "./chunk-IZRZTOA4.js";
@@ -510,8 +510,8 @@ import {
   ɵɵloadQuery,
   ɵɵqueryRefresh
 } from "./chunk-MVCAMCWA.js";
-import "./chunk-ISM5WLAM.js";
 import "./chunk-IC62NIWK.js";
+import "./chunk-ISM5WLAM.js";
 import {
   __decorate
 } from "./chunk-ZZ67MR3E.js";
@@ -1120,7 +1120,7 @@ MultiLevelLabelsDirective.ɵdir = ɵɵdefineDirective({
     return [];
   }, null);
 })();
-var input$s = ["border", "coefficient", "columnIndex", "crossesAt", "crossesInAxis", "crosshairTooltip", "description", "desiredIntervals", "edgeLabelPlacement", "enableAutoIntervalOnZooming", "enableScrollbarOnZooming", "enableTrim", "enableWrap", "interval", "intervalType", "isIndexed", "isInversed", "labelFormat", "labelIntersectAction", "labelPadding", "labelPlacement", "labelPosition", "labelRotation", "labelStyle", "lineBreakAlignment", "lineStyle", "logBase", "majorGridLines", "majorTickLines", "maximum", "maximumLabelWidth", "maximumLabels", "minimum", "minorGridLines", "minorTickLines", "minorTicksPerInterval", "multiLevelLabels", "name", "opposedPosition", "placeNextToAxisLine", "plotOffset", "plotOffsetBottom", "plotOffsetLeft", "plotOffsetRight", "plotOffsetTop", "rangePadding", "rowIndex", "scrollbarSettings", "skeleton", "skeletonType", "span", "startAngle", "startFromZero", "stripLines", "tabIndex", "tickPosition", "title", "titlePadding", "titleRotation", "titleStyle", "valueType", "visible", "zoomFactor", "zoomPosition"];
+var input$s = ["border", "coefficient", "columnIndex", "crossesAt", "crossesInAxis", "crosshairTooltip", "description", "desiredIntervals", "edgeLabelPlacement", "enableAutoIntervalOnZooming", "enableScrollbarOnZooming", "enableTrim", "enableWrap", "interval", "intervalType", "isIndexed", "isInversed", "labelFormat", "labelIntersectAction", "labelPadding", "labelPlacement", "labelPosition", "labelRotation", "labelStyle", "labelTemplate", "lineBreakAlignment", "lineStyle", "logBase", "majorGridLines", "majorTickLines", "maximum", "maximumLabelWidth", "maximumLabels", "minimum", "minorGridLines", "minorTickLines", "minorTicksPerInterval", "multiLevelLabels", "name", "opposedPosition", "placeNextToAxisLine", "plotOffset", "plotOffsetBottom", "plotOffsetLeft", "plotOffsetRight", "plotOffsetTop", "rangePadding", "rowIndex", "scrollbarSettings", "skeleton", "skeletonType", "span", "startAngle", "startFromZero", "stripLines", "tabIndex", "tickPosition", "title", "titlePadding", "titleRotation", "titleStyle", "valueType", "visible", "zoomFactor", "zoomPosition"];
 var outputs$B = [];
 var AxisDirective = class extends ComplexBase {
   constructor(viewContainerRef) {
@@ -1174,6 +1174,7 @@ AxisDirective.ɵdir = ɵɵdefineDirective({
     labelPosition: "labelPosition",
     labelRotation: "labelRotation",
     labelStyle: "labelStyle",
+    labelTemplate: "labelTemplate",
     lineBreakAlignment: "lineBreakAlignment",
     lineStyle: "lineStyle",
     logBase: "logBase",
@@ -1787,7 +1788,7 @@ IndicatorsDirective.ɵdir = ɵɵdefineDirective({
     return [];
   }, null);
 })();
-var inputs$8 = ["accessibility", "allowExport", "allowMultiSelection", "annotations", "axes", "background", "backgroundImage", "border", "chartArea", "columns", "crosshair", "currencyCode", "dataSource", "description", "enableAnimation", "enableAutoIntervalOnBothAxis", "enableCanvas", "enableExport", "enableHtmlSanitizer", "enablePersistence", "enableRtl", "enableSideBySidePlacement", "focusBorderColor", "focusBorderMargin", "focusBorderWidth", "height", "highlightColor", "highlightMode", "highlightPattern", "indicators", "isMultiSelect", "isTransposed", "legendSettings", "locale", "margin", "palettes", "primaryXAxis", "primaryYAxis", "rangeColorSettings", "rows", "selectedDataIndexes", "selectionMode", "selectionPattern", "series", "stackLabels", "subTitle", "subTitleStyle", "tabIndex", "theme", "title", "titleStyle", "tooltip", "useGroupingSeparator", "width", "zoomSettings"];
+var inputs$8 = ["accessibility", "allowExport", "allowMultiSelection", "annotations", "axes", "background", "backgroundImage", "border", "chartArea", "columns", "crosshair", "currencyCode", "dataSource", "description", "enableAnimation", "enableAutoIntervalOnBothAxis", "enableCanvas", "enableExport", "enableHtmlSanitizer", "enablePersistence", "enableRtl", "enableSideBySidePlacement", "focusBorderColor", "focusBorderMargin", "focusBorderWidth", "height", "highlightColor", "highlightMode", "highlightPattern", "indicators", "isMultiSelect", "isTransposed", "legendSettings", "locale", "margin", "noDataTemplate", "palettes", "primaryXAxis", "primaryYAxis", "rangeColorSettings", "rows", "selectedDataIndexes", "selectionMode", "selectionPattern", "series", "stackLabels", "subTitle", "subTitleStyle", "tabIndex", "theme", "title", "titleStyle", "tooltip", "useGroupingSeparator", "width", "zoomSettings"];
 var outputs$u = ["afterExport", "animationComplete", "annotationRender", "axisLabelClick", "axisLabelRender", "axisMultiLabelRender", "axisRangeCalculated", "beforeExport", "beforePrint", "beforeResize", "chartDoubleClick", "chartMouseClick", "chartMouseDown", "chartMouseLeave", "chartMouseMove", "chartMouseUp", "drag", "dragComplete", "dragEnd", "dragStart", "legendClick", "legendRender", "load", "loaded", "multiLevelLabelClick", "onZooming", "pointClick", "pointDoubleClick", "pointMove", "pointRender", "resized", "scrollChanged", "scrollEnd", "scrollStart", "selectionComplete", "seriesRender", "sharedTooltipRender", "textRender", "tooltipRender", "zoomComplete", "dataSourceChange"];
 var twoWays$8 = ["dataSource"];
 var ChartComponent = class ChartComponent2 extends Chart {
@@ -2327,6 +2328,7 @@ ChartComponent.ɵcmp = ɵɵdefineComponent({
     legendSettings: "legendSettings",
     locale: "locale",
     margin: "margin",
+    noDataTemplate: "noDataTemplate",
     palettes: "palettes",
     primaryXAxis: "primaryXAxis",
     primaryYAxis: "primaryYAxis",
@@ -2949,7 +2951,7 @@ AccumulationAnnotationsDirective.ɵdir = ɵɵdefineDirective({
     return [];
   }, null);
 })();
-var inputs$7 = ["accessibility", "allowExport", "annotations", "background", "backgroundImage", "border", "center", "centerLabel", "currencyCode", "dataSource", "enableAnimation", "enableBorderOnMouseMove", "enableExport", "enableHtmlSanitizer", "enablePersistence", "enableRtl", "enableSmartLabels", "focusBorderColor", "focusBorderMargin", "focusBorderWidth", "height", "highlightColor", "highlightMode", "highlightPattern", "isMultiSelect", "legendSettings", "locale", "margin", "selectedDataIndexes", "selectionMode", "selectionPattern", "series", "subTitle", "subTitleStyle", "theme", "title", "titleStyle", "tooltip", "useGroupingSeparator", "width"];
+var inputs$7 = ["accessibility", "allowExport", "annotations", "background", "backgroundImage", "border", "center", "centerLabel", "currencyCode", "dataSource", "enableAnimation", "enableBorderOnMouseMove", "enableExport", "enableHtmlSanitizer", "enablePersistence", "enableRtl", "enableSmartLabels", "focusBorderColor", "focusBorderMargin", "focusBorderWidth", "height", "highlightColor", "highlightMode", "highlightPattern", "isMultiSelect", "legendSettings", "locale", "margin", "noDataTemplate", "selectedDataIndexes", "selectionMode", "selectionPattern", "series", "subTitle", "subTitleStyle", "theme", "title", "titleStyle", "tooltip", "useGroupingSeparator", "width"];
 var outputs$r = ["afterExport", "animationComplete", "annotationRender", "beforeExport", "beforePrint", "beforeResize", "chartDoubleClick", "chartMouseClick", "chartMouseDown", "chartMouseLeave", "chartMouseMove", "chartMouseUp", "legendClick", "legendRender", "load", "loaded", "pointClick", "pointMove", "pointRender", "resized", "selectionComplete", "seriesRender", "textRender", "tooltipRender", "dataSourceChange"];
 var twoWays$7 = ["dataSource"];
 var AccumulationChartComponent = class AccumulationChartComponent2 extends AccumulationChart {
@@ -3102,6 +3104,7 @@ AccumulationChartComponent.ɵcmp = ɵɵdefineComponent({
     legendSettings: "legendSettings",
     locale: "locale",
     margin: "margin",
+    noDataTemplate: "noDataTemplate",
     selectedDataIndexes: "selectedDataIndexes",
     selectionMode: "selectionMode",
     selectionPattern: "selectionPattern",
@@ -5001,7 +5004,7 @@ StockChartIndicatorsDirective.ɵdir = ɵɵdefineDirective({
     return [];
   }, null);
 })();
-var inputs$3 = ["annotations", "axes", "background", "border", "chartArea", "crosshair", "dataSource", "enableCustomRange", "enablePeriodSelector", "enablePersistence", "enableRtl", "enableSelector", "exportType", "height", "indicatorType", "indicators", "isMultiSelect", "isSelect", "isTransposed", "legendSettings", "locale", "margin", "periods", "primaryXAxis", "primaryYAxis", "rows", "selectedDataIndexes", "selectionMode", "series", "seriesType", "stockEvents", "theme", "title", "titleStyle", "tooltip", "trendlineType", "width", "zoomSettings"];
+var inputs$3 = ["annotations", "axes", "background", "border", "chartArea", "crosshair", "dataSource", "enableCustomRange", "enablePeriodSelector", "enablePersistence", "enableRtl", "enableSelector", "exportType", "height", "indicatorType", "indicators", "isMultiSelect", "isSelect", "isTransposed", "legendSettings", "locale", "margin", "noDataTemplate", "periods", "primaryXAxis", "primaryYAxis", "rows", "selectedDataIndexes", "selectionMode", "series", "seriesType", "stockEvents", "theme", "title", "titleStyle", "tooltip", "trendlineType", "width", "zoomSettings"];
 var outputs$b = ["axisLabelRender", "beforeExport", "legendClick", "legendRender", "load", "loaded", "onZooming", "pointClick", "pointMove", "rangeChange", "selectorRender", "seriesRender", "stockChartMouseClick", "stockChartMouseDown", "stockChartMouseLeave", "stockChartMouseMove", "stockChartMouseUp", "stockEventRender", "tooltipRender", "dataSourceChange"];
 var twoWays$3 = ["dataSource"];
 var StockChartComponent = class StockChartComponent2 extends StockChart {
@@ -5339,6 +5342,7 @@ StockChartComponent.ɵcmp = ɵɵdefineComponent({
     legendSettings: "legendSettings",
     locale: "locale",
     margin: "margin",
+    noDataTemplate: "noDataTemplate",
     periods: "periods",
     primaryXAxis: "primaryXAxis",
     primaryYAxis: "primaryYAxis",
@@ -7605,7 +7609,6 @@ export {
   beforeExport,
   beforePrint,
   beforeResize,
-  blazorTemplatesReset,
   bulletChartMouseClick,
   calculateLegendShapes,
   calculateRect,

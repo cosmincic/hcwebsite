@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 export class BodycComponent {
     
     navigateToProjectUpload() {
-      this.router.navigate(['/project-upload']);
+      this.router.navigate(['/project-viewer']);
     }
 
     constructor (private readonly router: Router){}

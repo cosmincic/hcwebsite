@@ -10,7 +10,7 @@ import { PlanningComponentComponent } from "../planning-component/planning-compo
 })
 export class ProjectUploadComponent {
   selectedFile: File | null = null;
-  uploadStatus: string = '';
+  ganttData: Object[] = [];
 
   constructor(private projectService: ProjectSelectService) {}
 
@@ -20,12 +20,15 @@ export class ProjectUploadComponent {
 
   onUpload() {
     if (!this.selectedFile) {
-      this.uploadStatus = 'Please select a file.';
       return;
     }
     this.projectService.uploadXerFile(this.selectedFile).subscribe({
-      next: () => this.uploadStatus = 'Upload successful!',
-      error: () => this.uploadStatus = 'Upload failed.'
+      next: (response) => {
+        this.ganttData = response;
+      },
+      error: () => {
+        // handle error if needed
+      }
     });
   }
 }
