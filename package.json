@@ -6,7 +6,7 @@
     "start": "npx ng serve",
     "build": "npx ng build --configuration production",
     "watch": "npx ng build --watch --configuration development",
-    "test": "npx ng test"
+    "test": "npx ng test",
     "postinstall": "chmod +x ./node_modules/.bin/ng"
   },
   "private": true,
