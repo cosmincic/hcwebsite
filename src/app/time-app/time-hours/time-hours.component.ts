@@ -1,7 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+
+import { OnDestroy } from '@angular/core';
+import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 
 interface TimeEntry {
   code: string;
@@ -21,7 +20,7 @@ interface Code {
   templateUrl: './time-hours.component.html',
   styleUrls: ['./time-hours.component.css']
 })
-export class TimeHoursComponent implements OnInit {
+export class TimeHoursComponent implements OnInit, OnDestroy {
   currentWeekStart: Date = new Date();
   weekEntries: TimeEntry[] = [];
   showCodeSelector: boolean = false;
@@ -31,12 +30,34 @@ export class TimeHoursComponent implements OnInit {
 
   daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private seoService: SeoService) {}
 
   ngOnInit() {
+    const seoData: SEOData = {
+      title: 'Timesheet | Enter Project Hours',
+      description: 'Enter and track your project hours for the week. Use our timesheet tool to log work, manage codes, and keep your project data up to date.',
+      keywords: [
+        'timesheet',
+        'project hours',
+        'time tracking',
+        'work log',
+        'project management',
+        'enter hours',
+        'weekly timesheet'
+      ],
+      url: window.location.href,
+      author: 'Project Management Insights',
+      type: 'website'
+    };
+    this.seoService.setSEOData(seoData);
+    this.seoService.setCanonicalUrl(seoData.url);
     this.username = localStorage.getItem('currentUser') || 'User';
     this.setWeekStart(new Date());
     this.initializeWeekDates();
+  }
+
+  ngOnDestroy(): void {
+    this.seoService.clearSEOTags();
   }
 
   setWeekStart(date: Date) {

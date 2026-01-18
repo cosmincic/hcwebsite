@@ -1,7 +1,9 @@
-import { Component, Input } from '@angular/core';
+
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { GanttModule } from "@syncfusion/ej2-angular-gantt";
 import { environment } from '../../../../environment';
 import { registerLicense } from '@syncfusion/ej2-base';
+import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 registerLicense(environment.syncfusionLicenseKey);
 
 @Component({
@@ -10,7 +12,6 @@ registerLicense(environment.syncfusionLicenseKey);
   templateUrl: './planning-component.component.html',
   styleUrl: './planning-component.component.css'
 })
-export class PlanningComponentComponent {
   @Input() data: Object[] = [];
   public taskSettings: Object = {
     id: 'taskId',
@@ -21,5 +22,29 @@ export class PlanningComponentComponent {
     progress: 'progress',
     child: 'subtasks'
   };
-  // No service call here; data is provided by parent
+
+  constructor(private seoService: SeoService) {}
+
+  ngOnInit(): void {
+    const seoData: SEOData = {
+      title: 'Project Planning Gantt Chart | Oracle Primavera',
+      description: 'Visualize and manage your project tasks with our interactive Gantt chart, fully integrated with Oracle Primavera project data.',
+      keywords: [
+        'Gantt chart',
+        'project planning',
+        'Primavera integration',
+        'task management',
+        'project visualization'
+      ],
+      url: window.location.href,
+      author: 'Project Management Insights',
+      type: 'website'
+    };
+    this.seoService.setSEOData(seoData);
+    this.seoService.setCanonicalUrl(seoData.url);
+  }
+
+  ngOnDestroy(): void {
+    this.seoService.clearSEOTags();
+  }
 }

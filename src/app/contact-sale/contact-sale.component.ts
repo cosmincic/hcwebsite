@@ -1,4 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+// ...existing code...
+import { SeoService, SEOData } from '../layouts/project-management-blog/seo.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -27,9 +29,11 @@ import { EmailMessageService, EmailResponse } from './email-message.service';
   templateUrl: './contact-sale.component.html',
   styleUrls: ['./contact-sale.component.css']
 })
-export class ContactSaleComponent implements OnInit {
+export class ContactSaleComponent implements OnInit, OnDestroy {
   private readonly emailService = inject(EmailMessageService);
   private readonly router = inject(Router);
+
+  constructor(private seoService: SeoService) {}
 
   successMessage: string = '';
   isLoading: boolean = false;
@@ -49,7 +53,29 @@ export class ContactSaleComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const seoData: SEOData = {
+      title: 'Contact Sales | Project Management Solutions',
+      description: 'Contact our sales team for Oracle Primavera P6 EPPM solutions, integrations, and expert support. Get a personalized quote or request more information about our project management tools.',
+      keywords: [
+        'contact sales',
+        'project management contact',
+        'Oracle Primavera sales',
+        'P6 EPPM support',
+        'project management solutions',
+        'enterprise project management',
+        'request quote'
+      ],
+      url: window.location.href,
+      author: 'Project Management Insights',
+      type: 'website'
+    };
+    this.seoService.setSEOData(seoData);
+    this.seoService.setCanonicalUrl(seoData.url);
     this.generateCaptcha();
+  }
+
+  ngOnDestroy(): void {
+    this.seoService.clearSEOTags();
   }
 
   // Generate random CAPTCHA text
