@@ -1,5 +1,8 @@
 
-import { OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 
 @Component({
@@ -9,6 +12,7 @@ import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.s
   templateUrl: './time-login.component.html',
   styleUrls: ['./time-login.component.css']
 })
+export class TimeLoginComponent implements OnInit, OnDestroy {
   username: string = '';
   password: string = '';
   errorMessage: string = '';

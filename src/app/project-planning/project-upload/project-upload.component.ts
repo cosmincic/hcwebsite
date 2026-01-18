@@ -10,6 +10,7 @@ import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.s
   templateUrl: './project-upload.component.html',
   styleUrl: './project-upload.component.css'
 })
+export class ProjectUploadComponent implements OnInit, OnDestroy {
   selectedFile: File | null = null;
   ganttData: Object[] = [];
 

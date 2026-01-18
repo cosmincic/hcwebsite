@@ -11,7 +11,7 @@ import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-com
   imports: [ChartModule,
            ChartAllModule,
           AccumulationChartModule,
-         SeoMetaComponentComponent],
+           ],
   templateUrl: './chart-qty.component.html',
   providers: [DataLabelService,
             ColumnSeriesService,  // ✅ correct for column chart

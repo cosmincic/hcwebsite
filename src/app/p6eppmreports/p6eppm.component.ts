@@ -10,11 +10,12 @@ import { SeoService, SEOData } from '../layouts/project-management-blog/seo.serv
   templateUrl: './p6eppm.component.html',
   styleUrl: './p6eppm.component.css'
 })
+export class P6eppmComponent implements OnInit, OnDestroy {
   constructor (
     private readonly router: Router,
     private readonly activatedRoute: ActivatedRoute,
     private seoService: SeoService
-  ){}
+ ){}
 
   ngOnInit(): void {
     const seoData: SEOData = {

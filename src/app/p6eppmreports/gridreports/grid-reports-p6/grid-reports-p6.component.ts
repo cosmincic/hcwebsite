@@ -8,7 +8,7 @@ import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-com
 
 @Component({
   selector: 'app-grid-reports-p6',
-  imports: [GridAllModule, MatProgressSpinnerModule, SeoMetaComponentComponent],
+  imports: [GridAllModule, MatProgressSpinnerModule],
   templateUrl: './grid-reports-p6.component.html',
   styleUrl: './grid-reports-p6.component.css'
 })

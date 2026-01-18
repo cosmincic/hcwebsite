@@ -6,7 +6,7 @@ import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-com
 @Component({
   selector: 'app-reports',
   imports: [PivotViewAllModule,
-        PivotFieldListAllModule, SeoMetaComponentComponent,],
+        PivotFieldListAllModule,],
   providers: [FieldListService, GroupingBarService],
 
   templateUrl: './pivot-reports.component.html',

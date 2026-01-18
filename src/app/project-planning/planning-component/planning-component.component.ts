@@ -12,6 +12,7 @@ registerLicense(environment.syncfusionLicenseKey);
   templateUrl: './planning-component.component.html',
   styleUrl: './planning-component.component.css'
 })
+export class PlanningComponentComponent implements OnInit, OnDestroy {
   @Input() data: Object[] = [];
   public taskSettings: Object = {
     id: 'taskId',

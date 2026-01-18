@@ -1,5 +1,8 @@
 
-import { OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 
 interface TimeEntry {
