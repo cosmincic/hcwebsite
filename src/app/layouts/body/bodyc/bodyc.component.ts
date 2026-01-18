@@ -8,7 +8,10 @@ import { Router } from '@angular/router';
   styleUrl: './bodyc.component.css'
 })
 export class BodycComponent {
-
+    
+    navigateToProjectUpload() {
+      this.router.navigate(['/project-upload']);
+    }
 
     constructor (private readonly router: Router){}
 

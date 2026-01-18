@@ -76,8 +76,11 @@ export const routes: Routes = [
         component: ProjectManagementBlogComponent
     },
     {
+        path: 'project-viewer',
+        loadComponent: () => import('./project-planning/project-upload/project-upload.component').then(m => m.ProjectUploadComponent)
+    },
+    {
         path: '**',
         component: HomeComponent
     },
-    
 ];
