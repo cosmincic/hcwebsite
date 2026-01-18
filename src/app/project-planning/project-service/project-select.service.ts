@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ProjectSelectService {
-  private uploadUrl = 'http://localhost:8091/project-upload/upload';
+  private uploadUrl = 'https://p6eppm.go.ro/project-upload/upload';
 
   // private ganttDataUrl = 'http://localhost:8091/project-upload/upload'; // Adjust if needed
 
