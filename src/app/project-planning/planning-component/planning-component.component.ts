@@ -1,6 +1,6 @@
 
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { GanttModule } from "@syncfusion/ej2-angular-gantt";
+import { EditService, GanttModule, ToolbarService } from "@syncfusion/ej2-angular-gantt";
 import { environment } from '../../../../environment';
 import { registerLicense } from '@syncfusion/ej2-base';
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
@@ -8,20 +8,43 @@ registerLicense(environment.syncfusionLicenseKey);
 
 @Component({
   selector: 'app-planning-component',
-  imports: [GanttModule],
+  imports: [GanttModule, ],
+  providers: [EditService, ToolbarService],
   templateUrl: './planning-component.component.html',
   styleUrl: './planning-component.component.css'
 })
 export class PlanningComponentComponent implements OnInit, OnDestroy {
   @Input() data: Object[] = [];
+
+
+  public toolbarOptions: string[] = ['Add', 'Edit', 'Delete', 'Update', 'Cancel', 'ExpandAll', 'CollapseAll', 'Search'];
+
+  public columnSettings: Object[] = [
+    { field: 'taskId', headerText: 'ID', width: 60, textAlign: 'Right' },
+    { field: 'taskName', headerText: 'Task Name', width: 250 },
+    { field: 'startDate', headerText: 'Start Date', width: 100, format: { skeleton: 'yMd', type: 'date' } },
+    { field: 'finishText', headerText: 'End Date', width: 100, format: { skeleton: 'yMd', type: 'date' } },
+    { field: 'durationHours', headerText: 'Duration (hours)', width: 120, textAlign: 'Right' },
+    { field: 'progress', headerText: 'Progress (%)', width: 100, textAlign: 'Right' }
+  ];
+
+  public editOptions: Object = {
+    allowAdding: true,
+    allowEditing: true,
+    allowDeleting: true,
+    allowTaskbarEditing: true,
+    mode: 'Dialog'
+  };
+
   public taskSettings: Object = {
     id: 'taskId',
     name: 'taskName',
     startDate: 'startDate',
-    endDate: 'finishText', // or map to correct field if needed
+    endDate: 'finishText',
     duration: 'durationHours',
     progress: 'progress',
-    child: 'subtasks'
+    child: 'subtasks',
+    dependency: 'predecessor'
   };
 
   constructor(private seoService: SeoService) {}
