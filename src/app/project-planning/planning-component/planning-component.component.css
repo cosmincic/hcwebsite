@@ -1,0 +1,11 @@
+/* Make toolbar separators clearly visible as vertical bars */
+::ng-deep .gantt-toolbar-with-bars .e-toolbar .e-separator {
+	border-left: 1px solid #c7c7c7;
+	height: 28px;
+	margin: 0 8px;
+}
+
+/* Keep groups tight so bars sit between left/middle/right clusters */
+::ng-deep .gantt-toolbar-with-bars .e-toolbar-items {
+	align-items: center;
+}
