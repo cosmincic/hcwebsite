@@ -2,7 +2,6 @@
   "name": "hcwebsite",
   "version": "0.0.0",
   "scripts": {
-    
     "start": "npx ng serve",
     "build": "npx ng build --configuration production",
     "watch": "npx ng build --watch --configuration development",
@@ -27,6 +26,7 @@
     "@syncfusion/ej2-angular-gantt": "^32.1.23",
     "@syncfusion/ej2-angular-grids": "^32.1.23",
     "@syncfusion/ej2-angular-pivotview": "^32.1.22",
+    "@syncfusion/ej2-angular-splitbuttons": "^32.1.24",
     "@syncfusion/ej2-base": "^32.1.23",
     "@syncfusion/ej2-buttons": "^32.1.23",
     "@syncfusion/ej2-calendars": "^32.1.23",

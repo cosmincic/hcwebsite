@@ -1,5 +1,5 @@
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { ProjectSelectService } from '../project-service/project-select.service';
 import { PlanningComponentComponent } from "../planning-component/planning-component.component";
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
@@ -13,6 +13,8 @@ import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.s
 export class ProjectUploadComponent implements OnInit, OnDestroy {
   selectedFile: File | null = null;
   ganttData: Object[] = [];
+  showFileMenu = false;
+  showReportsMenu = false;
 
   constructor(private projectService: ProjectSelectService, private seoService: SeoService) {}
 
@@ -43,6 +45,8 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
 
   onFileSelected(event: any) {
     this.selectedFile = event.target.files[0] || null;
+    // Close the File menu after selection
+    this.showFileMenu = false;
   }
 
   onUpload() {
@@ -57,5 +61,29 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
         // handle error if needed
       }
     });
+  }
+
+  toggleFileMenu(): void {
+    this.showFileMenu = !this.showFileMenu;
+    if (this.showFileMenu) this.showReportsMenu = false;
+  }
+
+  toggleReportsMenu(): void {
+    this.showReportsMenu = !this.showReportsMenu;
+    if (this.showReportsMenu) this.showFileMenu = false;
+  }
+
+  onOpenClick(inputEl: HTMLInputElement): void {
+    inputEl.click();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const inMenu = !!target.closest('.menu-group');
+    if (!inMenu) {
+      this.showFileMenu = false;
+      this.showReportsMenu = false;
+    }
   }
 }

@@ -11,6 +11,7 @@ import { TimeLoginComponent } from './time-app/time-login/time-login.component';
 import { TimeHoursComponent } from './time-app/time-hours/time-hours.component';
 import { HomeComponent } from './layouts/home/home.component';
 import { ProjectManagementBlogComponent } from './layouts/project-management-blog/project-management-blog.component';
+import { PriceComponentComponent } from './price/price-component/price-component.component';
 
 
 
@@ -37,6 +38,10 @@ export const routes: Routes = [
     {
         path: 'p6-reports',
         component: P6eppmComponent,
+    },
+     {
+        path: 'prices',
+        component: PriceComponentComponent,
     },
     {
         path: 'p6-grid-reports',

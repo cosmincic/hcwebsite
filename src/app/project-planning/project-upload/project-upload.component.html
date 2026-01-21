@@ -1,13 +1,34 @@
 
 <div class="container mt-4">
 	<h2>Upload XER File</h2>
-	<div class="d-flex align-items-center mb-2">
-		<input type="file" (change)="onFileSelected($event)" class="form-control" />
-		<button
-			class="btn btn-upload ms-auto"
-			[disabled]="!selectedFile"
-			(click)="onUpload()"
-		>Upload</button>
+
+	<!-- Menus: File, Reports (Angular-driven with @if) -->
+	<div class="menu-bar mb-3">
+		<!-- Hidden file input; Open selects and uploads automatically -->
+		<input type="file" #fileInput hidden (change)="onFileSelected($event); onUpload()" />
+
+		<div class="menu-group">
+			<button class="menu-btn" type="button" (click)="toggleFileMenu()">File ▾</button>
+			@if (showFileMenu) {
+			<div class="menu-dropdown">
+				<button class="menu-item" type="button" (click)="onOpenClick(fileInput)">Open…</button>
+			</div>
+			}
+		</div>
+
+		<div class="menu-group">
+			<button class="menu-btn" type="button" (click)="toggleReportsMenu()">Reports ▾</button>
+			@if (showReportsMenu) {
+			<div class="menu-dropdown">
+				<button class="menu-item" type="button">Summary</button>
+				<button class="menu-item" type="button">Tasks</button>
+				<button class="menu-item" type="button">Resources</button>
+			</div>
+			}
+		</div>
 	</div>
+
+	<!-- Upload now lives under File menu; standalone row removed per request -->
+
 	<app-planning-component [data]="ganttData"></app-planning-component>
 </div>
