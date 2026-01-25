@@ -1,0 +1,26 @@
+@if(taskReportData.length || columns.length) {
+        <ejs-grid id="grid" #grid [dataSource]="taskReportData" 
+        [allowPaging]="true" [allowSorting]="true" 
+                                        [allowFiltering]="true" [allowGrouping]="true" 
+                                        [allowExcelExport]="true" [showColumnChooser]="true" allowTextWrap='true' 
+                                        [textWrapSettings]="{ wrapMode: 'Header' }" 
+                                        [toolbar]="toolbar" (toolbarClick)="toolbarClick($event)" 
+                                         [pageSettings]="pageSettings" height="600px">
+                <e-columns>
+                        @for (c of columns; track c.field) {
+                                <e-column [field]="c.field" 
+                                          [headerText]="c.headerText" 
+                                          [visible]="c.visible" 
+                                          [type]="c.type" 
+                                          [format]="c.format" 
+                                          [width]="c.width">
+                                </e-column>
+                        }
+                </e-columns>
+        </ejs-grid>
+}
+@else {
+        <div style="padding: 12px;">
+                Load a project to view the task report.
+        </div>
+}

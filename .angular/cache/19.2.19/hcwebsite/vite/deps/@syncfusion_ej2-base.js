@@ -120,7 +120,7 @@ import {
   validateLicense,
   versionBasedStatePersistence,
   wordEditorSDKComponents
-} from "./chunk-7TO5VNR7.js";
+} from "./chunk-HT2UCN2F.js";
 import "./chunk-WDMUDEB6.js";
 export {
   Ajax,

@@ -1,0 +1,15 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TaskRestserviceService {
+
+  constructor(private readonly httpClient: HttpClient) { }
+
+  taskReportURL = "http://localhost:8091/project-upload/tasks"
+    loadTaskReport(sessionId: string) {
+      return this.httpClient.get<any[]>(`${this.taskReportURL}?sessionId=${sessionId}`, { withCredentials: true });
+  }
+}

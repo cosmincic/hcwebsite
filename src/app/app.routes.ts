@@ -85,6 +85,10 @@ export const routes: Routes = [
         loadComponent: () => import('./project-planning/project-upload/project-upload.component').then(m => m.ProjectUploadComponent)
     },
     {
+        path: 'task-report',
+        loadComponent: () => import('./project-planning/reports/task-report/task-report.component').then(m => m.TaskReportComponent)
+    },
+    {
         path: '**',
         component: HomeComponent
     },

@@ -1,24 +1,50 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+// Flexible type for Gantt tasks (dynamic fields from XER)
+export interface GanttTask {
+  id: string;
+  name: string;
+  startDate: string; // ISO string
+  duration: number;  // in days
+  progress?: number;
+  parentId?: string | null;
+
+  [key: string]: any; // Allow extra dynamic fields
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProjectSelectService {
-  private uploadUrl = 'https://p6eppm.go.ro/project-upload/upload';
 
-  // private ganttDataUrl = 'http://localhost:8091/project-upload/upload'; // Adjust if needed
+  private baseUrl = 'http://localhost:8091/project-upload'; // Matches Spring Boot controller
 
   constructor(private http: HttpClient) { }
 
-  uploadXerFile(file: File): Observable<any> {
+  /**
+   * Upload XER file
+   */
+  uploadXerFile(file: File): Observable<HttpResponse<{ganttData: GanttTask[], sessionId: string}>> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post(this.uploadUrl, formData);
+
+    return this.http.post<{ganttData: GanttTask[], sessionId: string}>(`${this.baseUrl}/upload`, formData, {
+      observe: 'response',
+      withCredentials: true // preserves Spring session
+    });
   }
 
-  getGanttData(): Observable<any> {
-    return this.http.get(this.uploadUrl);
+  /**
+   * Get tasks for current session (from server session)
+   */
+  getGanttData(sessionId?: string): Observable<GanttTask[]> {
+    let url = `${this.baseUrl}/tasks`;
+    if (sessionId) {
+      url += `?sessionId=${sessionId}`;
+    }
+
+    return this.http.get<GanttTask[]>(url, { withCredentials: true });
   }
 }
