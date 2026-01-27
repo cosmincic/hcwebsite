@@ -1,4 +1,3 @@
-
 <div class="container mt-4">
 	<h2>Upload XER File</h2>
 
@@ -20,7 +19,7 @@
 			<button class="menu-btn" type="button" (click)="toggleReportsMenu()">Reports ▾</button>
 			@if (showReportsMenu) {
 			<div class="menu-dropdown">
-				<button class="menu-item" type="button">Summary</button>
+				<button class="menu-item" type="button" (click)="navigateToResourceTaskReport()">Resource Assignment</button>
 				<button class="menu-item" type="button" (click)="navigateToTaskReport()">Tasks</button>
 				<button class="menu-item" type="button">Resources</button>
 			</div>

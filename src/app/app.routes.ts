@@ -89,6 +89,10 @@ export const routes: Routes = [
         loadComponent: () => import('./project-planning/reports/task-report/task-report.component').then(m => m.TaskReportComponent)
     },
     {
+        path: 'resource-assignment-report',
+        loadComponent: () => import('./project-planning/reports/resource-assignment-report/resource-assignment-report.component').then(m => m.ResourceAssignmentReportComponent)
+    },
+    {
         path: '**',
         component: HomeComponent
     },

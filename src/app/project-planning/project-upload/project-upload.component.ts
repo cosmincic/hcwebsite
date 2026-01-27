@@ -17,6 +17,7 @@ registerLicense(environment.syncfusionLicenseKey);
   styleUrls: ['./project-upload.component.css'] // Fixed typo: styleUrls instead of styleUrl
 })
 export class ProjectUploadComponent implements OnInit, OnDestroy {
+ 
 
   // Selected file from file input
   selectedFile: File | null = null;
@@ -127,16 +128,32 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
     inputEl.click();
   }
 
-  /** Navigate to task report page with current session */
   navigateToTaskReport(): void {
-    const sessionId = localStorage.getItem('taskReportSessionId');
+  const sessionId = localStorage.getItem('taskReportSessionId');
 
-    if (sessionId) {
-      this.router.navigate(['/task-report'], { queryParams: { sessionId } });
-    } else {
-      console.warn('No sessionId available. Please upload a project first.');
-    }
+  if (sessionId) {
+    this.router.navigate(['/task-report'], {
+      queryParams: { sessionId }
+    });
+  } else {
+    console.warn('No sessionId available. Please upload a project first.');
   }
+}
+
+/** Navigate to Resource Assignment Report */
+navigateToResourceTaskReport(): void {
+  const sessionId = localStorage.getItem('taskReportSessionId');
+
+  if (sessionId) {
+    this.router.navigate(['/resource-assignment-report'], {
+      queryParams: { sessionId }
+    });
+  } else {
+    console.warn('No sessionId available. Please upload a project first.');
+  }
+}
+
+  
 
   /** Close menus when clicking outside */
   @HostListener('document:click', ['$event'])
