@@ -15,6 +15,7 @@ import {
   GroupService
 } from '@syncfusion/ej2-angular-grids';
 import { TaskRestserviceService } from '../task-restservice.service';
+import { XerUploadStateService } from '../xer-upload-state.service';
 import { environment } from '../../../../../environment';
 import { registerLicense } from '@syncfusion/ej2-base';
 registerLicense(environment.syncfusionLicenseKey);
@@ -51,6 +52,7 @@ export class TaskReportComponent implements OnInit {
 
   constructor(
     private taskService: TaskRestserviceService,
+    private xerUploadState: XerUploadStateService,
     private route: ActivatedRoute,
     private destroyRef: DestroyRef
 
@@ -61,15 +63,19 @@ export class TaskReportComponent implements OnInit {
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe(params => {
       const sessionId = params.get('sessionId');
+      if (sessionId) {
+        console.log('sessionId:', sessionId);
+      }
 
-      console.log('sessionId:', sessionId);
-
-      if (!sessionId) {
-        console.warn('No sessionId provided');
+      const file = this.xerUploadState.getFile();
+      if (!file) {
+        console.warn('No XER file available. Please upload a project first.');
+        this.taskReportData = [];
+        this.columns = [];
         return;
       }
 
-      this.taskService.loadTaskReport(sessionId).subscribe({
+      this.taskService.loadTaskReport(file).subscribe({
         next: (data: any[]) => {
           this.taskReportData = data ?? [];
           this.columns = this.buildColumnsFromData(this.taskReportData);

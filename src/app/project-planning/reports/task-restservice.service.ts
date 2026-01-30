@@ -6,21 +6,49 @@ import { Injectable } from '@angular/core';
 })
 export class TaskRestserviceService {
 
-  constructor(private readonly httpClient: HttpClient) { }
+  // private baseUrl = 'http://localhost:8080/project-upload';
 
-  taskReportURL = "http://localhost:8091/project-upload/tasks"
-    loadTaskReport(sessionId: string) {
-      return this.httpClient.get<any[]>(`${this.taskReportURL}?sessionId=${sessionId}`, { withCredentials: true });
+  private baseUrl = 'https://contactemail-production.up.railway.app/project-upload';
+
+  constructor(private readonly httpClient: HttpClient) {}
+
+  loadGantt(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.httpClient.post<any[]>(
+      `${this.baseUrl}/gantt`,
+      formData
+    );
   }
 
-  resourceAssignmentReportURL = "http://localhost:8091/project-upload/resource-assignment"
-    loadResourceAssignmentReport(sessionId: string) {
-      return this.httpClient.get<any[]>(`${this.resourceAssignmentReportURL}?sessionId=${sessionId}`, { withCredentials: true });
+  loadTaskReport(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.httpClient.post<any[]>(
+      `${this.baseUrl}/tasks`,
+      formData
+    );
   }
 
-  projectReportURL = "http://localhost:8091/project-upload/project-properties"
-    loadProjectReport(sessionId: string) {
-      return this.httpClient.get<any[]>(`${this.projectReportURL}?sessionId=${sessionId}`, { withCredentials: true });
+  loadResourceAssignmentReport(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.httpClient.post<any[]>(
+      `${this.baseUrl}/resource-assignment`,
+      formData
+    );
   }
 
+  loadProjectReport(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.httpClient.post<any[]>(
+      `${this.baseUrl}/project-properties`,
+      formData
+    );
+  }
 }

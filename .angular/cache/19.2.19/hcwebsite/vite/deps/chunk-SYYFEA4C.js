@@ -4,14 +4,14 @@ import {
   isFakeMousedownFromScreenReader,
   isFakeTouchstartFromScreenReader,
   normalizePassiveListenerOptions
-} from "./chunk-NH3GK4DR.js";
+} from "./chunk-EJCRGSYD.js";
 import {
   _CdkPrivateStyleLoader
 } from "./chunk-FZLEFKMR.js";
 import {
   Platform,
   coerceElement
-} from "./chunk-HRTYLC3J.js";
+} from "./chunk-JXMI3E3S.js";
 import {
   ANIMATION_MODULE_TYPE,
   ChangeDetectionStrategy,
@@ -674,4 +674,4 @@ export {
   _StructuralStylesLoader,
   MatRippleModule
 };
-//# sourceMappingURL=chunk-QPMEKDOY.js.map
+//# sourceMappingURL=chunk-SYYFEA4C.js.map

@@ -11,7 +11,7 @@ import {
   Platform,
   coerceElement,
   coerceNumberProperty
-} from "./chunk-HRTYLC3J.js";
+} from "./chunk-JXMI3E3S.js";
 import {
   DOCUMENT
 } from "./chunk-5WVO55II.js";
@@ -1684,4 +1684,4 @@ export {
   CdkScrollableModule,
   ScrollingModule
 };
-//# sourceMappingURL=chunk-4UZDK57Y.js.map
+//# sourceMappingURL=chunk-Q4GWRCSK.js.map

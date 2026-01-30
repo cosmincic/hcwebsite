@@ -16,6 +16,10 @@
 		</div>
 
 		<div class="menu-group">
+			<button class="menu-item" type="button" (click)="navigateToRPlanningComponent()">View Gantt</button>
+		</div>
+
+		<div class="menu-group">
 			<button class="menu-btn" type="button" (click)="toggleReportsMenu()">Reports ▾</button>
 			@if (showReportsMenu) {
 			<div class="menu-dropdown">
@@ -25,6 +29,7 @@
 			</div>
 			}
 		</div>
+
 	</div>
 
 	<!-- Upload now lives under File menu; standalone row removed per request -->

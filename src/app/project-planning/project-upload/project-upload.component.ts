@@ -7,6 +7,7 @@ import { filter } from 'rxjs/operators';
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 import { PlanningComponentComponent } from '../planning-component/planning-component.component';
 import { ProjectDataService } from './project-service/project-data.service';
+import { XerUploadStateService } from '../reports/xer-upload-state.service';
 import { registerLicense } from '@syncfusion/ej2-base';
 import { environment } from '../../../../environment';
 registerLicense(environment.syncfusionLicenseKey);
@@ -39,6 +40,7 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   constructor(
     private projectService: ProjectSelectService,
     private projectDataService: ProjectDataService,
+    private xerUploadState: XerUploadStateService,
     private seoService: SeoService,
     private router: Router,
     private route: ActivatedRoute
@@ -89,6 +91,7 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.selectedFile = input.files?.[0] || null;
+    this.xerUploadState.setFile(this.selectedFile);
     this.showFileMenu = false;
   }
 
@@ -96,19 +99,37 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   onUpload(): void {
     if (!this.selectedFile) return;
 
+    this.xerUploadState.setFile(this.selectedFile);
+
     this.projectService.uploadXerFile(this.selectedFile).subscribe({
-      next: (response: HttpResponse<{ ganttData: GanttTask[]; sessionId: string }>) => {
-        if (!response.body) return;
+      next: (response: HttpResponse<any>) => {
+        const body = response.body;
+        if (!body) {
+          this.ganttData = [];
+          this.projectDataService.setTaskData([]);
+          return;
+        }
 
-        // Save Gantt tasks
-        this.ganttData = response.body.ganttData;
-        this.projectDataService.setTaskData(response.body.ganttData);
+        // Backend may return either:
+        // 1) BasicGanttModel[] directly
+        // 2) { ganttData: BasicGanttModel[], sessionId: string }
+        const gantt = Array.isArray(body) ? body : body?.ganttData;
 
-        // Save current session
-        this.currentSessionId = response.body.sessionId;
-        localStorage.setItem('taskReportSessionId', response.body.sessionId);
+        if (Array.isArray(gantt)) {
+          this.ganttData = gantt;
+          this.projectDataService.setTaskData(gantt);
+        } else {
+          this.ganttData = [];
+          this.projectDataService.setTaskData([]);
+        }
 
-        console.log('Upload successful, tasks loaded:', response.body);
+        const sessionId: string | undefined = body?.sessionId;
+        if (sessionId) {
+          this.currentSessionId = sessionId;
+          localStorage.setItem('taskReportSessionId', sessionId);
+        }
+
+        // console.log('Upload successful, gantt items:', this.ganttData.length, body);
       },
       error: (err) => console.error('Upload error:', err)
     });
@@ -120,7 +141,7 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
       next: (tasks: GanttTask[]) => {
         this.ganttData = tasks;
         this.projectDataService.setTaskData(tasks);
-        console.log('Gantt tasks loaded:', tasks);
+        // console.log('Gantt tasks loaded:', tasks);
       },
       error: (err) => console.error('Error fetching tasks:', err)
     });
@@ -157,6 +178,25 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
     } else {
       console.warn('No sessionId available. Please upload a project first.');
     }
+  }
+
+  /** Navigate back to the planning (Gantt) view */
+  navigateToRPlanningComponent(): void {
+    this.showFileMenu = false;
+    this.showReportsMenu = false;
+
+    // If the user navigated away and came back, restore the last loaded data
+    // or fetch again (when server-side session endpoints are available).
+    if (!this.ganttData?.length) {
+      const cached = this.projectDataService.getTaskData();
+      if (cached?.length) {
+        this.ganttData = cached;
+      } else {
+        this.loadGanttTasks();
+      }
+    }
+
+    this.router.navigate(['/project-viewer']);
   }
 
 /** Navigate to Resource Assignment Report */

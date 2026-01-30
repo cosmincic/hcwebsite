@@ -1,6 +1,7 @@
 import {
   Component,
   Input,
+  OnChanges,
   OnInit,
   OnDestroy,
   ViewChild
@@ -49,6 +50,10 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
 
   @Input()
   data: Object[] = [];
+
+  public viewData: Object[] = [];
+
+  public durationUnit: 'Day' | 'Hour' | 'Minute' = 'Hour';
 
   public reportTitle = 'Project Planning Overview';
   public reportDescription =
@@ -108,13 +113,15 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
       field: 'startDate',
       headerText: 'Start Date',
       width: 120,
-      format: { skeleton: 'yMd', type: 'date' }
+      type: 'date',
+      format: 'yMd'
     },
     {
-      field: 'finishText',
+      field: 'endDate',
       headerText: 'End Date',
       width: 120,
-      format: { skeleton: 'yMd', type: 'date' }
+      type: 'date',
+      format: 'yMd'
     },
     {
       field: 'durationHours',
@@ -142,7 +149,7 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
     id: 'taskId',
     name: 'taskName',
     startDate: 'startDate',
-    endDate: 'finishText',
+    endDate: 'endDate',
     duration: 'durationHours',
     progress: 'progress',
     child: 'subtasks',
@@ -172,9 +179,59 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
 
     this.seoService.setSEOData(seoData);
     this.seoService.setCanonicalUrl(seoData.url);
+
+    this.viewData = this.normalizeTasks(this.data as any[]);
+  }
+
+  ngOnChanges(): void {
+    this.viewData = this.normalizeTasks(this.data as any[]);
   }
 
   ngOnDestroy(): void {
     this.seoService.clearSEOTags();
+  }
+
+  private normalizeTasks(tasks: any[]): any[] {
+    if (!Array.isArray(tasks) || tasks.length === 0) return [];
+
+    return tasks.map(task => {
+      const startDate = this.toDate(task?.startDate) ?? new Date();
+      const durationHours = Math.max(0, this.toNumber(task?.durationHours));
+
+      // finishText is a string in the backend model and often null.
+      // If present and parseable, use it; otherwise compute endDate from startDate + durationHours.
+      const parsedFinish = this.toDate(task?.finishText);
+      const computedEnd = new Date(startDate.getTime() + durationHours * 60 * 60 * 1000);
+      const endDate = parsedFinish ?? computedEnd;
+
+      const progress = Math.max(0, Math.min(100, this.toNumber(task?.progress)));
+
+      return {
+        ...task,
+        startDate,
+        endDate,
+        durationHours,
+        progress,
+        subtasks: this.normalizeTasks(task?.subtasks)
+      };
+    });
+  }
+
+  private toDate(value: any): Date | null {
+    if (value === null || value === undefined || value === '') return null;
+    if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+
+    // Accept LocalDateTime-like strings, e.g. "2014-09-01T00:00".
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  private toNumber(value: any): number {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+    if (typeof value === 'string' && value.trim() !== '') {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+    return 0;
   }
 }

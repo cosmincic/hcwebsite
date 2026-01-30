@@ -41,7 +41,10 @@ import {
   Zoom,
   getSeriesColor,
   titleSettings
-} from "./chunk-TI6GQFYG.js";
+} from "./chunk-JC6HRFTA.js";
+import {
+  SvgRenderer
+} from "./chunk-ZIGITSKE.js";
 import {
   CheckBoxSelection,
   ColumnChooser,
@@ -65,10 +68,7 @@ import {
   getScrollBarWidth,
   headerRefreshed,
   setStyleAndAttributes
-} from "./chunk-Q6QNHODS.js";
-import {
-  SvgRenderer
-} from "./chunk-ZIGITSKE.js";
+} from "./chunk-UBFJV36B.js";
 import {
   Accordion,
   Button,
@@ -121,7 +121,7 @@ import {
   hideSpinner,
   setValue as setValue2,
   showSpinner
-} from "./chunk-B5ZQDOZZ.js";
+} from "./chunk-S3D4MMWO.js";
 import {
   Ajax,
   Browser,

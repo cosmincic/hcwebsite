@@ -22,6 +22,7 @@ import {
 } from '@syncfusion/ej2-angular-grids';
 
 import { TaskRestserviceService } from '../task-restservice.service';
+import { XerUploadStateService } from '../xer-upload-state.service';
 import { environment } from '../../../../../environment';
 import { registerLicense } from '@syncfusion/ej2-base';
 
@@ -59,6 +60,7 @@ export class ResourceAssignmentReportComponent implements OnInit {
 
   constructor(
     private taskService: TaskRestserviceService,
+    private xerUploadState: XerUploadStateService,
     private route: ActivatedRoute,
     private destroyRef: DestroyRef
   ) {}
@@ -69,14 +71,20 @@ export class ResourceAssignmentReportComponent implements OnInit {
       .subscribe(params => {
         const sessionId = params.get('sessionId');
 
-        if (!sessionId) {
-          console.warn('No sessionId provided');
+        if (sessionId) {
+          console.log('sessionId:', sessionId);
+        }
+
+        const file = this.xerUploadState.getFile();
+        if (!file) {
+          console.warn('No XER file available. Please upload a project first.');
           this.resourceAssignmentData = [];
+          this.columns = [];
           return;
         }
 
         this.taskService
-          .loadResourceAssignmentReport(sessionId)
+          .loadResourceAssignmentReport(file)
           .subscribe({
             next: data => {
               this.resourceAssignmentData = data ?? [];

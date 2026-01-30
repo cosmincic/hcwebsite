@@ -19,7 +19,9 @@ export interface GanttTask {
 })
 export class ProjectSelectService {
 
-  private baseUrl = 'http://localhost:8091/project-upload'; // Matches Spring Boot controller
+  private baseUrl = 'https://contactemail-production.up.railway.app/project-upload';
+
+    
 
   constructor(private http: HttpClient) { }
 
@@ -30,7 +32,7 @@ export class ProjectSelectService {
     const formData = new FormData();
     formData.append('file', file);
 
-    return this.http.post<{ganttData: GanttTask[], sessionId: string}>(`${this.baseUrl}/upload`, formData, {
+    return this.http.post<{ganttData: GanttTask[], sessionId: string}>(`${this.baseUrl}/gantt`, formData, {
       observe: 'response',
       withCredentials: true // preserves Spring session
     });
