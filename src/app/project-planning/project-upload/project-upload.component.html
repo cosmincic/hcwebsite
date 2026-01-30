@@ -21,7 +21,7 @@
 			<div class="menu-dropdown">
 				<button class="menu-item" type="button" (click)="navigateToResourceTaskReport()">Resource Assignment</button>
 				<button class="menu-item" type="button" (click)="navigateToTaskReport()">Tasks</button>
-				<button class="menu-item" type="button">Resources</button>
+				<button class="menu-item" type="button" (click)="navigateToProjectXerPlanning()">Project</button>
 			</div>
 			}
 		</div>
@@ -29,5 +29,10 @@
 
 	<!-- Upload now lives under File menu; standalone row removed per request -->
 
-	<app-planning-component [data]="ganttData"></app-planning-component>
+	@if (showPlanning) {
+		<app-planning-component [data]="ganttData"></app-planning-component>
+	}
+
+	<!-- Child report routes render here so this page remains visible -->
+	<router-outlet></router-outlet>
 </div>

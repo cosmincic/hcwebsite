@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { ProjectSelectService, GanttTask } from '../project-service/project-select.service';
+import { filter } from 'rxjs/operators';
 
 import { SeoService, SEOData } from '../../layouts/project-management-blog/seo.service';
 import { PlanningComponentComponent } from '../planning-component/planning-component.component';
@@ -12,7 +13,7 @@ registerLicense(environment.syncfusionLicenseKey);
 
 @Component({
   selector: 'app-project-upload',
-  imports: [PlanningComponentComponent],
+  imports: [PlanningComponentComponent, RouterOutlet],
   templateUrl: './project-upload.component.html',
   styleUrls: ['./project-upload.component.css'] // Fixed typo: styleUrls instead of styleUrl
 })
@@ -32,15 +33,29 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   // Current session ID for task report
   currentSessionId: string | null = null;
 
+  // Hide planning view when a report route is active
+  showPlanning = true;
+
   constructor(
     private projectService: ProjectSelectService,
     private projectDataService: ProjectDataService,
     private seoService: SeoService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.setupSEO();
+
+    // Keep the planning view visible only on the base /project-viewer route
+    this.updateShowPlanning();
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(() => this.updateShowPlanning());
+  }
+
+  private updateShowPlanning(): void {
+    this.showPlanning = !this.route.firstChild;
   }
 
   ngOnDestroy(): void {
@@ -125,33 +140,48 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
 
   /** Trigger file input click programmatically */
   onOpenClick(inputEl: HTMLInputElement): void {
+    // If a report is currently shown (child route), return to the base viewer
+    // so the planning component becomes visible again.
+    if (this.route.firstChild) {
+      this.router.navigate(['/project-viewer']);
+    }
     inputEl.click();
   }
 
   navigateToTaskReport(): void {
-  const sessionId = localStorage.getItem('taskReportSessionId');
+    const sessionId = localStorage.getItem('taskReportSessionId');
 
-  if (sessionId) {
-    this.router.navigate(['/task-report'], {
-      queryParams: { sessionId }
-    });
-  } else {
-    console.warn('No sessionId available. Please upload a project first.');
+    if (sessionId) {
+      // Navigate under /project-viewer so this component stays visible
+      this.router.navigate(['/project-viewer', 'task-report'], { queryParams: { sessionId } });
+    } else {
+      console.warn('No sessionId available. Please upload a project first.');
+    }
   }
-}
 
 /** Navigate to Resource Assignment Report */
 navigateToResourceTaskReport(): void {
   const sessionId = localStorage.getItem('taskReportSessionId');
 
   if (sessionId) {
-    this.router.navigate(['/resource-assignment-report'], {
-      queryParams: { sessionId }
-    });
+    // Navigate under /project-viewer so this component stays visible
+    this.router.navigate(['/project-viewer', 'resource-assignment-report'], { queryParams: { sessionId } });
   } else {
     console.warn('No sessionId available. Please upload a project first.');
   }
 }
+
+
+  /** Navigate to Project XER Planning Report */
+  navigateToProjectXerPlanning(): void {
+    const sessionId = localStorage.getItem('taskReportSessionId');
+
+    if (sessionId) {
+      this.router.navigate(['/project-viewer', 'project-xer-planning'], { queryParams: { sessionId } });
+    } else {
+      console.warn('No sessionId available. Please upload a project first.');
+    }
+  }
 
   
 

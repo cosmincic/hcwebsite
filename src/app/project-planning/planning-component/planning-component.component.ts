@@ -50,6 +50,10 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
   @Input()
   data: Object[] = [];
 
+  public reportTitle = 'Project Planning Overview';
+  public reportDescription =
+    'Review the imported schedule as an interactive Gantt chart. Use search and export tools to analyze the plan and share outputs.';
+
   /* -------------------- Toolbar -------------------- */
 
   public toolbarOptions: any[] = [

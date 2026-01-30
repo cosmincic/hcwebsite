@@ -1,3 +1,10 @@
+<div class="report-note">
+        <div class="report-note__title">Task Report</div>
+        <div class="report-note__desc">
+                Detailed task-level schedule data with filtering, grouping, export (Excel/CSV), and a column chooser for optional fields.
+        </div>
+</div>
+
 @if(taskReportData.length || columns.length) {
         <ejs-grid id="grid" #grid [dataSource]="taskReportData" 
         [allowPaging]="true" [allowSorting]="true" 

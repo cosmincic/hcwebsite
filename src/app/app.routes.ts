@@ -82,15 +82,36 @@ export const routes: Routes = [
     },
     {
         path: 'project-viewer',
-        loadComponent: () => import('./project-planning/project-upload/project-upload.component').then(m => m.ProjectUploadComponent)
+        loadComponent: () => import('./project-planning/project-upload/project-upload.component').then(m => m.ProjectUploadComponent),
+        children: [
+            {
+                path: 'task-report',
+                loadComponent: () => import('./project-planning/reports/task-report/task-report.component').then(m => m.TaskReportComponent)
+            },
+            {
+                path: 'resource-assignment-report',
+                loadComponent: () => import('./project-planning/reports/resource-assignment-report/resource-assignment-report.component').then(m => m.ResourceAssignmentReportComponent)
+            },
+            {
+                path: 'project-xer-planning',
+                loadComponent: () => import('./project-planning/reports/project-xer-planning/project-xer-planning.component').then(m => m.ProjectXerPlanningComponent)
+            }
+        ]
     },
     {
         path: 'task-report',
-        loadComponent: () => import('./project-planning/reports/task-report/task-report.component').then(m => m.TaskReportComponent)
+        redirectTo: 'project-viewer/task-report',
+        pathMatch: 'full'
     },
     {
         path: 'resource-assignment-report',
-        loadComponent: () => import('./project-planning/reports/resource-assignment-report/resource-assignment-report.component').then(m => m.ResourceAssignmentReportComponent)
+        redirectTo: 'project-viewer/resource-assignment-report',
+        pathMatch: 'full'
+    },
+    {
+        path: 'project-xer-planning',
+        redirectTo: 'project-viewer/project-xer-planning',
+        pathMatch: 'full'
     },
     {
         path: '**',

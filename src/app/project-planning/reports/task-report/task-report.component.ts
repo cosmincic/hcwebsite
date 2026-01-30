@@ -100,26 +100,98 @@ export class TaskReportComponent implements OnInit {
 
     const sample = data[0];
 
-    // Define default fields to be visible
-    const defaultFields = [
-      'Activity ID',
-      'Activity Name',
-      'WBS',
-      'Planned Target Start Date',
-      'Actual Start Date',
-      'Planned Finish',
-      'Actual Finish',
-      'Critical Path'
+    const keys = Object.keys(sample);
+
+    // Required first columns (in this exact order)
+    const activityIdKey = this.findKey(keys, [
+      'activity id',
+      'activityid',
+      'activity object id',
+      'activityobjectid',
+      'task unique id',
+      'taskuniqueid',
+      'task id',
+      'taskid'
+    ]);
+
+    const activityNameKey = this.findKey(keys, [
+      'activity name',
+      'activityname',
+      'task name',
+      'taskname',
+      'name'
+    ]);
+
+    const resourceIdKey = this.findKey(keys, [
+      'resource id',
+      'resourceid',
+      'resource unique id',
+      'resourceuniqueid'
+    ]);
+
+    const resourceNameKey = this.findKey(keys, [
+      'resource name',
+      'resourcename'
+    ]);
+
+    const firstKeys: string[] = [activityIdKey, activityNameKey, resourceIdKey, resourceNameKey]
+      .filter((k): k is string => !!k);
+
+    // A few extra “high-signal” columns (keep this small)
+    const extraGroups: string[][] = [
+      ['wbs'],
+      ['planned target start date', 'planned start date', 'planned start', 'plannedstart', 'start'],
+      ['planned finish', 'planned finish date', 'plannedfinish', 'finish'],
+      ['actual start date', 'actual start', 'actualstart'],
+      ['actual finish date', 'actual finish', 'actualfinish'],
+      ['percentage work complete', 'percent complete', 'percentcomplete', 'work complete'],
+      ['critical path', 'criticalpath']
     ];
 
-    return Object.keys(sample).map((key): ColumnModel => ({
+    const maxExtraVisible = 4;
+    const extraKeys: string[] = [];
+    for (const group of extraGroups) {
+      if (extraKeys.length >= maxExtraVisible) break;
+      const found = this.findKey(keys, group);
+      if (found && !firstKeys.includes(found) && !extraKeys.includes(found)) {
+        extraKeys.push(found);
+      }
+    }
+
+    const orderedKeys = [
+      ...firstKeys,
+      ...extraKeys,
+      ...keys.filter(k => !firstKeys.includes(k) && !extraKeys.includes(k))
+    ];
+
+    const visibleKeys = new Set([...firstKeys, ...extraKeys]);
+
+    return orderedKeys.map((key): ColumnModel => ({
       field: key,
       headerText: this.humanize(key),
       width: 140,
-      visible: defaultFields.includes(this.humanize(key)), // Default fields are visible
+      visible: visibleKeys.has(key),
       showInColumnChooser: true,
       type: this.detectType(sample[key])
     }));
+  }
+
+  private findKey(keys: string[], candidates: string[]): string | undefined {
+    const candidateNorms = candidates.map(c => this.normalizeKey(c));
+    for (const key of keys) {
+      const keyNorm = this.normalizeKey(key);
+      if (candidateNorms.includes(keyNorm)) return key;
+    }
+    // fallback: allow substring match (helps with vendor-specific naming)
+    for (const key of keys) {
+      const keyNorm = this.normalizeKey(key);
+      if (candidateNorms.some(c => keyNorm.includes(c))) return key;
+    }
+    return undefined;
+  }
+
+  private normalizeKey(value: string): string {
+    return value.toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
   private detectType(value: any): 'string' | 'number' | 'boolean' | 'datetime' {

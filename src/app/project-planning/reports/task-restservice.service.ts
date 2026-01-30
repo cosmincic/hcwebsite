@@ -17,4 +17,10 @@ export class TaskRestserviceService {
     loadResourceAssignmentReport(sessionId: string) {
       return this.httpClient.get<any[]>(`${this.resourceAssignmentReportURL}?sessionId=${sessionId}`, { withCredentials: true });
   }
+
+  projectReportURL = "http://localhost:8091/project-upload/project-properties"
+    loadProjectReport(sessionId: string) {
+      return this.httpClient.get<any[]>(`${this.projectReportURL}?sessionId=${sessionId}`, { withCredentials: true });
+  }
+
 }

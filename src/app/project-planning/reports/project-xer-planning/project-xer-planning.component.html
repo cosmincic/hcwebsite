@@ -1,0 +1,30 @@
+
+<div class="report-note">
+  <div class="report-note__title">Project XER Planning</div>
+  <div class="report-note__desc">
+    Project planning data loaded from the current session.
+  </div>
+</div>
+
+@if (projectData.length) {
+  <ejs-grid
+    id="grid"
+    #grid
+    [dataSource]="projectData"
+    [allowPaging]="true"
+    [allowSorting]="true"
+    [allowFiltering]="true"
+    [allowGrouping]="true"
+    [allowExcelExport]="true"
+    [showColumnChooser]="true"
+    [toolbar]="toolbar"
+    (toolbarClick)="toolbarClick($event)"
+    [pageSettings]="{ pageSize: 20, pageSizes: [10, 20, 50, 100] }"
+    height="600px">
+  </ejs-grid>
+}
+@else {
+  <div style="padding: 12px;">
+    Load a project to view the report.
+  </div>
+}
