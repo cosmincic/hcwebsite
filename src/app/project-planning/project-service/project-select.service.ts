@@ -28,25 +28,20 @@ export class ProjectSelectService {
   /**
    * Upload XER file
    */
-  uploadXerFile(file: File): Observable<HttpResponse<{ganttData: GanttTask[], sessionId: string}>> {
+  uploadXerFile(file: File): Observable<HttpResponse<GanttTask[] | { ganttData: GanttTask[] }>> {
     const formData = new FormData();
     formData.append('file', file);
 
-    return this.http.post<{ganttData: GanttTask[], sessionId: string}>(`${this.baseUrl}/gantt`, formData, {
+    return this.http.post<GanttTask[] | { ganttData: GanttTask[] }>(`${this.baseUrl}/gantt`, formData, {
       observe: 'response',
-      withCredentials: true // preserves Spring session
     });
   }
 
   /**
-   * Get tasks for current session (from server session)
+    * Get tasks (legacy endpoint)
    */
-  getGanttData(sessionId?: string): Observable<GanttTask[]> {
-    let url = `${this.baseUrl}/tasks`;
-    if (sessionId) {
-      url += `?sessionId=${sessionId}`;
-    }
-
-    return this.http.get<GanttTask[]>(url, { withCredentials: true });
+  getGanttData(): Observable<GanttTask[]> {
+    const url = `${this.baseUrl}/tasks`;
+    return this.http.get<GanttTask[]>(url);
   }
 }

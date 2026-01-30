@@ -31,9 +31,6 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   showFileMenu = false;
   showReportsMenu = false;
 
-  // Current session ID for task report
-  currentSessionId: string | null = null;
-
   // Hide planning view when a report route is active
   showPlanning = true;
 
@@ -112,7 +109,7 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
 
         // Backend may return either:
         // 1) BasicGanttModel[] directly
-        // 2) { ganttData: BasicGanttModel[], sessionId: string }
+        // 2) { ganttData: BasicGanttModel[] }
         const gantt = Array.isArray(body) ? body : body?.ganttData;
 
         if (Array.isArray(gantt)) {
@@ -121,12 +118,6 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
         } else {
           this.ganttData = [];
           this.projectDataService.setTaskData([]);
-        }
-
-        const sessionId: string | undefined = body?.sessionId;
-        if (sessionId) {
-          this.currentSessionId = sessionId;
-          localStorage.setItem('taskReportSessionId', sessionId);
         }
 
         // console.log('Upload successful, gantt items:', this.ganttData.length, body);
@@ -170,14 +161,14 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
   }
 
   navigateToTaskReport(): void {
-    const sessionId = localStorage.getItem('taskReportSessionId');
-
-    if (sessionId) {
-      // Navigate under /project-viewer so this component stays visible
-      this.router.navigate(['/project-viewer', 'task-report'], { queryParams: { sessionId } });
-    } else {
-      console.warn('No sessionId available. Please upload a project first.');
+    const file = this.xerUploadState.getFile();
+    if (!file) {
+      console.warn('No XER file available. Please upload a project first.');
+      return;
     }
+
+    // Navigate under /project-viewer so this component stays visible
+    this.router.navigate(['/project-viewer', 'task-report']);
   }
 
   /** Navigate back to the planning (Gantt) view */
@@ -201,26 +192,26 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
 
 /** Navigate to Resource Assignment Report */
 navigateToResourceTaskReport(): void {
-  const sessionId = localStorage.getItem('taskReportSessionId');
-
-  if (sessionId) {
-    // Navigate under /project-viewer so this component stays visible
-    this.router.navigate(['/project-viewer', 'resource-assignment-report'], { queryParams: { sessionId } });
-  } else {
-    console.warn('No sessionId available. Please upload a project first.');
+  const file = this.xerUploadState.getFile();
+  if (!file) {
+    console.warn('No XER file available. Please upload a project first.');
+    return;
   }
+
+  // Navigate under /project-viewer so this component stays visible
+  this.router.navigate(['/project-viewer', 'resource-assignment-report']);
 }
 
 
   /** Navigate to Project XER Planning Report */
   navigateToProjectXerPlanning(): void {
-    const sessionId = localStorage.getItem('taskReportSessionId');
-
-    if (sessionId) {
-      this.router.navigate(['/project-viewer', 'project-xer-planning'], { queryParams: { sessionId } });
-    } else {
-      console.warn('No sessionId available. Please upload a project first.');
+    const file = this.xerUploadState.getFile();
+    if (!file) {
+      console.warn('No XER file available. Please upload a project first.');
+      return;
     }
+
+    this.router.navigate(['/project-viewer', 'project-xer-planning']);
   }
 
   

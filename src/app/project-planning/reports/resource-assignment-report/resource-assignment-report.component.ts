@@ -1,11 +1,8 @@
 import {
   Component,
-  DestroyRef,
   OnInit,
   ViewChild
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   GridAllModule,
@@ -60,49 +57,37 @@ export class ResourceAssignmentReportComponent implements OnInit {
 
   constructor(
     private taskService: TaskRestserviceService,
-    private xerUploadState: XerUploadStateService,
-    private route: ActivatedRoute,
-    private destroyRef: DestroyRef
+    private xerUploadState: XerUploadStateService
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => {
-        const sessionId = params.get('sessionId');
+    const file = this.xerUploadState.getFile();
+    if (!file) {
+      console.warn('No XER file available. Please upload a project first.');
+      this.resourceAssignmentData = [];
+      this.columns = [];
+      return;
+    }
 
-        if (sessionId) {
-          console.log('sessionId:', sessionId);
-        }
+    this.taskService
+      .loadResourceAssignmentReport(file)
+      .subscribe({
+        next: data => {
+          this.resourceAssignmentData = data ?? [];
 
-        const file = this.xerUploadState.getFile();
-        if (!file) {
-          console.warn('No XER file available. Please upload a project first.');
-          this.resourceAssignmentData = [];
-          this.columns = [];
-          return;
-        }
+          // Build columns ONLY when data exists
+          if (this.resourceAssignmentData.length > 0) {
+            this.columns = this.buildColumnsFromData(
+              this.resourceAssignmentData
+            );
+          }
 
-        this.taskService
-          .loadResourceAssignmentReport(file)
-          .subscribe({
-            next: data => {
-              this.resourceAssignmentData = data ?? [];
-
-              // Build columns ONLY when data exists
-              if (this.resourceAssignmentData.length > 0) {
-                this.columns = this.buildColumnsFromData(
-                  this.resourceAssignmentData
-                );
-              }
-
-              console.log(
-                'Loaded resource assignments:',
-                this.resourceAssignmentData.length
-              );
-            },
-            error: err => console.error('HTTP error', err)
-          });
+          console.log(
+            'Loaded resource assignments:',
+            this.resourceAssignmentData.length
+          );
+        },
+        error: err => console.error('HTTP error', err)
       });
   }
 
@@ -274,28 +259,6 @@ export class ResourceAssignmentReportComponent implements OnInit {
 //     private route: ActivatedRoute,
 //     private destroyRef: DestroyRef
 //   ) {}
-
-//   ngOnInit(): void {
-//     this.route.queryParamMap
-//       .pipe(takeUntilDestroyed(this.destroyRef))
-//       .subscribe(params => {
-//         const sessionId = params.get('sessionId');
-
-//         if (!sessionId) {
-//           console.warn('No sessionId provided');
-//           // Gracefully handle missing sessionId
-//           this.resourceAssignmentData = []; // Clear data
-//           this.columns = []; // Clear columns
-//           return;
-//         }
-
-//         console.log('sessionId:', sessionId);
-
-//         this.taskService.loadResourceAssignmentReport(sessionId).subscribe({
-//           next: (data: any[]) => {
-//             this.resourceAssignmentData = data ?? [];
-//             this.columns = this.buildColumnsFromData(this.resourceAssignmentData);
-//             console.log('Loaded from backend:', this.resourceAssignmentData.length);
 //           },
 //           error: err => console.error('HTTP error', err)
 //         });

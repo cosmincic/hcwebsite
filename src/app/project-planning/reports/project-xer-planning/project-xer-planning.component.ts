@@ -1,5 +1,4 @@
 import { Component, DestroyRef, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 // import { ColumnChooserService, PageService, SortService, FilterService } from '@syncfusion/ej2-angular-grids';
 // import { ToolbarService, ExcelExportService } from '@syncfusion/ej2-angular-pivotview';
 import { TaskRestserviceService } from '../task-restservice.service';
@@ -44,7 +43,6 @@ export class ProjectXerPlanningComponent {
     constructor(
       private taskService: TaskRestserviceService,
       private xerUploadState: XerUploadStateService,
-      private route: ActivatedRoute,
       private destroyRef: DestroyRef
   ) {}
 
@@ -62,19 +60,14 @@ export class ProjectXerPlanningComponent {
   @ViewChild('grid') grid!: GridComponent;
   
   ngOnInit(): void {
-    this.route.queryParamMap
+    // Keep a subscription so this component reloads when the uploaded file changes.
+    this.xerUploadState.file$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => {
-        const sessionId = params.get('sessionId');
-
-        if (sessionId) {
-          console.log('sessionId:', sessionId);
-        }
-
-        const file = this.xerUploadState.getFile();
+      .subscribe(file => {
         if (!file) {
           console.warn('No XER file available. Please upload a project first.');
           this.projectData = [];
+          this.columns = [];
           return;
         }
 
@@ -83,7 +76,6 @@ export class ProjectXerPlanningComponent {
           .subscribe({
             next: data => {
               this.projectData = data ?? [];
-
               this.columns = this.buildColumnsFromData(this.projectData);
 
               console.log(
