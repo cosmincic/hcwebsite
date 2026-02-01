@@ -33,13 +33,13 @@
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>https://project-management-services.com/[placeholder-primavera-integration]</loc>
+        <loc>https://project-management-services.com/p6-reports</loc>
         <lastmod>2025-12-10</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>https://project-management-services.com/[placeholder-smart-reporting]</loc>
+        <loc>https://project-management-services.com/project-viewer</loc>
         <lastmod>2025-12-10</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
@@ -47,13 +47,13 @@
 
     <!-- Informational & Legal -->
     <url>
-        <loc>https://project-management-services.com/[placeholder-resources-blog]</loc>
+        <loc>https://project-management-services.com/project-viewer/project-xer-planning</loc>
         <lastmod>2026-01-15</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
-        <loc>https://project-management-services.com/[placeholder-privacy-policy]</loc>
+        <loc>https://project-management-services.com/p6-reports</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
