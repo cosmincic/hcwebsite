@@ -44,7 +44,7 @@ export class GridReportsP6Component {
           .subscribe({
             next: data => {
                 this.objectData = data;
-                console.log('Data fetched successfully:', data);
+                // console.log('Data fetched successfully:', data);
             },
             error: err => {
                 console.error('Error fetching data:', err);
@@ -59,7 +59,7 @@ export class GridReportsP6Component {
             .subscribe({
             next: data => {
               this.projectCodeData = data;
-              console.log('Project codes fetched successfully:', data);
+              // console.log('Project codes §fetched successfully:', data);
             },
             error: err => {
               console.error('Error fetching project codes:', err);
@@ -71,7 +71,7 @@ export class GridReportsP6Component {
             next: data => {
               // Flatten the nested period data from the map response
               this.projectSpreadData = this.flattenProjectSpreadData(data);
-              console.log('Project spread data fetched successfully:', this.projectSpreadData);
+              // console.log('Project spread data fetched successfully:', this.projectSpreadData);
             },
             error: err => {
               console.error('Error fetching project spread data:', err);
