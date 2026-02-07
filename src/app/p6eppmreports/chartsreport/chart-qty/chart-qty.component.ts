@@ -74,7 +74,7 @@ export class ChartQtyComponent {
     const subscription = this.reportService.loadUnitsCharts().subscribe({
       next: data => {
         this.objectData = data;
-        console.log(this.objectData)
+        // console.log(this.objectData)
       },
       error: err => {
         console.error('Error fetching data:', err);

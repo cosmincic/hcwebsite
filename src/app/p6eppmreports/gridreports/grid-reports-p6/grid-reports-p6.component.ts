@@ -29,7 +29,7 @@ export class GridReportsP6Component {
 
   toolbarClick(args: any): void {
      if (args.item.id?.toLowerCase().includes('excelexport')) {
-      console.log("Export triggered");
+      // console.log("Export triggered");
       this.grid.excelExport();
     }
   }
