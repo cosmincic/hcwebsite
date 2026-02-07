@@ -4,81 +4,119 @@
     <mat-spinner></mat-spinner>
 }
 @else {
-    <h3>You can sort, group, filter</h3>
-    <ejs-grid #nonEditableGrid [dataSource]="objectData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"   
-            allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [autoFit]="true" [frozenRows]="1">
-        <e-columns >
-            <e-column field = 'WBS_ID' headerText = 'WBS ID' [autoFit]="true"></e-column>
-            <e-column field = 'PARENT_WBS_ID' headerText = 'PARENT WBS ID' [autoFit]="true"></e-column>
-            <e-column field = 'PROJ_ID' headerText = 'PROJ ID' [autoFit]="true"></e-column>
-            <e-column field = 'PROJ_NODE_FLAG' headerText = 'PROJ NODE FLAG' [autoFit]="true"></e-column>
-            <e-column field = 'PROJECT_FLAG' headerText = 'PROJECT FLAG' [autoFit]="true"></e-column>
-            <e-column field = 'WBS_SHORT_NAME' headerText = 'WBS SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'WBS_NAME' headerText = 'WBS NAME' [autoFit]="true"></e-column>
-            <e-column field = 'TASK_NAME' headerText = 'TASK NAME' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_START_DATE' headerText = 'TARGET START DATE' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_END_DATE' headerText = 'TARGET END DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_START_DATE' headerText = 'ACT START DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_END_DATE' headerText = 'ACT END DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_WORK_QTY' headerText = 'ACT WORK QTY' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_EQUIP_QTY' headerText = 'TARGET EQUIP QTY' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_WORK_QTY' headerText = 'TARGET WORK QTY' [autoFit]="true"></e-column>
-            <e-column field = 'OVERTIME' headerText = 'OVERTIME' [autoFit]="true"></e-column>
-            <e-column field = 'ACTUAL_QTY' headerText = 'ACTUAL QTY' [autoFit]="true"></e-column>
-            <e-column field = 'COST_PER_QTY' headerText = 'COST PER QTY' [autoFit]="true"></e-column>
-            <e-column field = 'PEND_ACT_OT_QTY' headerText = 'PEND ACT OT QTY' [autoFit]="true"></e-column>
-            <e-column field = 'PEND_COMPLETE_PCT' headerText = 'PEND COMPLETE PCT' [autoFit]="true"></e-column>
-            <e-column field = 'RSRC_NAME' headerText = 'RSRC NAME' [autoFit]="true"></e-column>
-            <e-column field = 'RSRC_SHORT_NAME' headerText = 'RSRC SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_DESCR' headerText = 'ROLE DESCR' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_SHORT_NAME' headerText = 'ROLE SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_NAME' headerText = 'ROLE NAME' [autoFit]="true"></e-column>
-        </e-columns>
-    </ejs-grid>
+    <mat-tab-group>
+        <mat-tab label="Project Data">
+            <div class="tab-content">
+                <h3>Project Data</h3>
+                <ejs-grid #nonEditableGrid [dataSource]="objectData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"   
+                        allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [autoFit]="true" [frozenRows]="1" [showColumnChooser]="true" [toolbar]="['ColumnChooser']" 
+                        [enableAdaptiveUI]="true" [rowRenderingMode]="'Vertical'" [enableStickyHeader]="true" [allowExcelExport]="true" (toolbarClick)="toolbarClick($event)"
+                        [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }"
+                        class="grid-container">
+                    <e-columns>
+                        <e-column field='ObjectId' headerText='Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='Id' headerText='ID' [autoFit]="true"></e-column>
+                        <e-column field='Name' headerText='Name' [autoFit]="true"></e-column>
+                        <e-column field='ParentEPSName' headerText='Parent EPS Name' [autoFit]="true"></e-column>
+                        <e-column field='Status' headerText='Status' [autoFit]="true"></e-column>
+                        <e-column field='DataDate' headerText='Data Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryUnitsPercentComplete' headerText='Summary Units % Complete' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryPlannedLaborUnits' headerText='Summary Planned Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryActualLaborUnits' headerText='Summary Actual Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryRemainingLaborUnits' headerText='Summary Remaining Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryAtCompletionLaborUnits' headerText='Summary At Completion Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryLaborUnitsVariance' headerText='Summary Labor Units Variance' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummarySchedulePerformanceIndexByLaborUnits' headerText='Summary Schedule Performance Index (Labor Units)' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryCostPerformanceIndexByLaborUnits' headerText='Summary Cost Performance Index (Labor Units)' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineLaborUnits' headerText='Summary Baseline Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineStartDate' headerText='Summary Baseline Start Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineFinishDate' headerText='Summary Baseline Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ForecastStartDate' headerText='Forecast Start Date' [autoFit]="true"></e-column>
+                        <e-column field='ForecastFinishDate' headerText='Forecast Finish Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryTotalFloat' headerText='Summary Total Float' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='OriginalBudget' headerText='Original Budget' [autoFit]="true"></e-column>
+                        <e-column field='SummaryPlannedCost' headerText='Summary Planned Cost' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryPlannedDuration' headerText='Summary Planned Duration' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='PlannedStartDate' headerText='Planned Start Date' [autoFit]="true"></e-column>
+                        <e-column field='StartDate' headerText='Start Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryPlannedFinishDate' headerText='Summary Planned Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='FinishDate' headerText='Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+            </div>
+        </mat-tab>
 
-    <h3>On this part it is allowed to change the data</h3>
-    <ejs-grid #editableGrid [dataSource]="objectData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true" [editSettings]="editSettings"
-    [toolbar]="toolbar" allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" 
-    [allowExcelExport]="true" (toolbarClick)="toolbarClick($event)" height="315px" [frozenRows]="0">
-        <e-columns>
-            <e-column field = 'WBS_ID' headerText = 'WBS ID' [autoFit]="true"></e-column>
-            <e-column field = 'PARENT_WBS_ID' headerText = 'PARENT WBS ID' [autoFit]="true"></e-column>
-            <e-column field = 'PROJ_ID' headerText = 'PROJ ID' [autoFit]="true"></e-column>
-            <e-column field = 'PROJ_NODE_FLAG' headerText = 'PROJ NODE FLAG' [autoFit]="true"></e-column>
-            <e-column field = 'PROJECT_FLAG' headerText = 'PROJECT FLAG' [autoFit]="true"></e-column>
-            <e-column field = 'WBS_SHORT_NAME' headerText = 'WBS SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'WBS_NAME' headerText = 'WBS NAME' [autoFit]="true"></e-column>
-            <e-column field = 'TASK_NAME' headerText = 'TASK NAME' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_START_DATE' headerText = 'TARGET START DATE' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_END_DATE' headerText = 'TARGET END DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_START_DATE' headerText = 'ACT START DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_END_DATE' headerText = 'ACT END DATE' [autoFit]="true"></e-column>
-            <e-column field = 'ACT_WORK_QTY' headerText = 'ACT WORK QTY' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_EQUIP_QTY' headerText = 'TARGET EQUIP QTY' [autoFit]="true"></e-column>
-            <e-column field = 'TARGET_WORK_QTY' headerText = 'TARGET WORK QTY' [autoFit]="true"></e-column>
-            <e-column field = 'OVERTIME' headerText = 'OVERTIME' [autoFit]="true"></e-column>
-            <e-column field = 'ACTUAL_QTY' headerText = 'ACTUAL QTY' [autoFit]="true"></e-column>
-            <e-column field = 'COST_PER_QTY' headerText = 'COST PER QTY' [autoFit]="true"></e-column>
-            <e-column field = 'PEND_ACT_OT_QTY' headerText = 'PEND ACT OT QTY' [autoFit]="true"></e-column>
-            <e-column field = 'PEND_COMPLETE_PCT' headerText = 'PEND COMPLETE PCT' [autoFit]="true"></e-column>
-            <e-column field = 'RSRC_NAME' headerText = 'RSRC NAME' [autoFit]="true"></e-column>
-            <e-column field = 'RSRC_SHORT_NAME' headerText = 'RSRC SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_DESCR' headerText = 'ROLE DESCR' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_SHORT_NAME' headerText = 'ROLE SHORT NAME' [autoFit]="true"></e-column>
-            <e-column field = 'ROLE_NAME' headerText = 'ROLE NAME' [autoFit]="true"></e-column>
-        </e-columns>
-        <e-aggregates>
-            <e-aggregate>
-                <e-columns>
-                <e-column field="ACT_WORK_QTY" type="sum">
-                    <ng-template #footerTemplate let-data>
-                    Sum: {{data.sum}}
-                    </ng-template>
-                </e-column>
-                </e-columns>
-            </e-aggregate>
-        </e-aggregates>
-    </ejs-grid>    
+        <mat-tab label="Project Codes">
+            <div class="tab-content">
+                <h3>Project Codes</h3>
+                <ejs-grid #projectCodesGrid [dataSource]="projectCodeData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"
+                    allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [autoFit]="true" [frozenRows]="1"
+                    [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
+                    [enableAdaptiveUI]="true" [rowRenderingMode]="'Vertical'" [enableStickyHeader]="true"
+                    [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }"
+                    class="grid-container">
+                    <e-columns>
+                        <e-column field='CreateDate' headerText='Create Date' [autoFit]="true"></e-column>
+                        <e-column field='CreateUser' headerText='Create User' [autoFit]="true"></e-column>
+                        <e-column field='IsBaseline' headerText='Is Baseline' [autoFit]="true"></e-column>
+                        <e-column field='IsTemplate' headerText='Is Template' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateDate' headerText='Last Update Date' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateUser' headerText='Last Update User' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeDescription' headerText='Project Code Description' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeTypeName' headerText='Project Code Type Name' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeValue' headerText='Project Code Value' [autoFit]="true"></e-column>
+                        <e-column field='ProjectId' headerText='Project ID' [autoFit]="true"></e-column>
+                        <e-column field='ProjectName' headerText='Project Name' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeObjectId' headerText='Project Code Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ProjectCodeTypeObjectId' headerText='Project Code Type Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ProjectObjectId' headerText='Project Object ID' [autoFit]="true" [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+            </div>
+        </mat-tab>
+
+        <mat-tab label="Project Spread">
+            <div class="tab-content">
+                <h3>Project Spread</h3>
+                <ejs-grid #projectSpreadGrid [dataSource]="projectSpreadData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"
+                    allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
+                    [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
+                    [enableAdaptiveUI]="true" [rowRenderingMode]="'Vertical'" [enableStickyHeader]="true"
+                    [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }"
+                    class="grid-container">
+                    <e-columns>
+                        <e-column field='ProjectId' headerText='Project ID' width='120'></e-column>
+                        <e-column field='StartDate' headerText='Start Date' width='130'></e-column>
+                        <e-column field='EndDate' headerText='End Date' width='130'></e-column>
+                        <e-column field='PeriodActualCost' headerText='Period Actual Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodPlannedValueCost' headerText='Period Planned Value Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodEarnedValueCost' headerText='Period Earned Value Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodActualLaborUnits' headerText='Period Actual Labor Units' width='140' type='number'></e-column>
+                        <e-column field='PeriodPlannedValueLaborUnits' headerText='Period Planned Value Labor Units' width='170' type='number'></e-column>
+                        <e-column field='PeriodEarnedValueLaborUnits' headerText='Period Earned Value Labor Units' width='170' type='number'></e-column>
+                        <e-column field='ActualCost' headerText='Actual Cost' width='130' type='number' [visible]="false"></e-column>
+                        <e-column field='ActualLaborCost' headerText='Actual Labor Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='ActualLaborUnits' headerText='Actual Labor Units' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedTotalCost' headerText='Planned Total Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedValueCost' headerText='Planned Value Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedValueLaborUnits' headerText='Planned Value Labor Units' width='160' type='number' [visible]="false"></e-column>
+                        <e-column field='EarnedValueCost' headerText='Earned Value Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='EarnedValueLaborUnits' headerText='Earned Value Labor Units' width='160' type='number' [visible]="false"></e-column>
+                        <e-column field='RemainingTotalCost' headerText='Remaining Total Cost' width='150' type='number' [visible]="false"></e-column>
+                        <e-column field='AtCompletionTotalCost' headerText='At Completion Total Cost' width='150' type='number' [visible]="false"></e-column>
+                        <e-column field='ProjectObjectId' headerText='Project Object ID' width='120' [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+            </div>
+        </mat-tab>
+
+        <mat-tab label="Report 4">
+            <div class="tab-content">
+                <h3>Report 4</h3>
+                <p>Report 4 content will go here</p>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
 }
 
 <style>
@@ -95,6 +133,144 @@
         border-bottom: 2px solid #dee2e6;
     }
     
-    /* Freeze header style */
-   
+    /* Responsive grid container */
+    ejs-grid {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Grid scrollbar handling */
+    .grid-container {
+        display: block;
+        width: 100%;
+        overflow: auto;
+    }
+
+    .e-grid {
+        height: auto !important;
+        overflow: auto !important;
+    }
+
+    .e-gridcontent {
+        overflow: auto !important;
+        max-height: none !important;
+    }
+
+    .e-grid .e-content {
+        overflow: auto !important;
+    }
+
+    /* Report 2 & 3: Enable both scrollbars */
+    .mat-tab-group .e-grid .e-gridcontent {
+        max-height: 70vh;
+        overflow: auto !important;
+    }
+
+    .e-grid .e-gridheader,
+    .e-grid .e-gridcontent {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+    }
+
+    /* Pagination styling - make it more visible */
+    .e-grid .e-pagercontainer {
+        display: flex !important;
+        align-items: center;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        margin-top: 10px;
+    }
+
+    .e-grid .e-pager {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .e-grid .e-numericitem, .e-grid .e-pagercontainer .e-pageritem {
+        padding: 5px 8px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        cursor: pointer;
+        background-color: white;
+    }
+
+    .e-grid .e-numericitem.e-currentitem {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    /* Make group drop area visible and styled */
+    .e-grid .e-groupdroparea {
+        display: block !important;
+        visibility: visible !important;
+        min-height: 50px !important;
+        padding: 10px !important;
+        background-color: #e9ecef !important;
+        border: 2px dashed #6c757d !important;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+
+    .e-grid .e-groupdroparea .e-grouptext {
+        font-size: 14px;
+        color: #495057;
+    }
+
+    /* Tab content padding */
+    .tab-content {
+        padding: 20px 0;
+    }
+
+    /* Material tabs styling */
+    mat-tab-group {
+        margin-top: 20px;
+    }
+    
+    /* Mobile responsive adjustments */
+    @media (max-width: 1024px) {
+        ejs-grid {
+            font-size: 13px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 6px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        h3 {
+            font-size: 1.2rem;
+        }
+        .tab-content {
+            padding: 15px 0;
+        }
+        ejs-grid {
+            font-size: 12px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 4px !important;
+        }
+        mat-tab-group {
+            margin-top: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h3 {
+            font-size: 1rem;
+        }
+        .tab-content {
+            padding: 10px 0;
+        }
+        ejs-grid {
+            font-size: 11px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 3px !important;
+            height: auto !important;
+        }
+    }
 </style>

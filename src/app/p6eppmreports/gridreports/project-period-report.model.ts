@@ -1,0 +1,90 @@
+export interface ProjectModelGeneral {
+  ObjectId: number;
+  Id: string;
+  Name: string;
+}
+
+export interface PeriodData {
+  StartDate: string;
+  EndDate: string;
+  ActualCost: number;
+  ActualExpenseCost: number;
+  ActualLaborCost: number;
+  ActualLaborUnits: number;
+  ActualMaterialCost: number;
+  ActualNonlaborCost: number;
+  ActualNonlaborUnits: number;
+  ActualTotalCost: number;
+  AtCompletionExpenseCost: number;
+  AtCompletionLaborCost: number;
+  AtCompletionLaborUnits: number;
+  AtCompletionMaterialCost: number;
+  AtCompletionNonlaborCost: number;
+  AtCompletionNonlaborUnits: number;
+  AtCompletionTotalCost: number;
+  BaselinePlannedExpenseCost: number;
+  BaselinePlannedLaborCost: number;
+  BaselinePlannedLaborUnits: number;
+  BaselinePlannedMaterialCost: number;
+  BaselinePlannedNonlaborCost: number;
+  BaselinePlannedNonlaborUnits: number;
+  BaselinePlannedTotalCost: number;
+  EarnedValueCost: number;
+  EarnedValueLaborUnits: number;
+  EstimateAtCompletionCost: number;
+  EstimateAtCompletionLaborUnits: number;
+  EstimateToCompleteCost: number;
+  EstimateToCompleteLaborUnits: number;
+  PeriodActualCost: number;
+  PeriodActualExpenseCost: number;
+  PeriodActualLaborCost: number;
+  PeriodActualLaborUnits: number;
+  PeriodActualMaterialCost: number;
+  PeriodActualNonLaborCost: number;
+  PeriodActualNonLaborUnits: number;
+  PeriodAtCompletionExpenseCost: number;
+  PeriodAtCompletionLaborCost: number;
+  PeriodAtCompletionLaborUnits: number;
+  PeriodAtCompletionMaterialCost: number;
+  PeriodAtCompletionNonLaborCost: number;
+  PeriodAtCompletionNonLaborUnits: number;
+  PeriodAtCompletionTotalCost: number;
+  PeriodEarnedValueCost: number;
+  PeriodEarnedValueLaborUnits: number;
+  PeriodEstimateAtCompletionCost: number;
+  PeriodEstimateAtCompletionLaborUnits: number;
+  PeriodPlannedValueCost: number;
+  PeriodPlannedValueLaborUnits: number;
+  PlannedExpenseCost: number;
+  PlannedLaborCost: number;
+  PlannedLaborUnits: number;
+  PlannedMaterialCost: number;
+  PlannedNonlaborCost: number;
+  PlannedNonlaborUnits: number;
+  PlannedTotalCost: number;
+  PlannedValueCost: number;
+  PlannedValueLaborUnits: number;
+  RemainingExpenseCost: number;
+  RemainingLaborCost: number;
+  RemainingLaborUnits: number;
+  RemainingLateExpenseCost: number;
+  RemainingLateLaborCost: number;
+  RemainingLateLaborUnits: number;
+  RemainingLateMaterialCost: number;
+  RemainingLateNonlaborCost: number;
+  RemainingLateNonlaborUnits: number;
+  RemainingLateTotalCost: number;
+  RemainingMaterialCost: number;
+  RemainingNonlaborCost: number;
+  RemainingNonlaborUnits: number;
+  RemainingTotalCost: number;
+}
+
+export interface ProjectSpreadInfo {
+  ProjectId: string;
+  ProjectObjectId: number;
+  StartDate: string;
+  EndDate: string;
+  PeriodType: string;
+  Period: PeriodData[];
+}

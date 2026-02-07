@@ -41,10 +41,10 @@ import {
   Zoom,
   getSeriesColor,
   titleSettings
-} from "./chunk-JC6HRFTA.js";
+} from "./chunk-A7J24RRL.js";
 import {
   SvgRenderer
-} from "./chunk-ZIGITSKE.js";
+} from "./chunk-LVDKW6L4.js";
 import {
   CheckBoxSelection,
   ColumnChooser,
@@ -68,7 +68,7 @@ import {
   getScrollBarWidth,
   headerRefreshed,
   setStyleAndAttributes
-} from "./chunk-UBFJV36B.js";
+} from "./chunk-Q5XDFRVH.js";
 import {
   Accordion,
   Button,
@@ -121,7 +121,7 @@ import {
   hideSpinner,
   setValue as setValue2,
   showSpinner
-} from "./chunk-S3D4MMWO.js";
+} from "./chunk-M3BF4X5K.js";
 import {
   Ajax,
   Browser,
@@ -160,11 +160,11 @@ import {
   selectAll,
   setStyleAttribute,
   setValue
-} from "./chunk-HT2UCN2F.js";
+} from "./chunk-7TO5VNR7.js";
 import {
   CommonModule
-} from "./chunk-ERUT2V77.js";
-import "./chunk-5WVO55II.js";
+} from "./chunk-IZRZTOA4.js";
+import "./chunk-IL2GYJI2.js";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -183,15 +183,15 @@ import {
   ɵɵdirectiveInject,
   ɵɵloadQuery,
   ɵɵqueryRefresh
-} from "./chunk-DNM5PGSQ.js";
-import "./chunk-7FTWXQ5T.js";
-import "./chunk-7AJXV5U5.js";
+} from "./chunk-MVCAMCWA.js";
+import "./chunk-IC62NIWK.js";
+import "./chunk-ISM5WLAM.js";
 import {
   __decorate
-} from "./chunk-3NZL6B4S.js";
+} from "./chunk-ZZ67MR3E.js";
 import "./chunk-WDMUDEB6.js";
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/base/css-constant.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/base/css-constant.js
 var ROOT = "e-pivotfieldlist";
 var RTL = "e-rtl";
 var PIVOTCHART_LTR = "e-ltr";
@@ -581,7 +581,7 @@ var ROW_CLASS = "e-row";
 var TABULAR_GROUP_ROWS = "e-tabular-group-rows";
 var TABULAR_LAYOUT_HEADER = "e-tabular-layout-header";
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/base/util.js
+// node_modules/@syncfusion/ej2-pivotview/src/base/util.js
 var PivotUtil = (
   /** @class */
   function() {
@@ -1626,7 +1626,7 @@ var PivotUtil = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/base/engine.js
+// node_modules/@syncfusion/ej2-pivotview/src/base/engine.js
 var __assign = function() {
   __assign = Object.assign || function(t) {
     for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -7113,7 +7113,7 @@ var PivotEngine = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/base/constant.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/base/constant.js
 var load = "load";
 var enginePopulating = "enginePopulating";
 var enginePopulated = "enginePopulated";
@@ -7314,7 +7314,7 @@ var columnPageNavigated = "Column page navigated";
 var actionDropped = "Action dropped";
 var invalidFormula = "Invalid formula";
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/aggregate-menu.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/aggregate-menu.js
 var AggregateMenu = (
   /** @class */
   function() {
@@ -7891,7 +7891,7 @@ var AggregateMenu = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/renderer/render.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/renderer/render.js
 var Render = (
   /** @class */
   function() {
@@ -10148,7 +10148,7 @@ var Render = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/keyboard.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/keyboard.js
 var CommonKeyboardInteraction = (
   /** @class */
   function() {
@@ -10357,7 +10357,7 @@ var CommonKeyboardInteraction = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/event-base.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/event-base.js
 var EventBase = (
   /** @class */
   function() {
@@ -11010,7 +11010,7 @@ var EventBase = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/node-state-modified.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/node-state-modified.js
 var NodeStateModified = (
   /** @class */
   function() {
@@ -11092,7 +11092,7 @@ var NodeStateModified = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/dataSource-update.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/dataSource-update.js
 var DataSourceUpdate = (
   /** @class */
   function() {
@@ -11356,7 +11356,7 @@ var DataSourceUpdate = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/error-dialog.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/error-dialog.js
 var ErrorDialog = (
   /** @class */
   function() {
@@ -11420,7 +11420,7 @@ var ErrorDialog = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/filter-dialog.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/filter-dialog.js
 var FilterDialog = (
   /** @class */
   function() {
@@ -12657,7 +12657,7 @@ var FilterDialog = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/base/pivot-common.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/base/pivot-common.js
 var PivotCommon = (
   /** @class */
   function() {
@@ -12698,7 +12698,7 @@ var PivotCommon = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/common.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/common.js
 var Common = (
   /** @class */
   function() {
@@ -12767,7 +12767,7 @@ var Common = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/model/datasourcesettings.js
+// node_modules/@syncfusion/ej2-pivotview/src/model/datasourcesettings.js
 var __extends = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
@@ -13057,7 +13057,7 @@ var DataSourceSettings = (
   }(ChildProperty)
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/model/gridsettings.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/model/gridsettings.js
 var __extends2 = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
@@ -13162,7 +13162,7 @@ var GridSettings = (
   }(ChildProperty)
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/keyboard.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/keyboard.js
 var KeyboardInteraction = (
   /** @class */
   function() {
@@ -13572,7 +13572,7 @@ var KeyboardInteraction = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/context-menu.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/context-menu.js
 var PivotContextMenu = (
   /** @class */
   function() {
@@ -13676,7 +13676,7 @@ var PivotContextMenu = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/virtualscroll.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/virtualscroll.js
 var VirtualScroll2 = (
   /** @class */
   function() {
@@ -14233,7 +14233,7 @@ var VirtualScroll2 = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/drillthrough-dialog.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/drillthrough-dialog.js
 var DrillThroughDialog = (
   /** @class */
   function() {
@@ -14856,7 +14856,7 @@ var DrillThroughDialog = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/drill-through.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/drill-through.js
 var DrillThrough = (
   /** @class */
   function() {
@@ -15032,7 +15032,7 @@ var DrillThrough = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotchart/base/pivotchart.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotchart/base/pivotchart.js
 var PivotChart = (
   /** @class */
   function() {
@@ -16820,7 +16820,7 @@ var PivotChart = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/base/themes.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/base/themes.js
 var axisLabelFont = {
   size: "12px",
   fontWeight: "Normal",
@@ -16885,7 +16885,7 @@ var stockEventFont = {
   fontFamily: "Segoe UI"
 };
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/model/chartsettings.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/model/chartsettings.js
 var __extends3 = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
@@ -17964,7 +17964,7 @@ var ChartSettings = (
   }(ChildProperty)
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/base/olap/mdx-query.js
+// node_modules/@syncfusion/ej2-pivotview/src/base/olap/mdx-query.js
 var MDXQuery = (
   /** @class */
   function() {
@@ -18570,7 +18570,7 @@ var MDXQuery = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/base/olap/engine.js
+// node_modules/@syncfusion/ej2-pivotview/src/base/olap/engine.js
 var OlapEngine = (
   /** @class */
   function() {
@@ -22562,7 +22562,7 @@ var OlapEngine = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pdf-export-helper.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pdf-export-helper.js
 var PDFExportHelper = (
   /** @class */
   function() {
@@ -22861,7 +22861,7 @@ var PDFExportHelper = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotchart/actions/chart-export.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotchart/actions/chart-export.js
 var ChartExport = (
   /** @class */
   function() {
@@ -23026,7 +23026,7 @@ var ChartExport = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/base/pivotview.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/base/pivotview.js
 var __extends4 = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
@@ -28272,7 +28272,7 @@ var PivotView = (
   }(Component2)
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/base/export-util.js
+// node_modules/@syncfusion/ej2-pivotview/src/base/export-util.js
 var PivotExportUtil = (
   /** @class */
   function() {
@@ -28320,7 +28320,7 @@ var PivotExportUtil = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/excel-export-helper.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/excel-export-helper.js
 var ExcelExportHelper = (
   /** @class */
   function() {
@@ -28362,7 +28362,7 @@ var ExcelExportHelper = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/excel-export.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/excel-export.js
 var ExcelExport2 = (
   /** @class */
   function() {
@@ -28811,7 +28811,7 @@ var ExcelExport2 = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pdf-export.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pdf-export.js
 var PDFExport = (
   /** @class */
   function() {
@@ -29331,7 +29331,7 @@ var PDFExport = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pager.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotview/actions/pager.js
 var Pager2 = (
   /** @class */
   function() {
@@ -29794,7 +29794,7 @@ var Pager2 = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/dialog-renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/dialog-renderer.js
 var DialogRenderer = (
   /** @class */
   function() {
@@ -30482,7 +30482,7 @@ var DialogRenderer = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/tree-renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/tree-renderer.js
 var TreeViewRenderer = (
   /** @class */
   function() {
@@ -31649,7 +31649,7 @@ var TreeViewRenderer = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/axis-table-renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/axis-table-renderer.js
 var AxisTableRenderer = (
   /** @class */
   function() {
@@ -31789,7 +31789,7 @@ var AxisTableRenderer = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/pivot-button.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/pivot-button.js
 var PivotButton = (
   /** @class */
   function() {
@@ -33375,7 +33375,7 @@ var PivotButton = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/axis-field-renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/axis-field-renderer.js
 var AxisFieldRenderer = (
   /** @class */
   function() {
@@ -33440,7 +33440,7 @@ var AxisFieldRenderer = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/renderer/renderer.js
 var Render2 = (
   /** @class */
   function() {
@@ -33462,7 +33462,7 @@ var Render2 = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/base/field-list.js
+// node_modules/@syncfusion/ej2-pivotview/src/pivotfieldlist/base/field-list.js
 var __extends5 = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
@@ -34823,7 +34823,7 @@ var PivotFieldList = (
   }(Component2)
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/calculatedfield/calculated-field.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/calculatedfield/calculated-field.js
 var COUNT = "Count";
 var AVG = "Avg";
 var MEDIAN = "Median";
@@ -37051,7 +37051,7 @@ var CalculatedField = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/actions/field-list.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/actions/field-list.js
 PivotFieldList.Inject(CalculatedField);
 var FieldList = (
   /** @class */
@@ -37206,7 +37206,7 @@ var FieldList = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/grouping-bar/axis-field-renderer.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/grouping-bar/axis-field-renderer.js
 var AxisFields = (
   /** @class */
   function() {
@@ -37283,7 +37283,7 @@ var AxisFields = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/grouping-bar/grouping-bar.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/grouping-bar/grouping-bar.js
 var GroupingBar = (
   /** @class */
   function() {
@@ -38032,7 +38032,7 @@ var GroupingBar = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/conditionalformatting/conditional-formatting.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/conditionalformatting/conditional-formatting.js
 var ConditionalFormatting = (
   /** @class */
   function() {
@@ -39051,7 +39051,7 @@ var ConditionalFormatting = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/toolbar.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/toolbar.js
 var Toolbar3 = (
   /** @class */
   function() {
@@ -40997,7 +40997,7 @@ var Toolbar3 = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/formatting-dialog.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/formatting-dialog.js
 var NumberFormatting = (
   /** @class */
   function() {
@@ -41555,7 +41555,7 @@ var NumberFormatting = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-pivotview/src/common/popups/grouping.js
+// node_modules/@syncfusion/ej2-pivotview/src/common/popups/grouping.js
 var Grouping = (
   /** @class */
   function() {
@@ -42471,7 +42471,7 @@ var Grouping = (
   }()
 );
 
-// ../../../../node_modules/@syncfusion/ej2-angular-pivotview/fesm2020/syncfusion-ej2-angular-pivotview.mjs
+// node_modules/@syncfusion/ej2-angular-pivotview/fesm2020/syncfusion-ej2-angular-pivotview.mjs
 var _c0 = ["cellTemplate"];
 var _c1 = ["tooltipTemplate"];
 var inputs$1 = ["aggregateTypes", "allowCalculatedField", "allowConditionalFormatting", "allowDataCompression", "allowDeferLayoutUpdate", "allowDrillThrough", "allowExcelExport", "allowGrouping", "allowNumberFormatting", "allowPdfExport", "cellTemplate", "chartSettings", "chartTypes", "cssClass", "dataSourceSettings", "displayOption", "editSettings", "enableFieldSearching", "enableHtmlSanitizer", "enablePaging", "enablePersistence", "enableRtl", "enableValueSorting", "enableVirtualization", "exportAllPages", "gridSettings", "groupingBarSettings", "height", "hyperlinkSettings", "loadOnDemandInMemberEditor", "locale", "maxNodeLimitInMemberEditor", "maxRowsInDrillThrough", "pageSettings", "pagerSettings", "pivotValues", "showFieldList", "showGroupingBar", "showToolbar", "showTooltip", "showValuesButton", "spinnerTemplate", "toolbar", "toolbarTemplate", "tooltipTemplate", "virtualScrollSettings", "width"];

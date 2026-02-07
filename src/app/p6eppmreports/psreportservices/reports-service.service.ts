@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ProjectReportModel } from '../gridreports/project-report.model';
+import { ProjectSpreadInfo } from '../gridreports/project-period-report.model';
 
 @Injectable({
   providedIn: 'root'
@@ -8,22 +10,29 @@ import { Observable } from 'rxjs';
 export class ReportsServiceService {
 
   constructor(private readonly httpClient: HttpClient) { }
-  
-  public loadProjectData(): Observable<any[]> {
 
-    return this.httpClient.get<any[]>('http://p6eppm.go.ro:8912/demo/demo-activities');
 
+ 
+  public loadProjectCodeData(): Observable<any[]> {
+
+    return this.httpClient.get<any[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects-codes');
   }
 
-  public loadResourceAssinmentData(): Observable<any[]> {
+  public loadProjectData(): Observable<ProjectReportModel[]> {
+    return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
+  }
 
-    return this.httpClient.get<any[]>('http://p6eppm.go.ro:8912/demo/demo-resource-assignments');
-
+  public loadProject(): Observable<ProjectReportModel[]> {
+    return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
   }
 
     public loadUnitsCharts(): Observable<any[]> {
 
     return this.httpClient.get<any[]>('http://p6eppm.go.ro:8912/demo/demo-chart-units');
 
+  }
+
+  public loadProjectSpreadData(): Observable<any> {
+    return this.httpClient.get<any>('https://reports-production-eppm.up.railway.app/api-v1/project-spread');
   }
 }

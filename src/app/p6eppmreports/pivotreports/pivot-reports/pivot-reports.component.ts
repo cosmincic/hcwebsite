@@ -21,7 +21,7 @@ export class PivotReportsComponent {
   dataSourceSettings2?: any;
 
   loadPage1() {
-    this.reportService.loadProjectData().subscribe(data => {
+    this.reportService.loadProjectData().subscribe((data: any[]) => {
       this.dataSourceSettings1 = {
         dataSource: data,
         expandAll: true,
@@ -52,7 +52,7 @@ export class PivotReportsComponent {
   }
 
   loadPage2() {
-    this.reportService.loadProjectData().subscribe(data => {
+    this.reportService.loadProjectData().subscribe((data: any[]) => {
       this.dataSourceSettings2 = {
         dataSource: data,
         expandAll: true,
