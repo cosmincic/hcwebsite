@@ -198,6 +198,37 @@
   line-height: 1.6;
 }
 
+/* FAQ Answer Steps */
+.faq-answer-steps {
+  margin-top: 15px;
+}
+
+.answer-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.steps-list {
+  list-style: decimal;
+  padding-left: 20px;
+  margin: 0;
+}
+
+.steps-list li {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.steps-list strong {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .pricing-container {

@@ -13,6 +13,9 @@ import { HomeComponent } from './layouts/home/home.component';
 import { ProjectManagementBlogComponent } from './layouts/project-management-blog/project-management-blog.component';
 import { PriceComponentComponent } from './price/price-component/price-component.component';
 
+import { UserComponentsComponent } from './login/user-components/user-components.component';
+import { LoginProfileComponent } from './login/login-profile/login-profile.component';
+
 
 
 
@@ -79,6 +82,15 @@ export const routes: Routes = [
     {
         path: 'blog',
         component: ProjectManagementBlogComponent
+    },
+
+    {
+        path: 'user',
+        component: UserComponentsComponent
+    },
+    {
+        path: 'login-profile',
+        component: LoginProfileComponent
     },
     {
         path: 'project-viewer',

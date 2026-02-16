@@ -65,12 +65,11 @@ export class ContactSaleComponent implements OnInit, OnDestroy {
         'enterprise project management',
         'request quote'
       ],
-      url: window.location.href,
       author: 'Project Management Insights',
       type: 'website'
     };
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
     this.generateCaptcha();
   }
 

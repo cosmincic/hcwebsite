@@ -1,0 +1,46 @@
+<div class="dashboard-container" *ngIf="isAuthenticated">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Welcome to P6 EPPM Portal</h1>
+    <p class="user-email">{{ userEmail }}</p>
+    <button (click)="logout()" class="logout-btn">Logout</button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="dashboard-nav">
+    <div class="nav-grid">
+      <!-- P6 EPPM Link -->
+      <div class="nav-card p6-card">
+        <h2>P6 EPPM</h2>
+        <p>Access P6 Enterprise Project Portfolio Management</p>
+        <a href="http://p6eppm.go.ro:9794/p6" target="_blank" class="nav-link">
+          Go to P6 EPPM →
+        </a>
+      </div>
+
+      <!-- Reports Section -->
+      <div class="nav-section">
+        <h2>Reports</h2>
+        
+        <!-- Grid Reports -->
+        <div class="nav-card report-card">
+          <h3>Grid Reports</h3>
+          <p>View project data in grid format</p>
+          <a routerLink="/grid-reports" class="nav-link">
+            Open Grid Reports →
+          </a>
+        </div>
+
+        <!-- Pivot Reports -->
+        <div class="nav-card report-card">
+          <h3>Pivot Reports</h3>
+          <p>View project data in pivot table format</p>
+          <a routerLink="/pivot-reports" class="nav-link">
+            Open Pivot Reports →
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+

@@ -23,12 +23,11 @@ export class BodycComponent implements OnInit, OnDestroy {
           'reports',
           'file upload'
         ],
-        url: window.location.href,
         author: 'Project Management Insights',
         type: 'website'
       };
       this.seoService.setSEOData(seoData);
-      this.seoService.setCanonicalUrl(seoData.url);
+      this.seoService.setCanonicalUrl();
     }
 
     ngOnDestroy(): void {

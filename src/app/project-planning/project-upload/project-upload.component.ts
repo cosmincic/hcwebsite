@@ -75,13 +75,12 @@ export class ProjectUploadComponent implements OnInit, OnDestroy {
         'project data import',
         'project management tools'
       ],
-      url: window.location.href,
       author: 'Project Management Insights',
       type: 'website'
     };
 
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
   }
 
   /** Handle file selection from input */

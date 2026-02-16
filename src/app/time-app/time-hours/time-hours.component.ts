@@ -48,12 +48,11 @@ export class TimeHoursComponent implements OnInit, OnDestroy {
         'enter hours',
         'weekly timesheet'
       ],
-      url: window.location.href,
       author: 'Project Management Insights',
       type: 'website'
     };
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
     this.username = localStorage.getItem('currentUser') || 'User';
     this.setWeekStart(new Date());
     this.initializeWeekDates();

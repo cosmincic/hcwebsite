@@ -1,0 +1,102 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Login Step -->
+    <div *ngIf="step === 'login'" class="login-step">
+      <h1>P6 EPPM Portal</h1>
+      <p class="subtitle">Sign in to your account</p>
+
+      <form (ngSubmit)="login()" class="login-form">
+        <!-- Email Input -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+            [disabled]="loading"
+          />
+        </div>
+
+        <!-- Password Input -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            [disabled]="loading"
+          />
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" class="error-message">
+          {{ error }}
+        </div>
+
+        <!-- Success Message -->
+        <div *ngIf="successMessage" class="success-message">
+          {{ successMessage }}
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit" class="btn-login" [disabled]="loading">
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+
+      <p class="footer-text">
+        Verification code will be sent to your email
+      </p>
+    </div>
+
+    <!-- Verification Step -->
+    <div *ngIf="step === 'verify'" class="verify-step">
+      <h1>Verify Your Account</h1>
+      <p class="subtitle">Enter the 8-digit code sent to {{ email }}</p>
+
+      <form (ngSubmit)="verify()" class="login-form">
+        <!-- Verification Code Input -->
+        <div class="form-group">
+          <label for="code">Verification Code</label>
+          <input
+            type="text"
+            id="code"
+            [(ngModel)]="verificationCode"
+            name="verificationCode"
+            placeholder="Enter 8-digit code"
+            maxlength="8"
+            required
+            [disabled]="loading"
+            class="code-input"
+          />
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" class="error-message">
+          {{ error }}
+        </div>
+
+        <!-- Success Message -->
+        <div *ngIf="successMessage" class="success-message">
+          {{ successMessage }}
+        </div>
+
+        <!-- Verify Button -->
+        <button type="submit" class="btn-login" [disabled]="loading">
+          {{ loading ? 'Verifying...' : 'Verify & Continue' }}
+        </button>
+      </form>
+
+      <!-- Back to Login -->
+      <button (click)="goBackToLogin()" class="btn-back">
+        ← Back to Login
+      </button>
+    </div>
+  </div>
+</div>

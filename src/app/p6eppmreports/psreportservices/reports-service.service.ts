@@ -15,15 +15,18 @@ export class ReportsServiceService {
  
   public loadProjectCodeData(): Observable<any[]> {
 
-    return this.httpClient.get<any[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects-codes');
+    // return this.httpClient.get<any[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects-codes');
+    return this.httpClient.get<any[]>('http://localhost:8080/api-v1/all-projects-codes');
   }
 
   public loadProjectData(): Observable<ProjectReportModel[]> {
-    return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
+    // return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
+    return this.httpClient.get<ProjectReportModel[]>('http://localhost:8080/api-v1/all-projects');
   }
 
   public loadProject(): Observable<ProjectReportModel[]> {
-    return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
+    //return this.httpClient.get<ProjectReportModel[]>('https://reports-production-eppm.up.railway.app/api-v1/all-projects');
+    return this.httpClient.get<ProjectReportModel[]>('http://localhost:8080/api-v1/all-projects');
   }
 
     public loadUnitsCharts(): Observable<any[]> {
@@ -33,6 +36,7 @@ export class ReportsServiceService {
   }
 
   public loadProjectSpreadData(): Observable<any> {
-    return this.httpClient.get<any>('https://reports-production-eppm.up.railway.app/api-v1/project-spread');
+    //return this.httpClient.get<any>('https://reports-production-eppm.up.railway.app/api-v1/project-spread');
+    return this.httpClient.get<any>('http://localhost:8080/api-v1/project-spread');
   }
 }

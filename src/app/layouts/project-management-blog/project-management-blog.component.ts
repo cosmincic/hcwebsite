@@ -41,12 +41,12 @@ export class ProjectManagementBlogComponent {
         'risk management tools',
         'project management benefits'
       ],
-      
-      
+      author: 'Project Management Insights',
+      type: 'article'
     };
 
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
   }
 
   private addStructuredData(): void {

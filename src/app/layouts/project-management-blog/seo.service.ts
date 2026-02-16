@@ -1,6 +1,7 @@
 // seo.service.ts
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 
 export interface SEOData {
   title: string;
@@ -18,6 +19,9 @@ export interface SEOData {
   providedIn: 'root'
 })
 export class SeoService {
+  private readonly baseUrl = 'https://www.project-management-services.com';
+  private router = inject(Router);
+  
   constructor(
     private title: Title,
     private meta: Meta
@@ -36,7 +40,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:title', content: seoData.title });
     this.meta.updateTag({ property: 'og:description', content: seoData.description });
     this.meta.updateTag({ property: 'og:type', content: seoData.type || 'article' });
-    this.meta.updateTag({ property: 'og:url', content: seoData.url || window.location.href });
+    this.meta.updateTag({ property: 'og:url', content: seoData.url || this.getCanonicalUrl() });
     
     if (seoData.imageUrl) {
       this.meta.updateTag({ property: 'og:image', content: seoData.imageUrl });
@@ -101,21 +105,33 @@ export class SeoService {
     return structuredData;
   }
 
-  setCanonicalUrl(url: string | undefined): void {
-  // Remove existing canonical tag
-  const existingCanonical = document.querySelector('link[rel="canonical"]');
-  if (existingCanonical) {
-    existingCanonical.remove();
+  /**
+   * Get the canonical URL for the current route
+   */
+  getCanonicalUrl(): string {
+    const path = this.router.url.split('?')[0].split('#')[0];
+    return `${this.baseUrl}${path}`;
   }
 
-  // Only add canonical tag if URL is provided
-  if (url) {
+  /**
+   * Set canonical URL for SEO
+   * @param url Optional URL override, otherwise uses current route
+   */
+  setCanonicalUrl(url?: string): void {
+    // Remove existing canonical tag
+    const existingCanonical = document.querySelector('link[rel="canonical"]');
+    if (existingCanonical) {
+      existingCanonical.remove();
+    }
+
+    // Use provided URL or generate from current route
+    const canonicalUrl = url || this.getCanonicalUrl();
+    
     const link = document.createElement('link');
     link.rel = 'canonical';
-    link.href = url;
+    link.href = canonicalUrl;
     document.head.appendChild(link);
   }
-}
 
   clearSEOTags(): void {
     // Remove dynamic meta tags when component is destroyed

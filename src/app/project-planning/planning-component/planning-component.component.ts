@@ -172,13 +172,12 @@ export class PlanningComponentComponent implements OnInit, OnDestroy {
         'task management',
         'project visualization'
       ],
-      url: window.location.href,
       author: 'Project Management Insights',
       type: 'website'
     };
 
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
 
     this.viewData = this.normalizeTasks(this.data as any[]);
   }

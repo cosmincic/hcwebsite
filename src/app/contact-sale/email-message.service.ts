@@ -28,7 +28,7 @@ export class EmailMessageService {
     });
 
     return this.httpClient.post<EmailResponse>(
-      `https://p6eppm.go.ro/send-mail/send/cic100coco@gmail.com`,
+      `http://localhost:8080/send-mail/send/hcsoftware91@gmail.com`,
       mailModel,
       { 
         headers,

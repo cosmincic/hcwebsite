@@ -29,12 +29,11 @@ export class HomeComponent implements OnInit, OnDestroy {
         'project security',
         'real-time data sync'
       ],
-      url: window.location.href,
       author: 'Project Management Insights',
       type: 'website'
     };
     this.seoService.setSEOData(seoData);
-    this.seoService.setCanonicalUrl(seoData.url);
+    this.seoService.setCanonicalUrl();
   }
 
   ngOnDestroy(): void {
