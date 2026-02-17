@@ -3,10 +3,11 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
+import { environment } from '../environment';
 
 import { provideHttpClient } from '@angular/common/http';
 import {registerLicense} from '@syncfusion/ej2-base';
-registerLicense('Ngo9BigBOggjHTQxAR8/V1JEaF5cXmRCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdmWXhcd3RVQmddVkJxWEJWYEk=');
+registerLicense(environment.syncfusionLicenseKey);
 
 import { 
        
@@ -31,7 +32,6 @@ import {
   SelectionService as GanttSelectionService,
  
 } from '@syncfusion/ej2-angular-gantt';
-import { environment } from '../environment';
 
 // bootstrapApplication(AppComponent, appConfig)
 //   .catch((err) => console.error(err));

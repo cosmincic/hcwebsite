@@ -1,45 +1,362 @@
-<div class="dashboard-container">
-  <!-- Header -->
-  <div class="dashboard-header">
-    <h1>Welcome to P6 EPPM Portal</h1>
-    <p class="user-email">{{ userEmail }}</p>
-    <button (click)="logout()" class="logout-btn">Logout</button>
-  </div>
+@if(isFetching())
+{
+    <h3>Loading data....</h3>
+    <mat-spinner></mat-spinner>
+}
+@else {
+    <mat-tab-group>
+        <mat-tab label="Project Data">
+            <div class="tab-content">
+                <h3>Project Data</h3>
+                <div class="grid-wrapper">
+                    <ejs-grid #nonEditableGrid [dataSource]="objectData" [height]="'100%'" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings()" [allowFiltering]="true" [allowGrouping]="true"   
+                            allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1" [showColumnChooser]="true" [toolbar]="['ColumnChooser']" 
+                            [enableStickyHeader]="true" [allowExcelExport]="true" (toolbarClick)="toolbarClick($event)"
+                            [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }">
+                    <e-columns>
+                        <e-column field='ObjectId' headerText='Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='Id' headerText='ID' [autoFit]="true"></e-column>
+                        <e-column field='Name' headerText='Name' [autoFit]="true"></e-column>
+                        <e-column field='ParentEPSName' headerText='Parent EPS Name' [autoFit]="true"></e-column>
+                        <e-column field='Status' headerText='Status' [autoFit]="true"></e-column>
+                        <e-column field='DataDate' headerText='Data Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryUnitsPercentComplete' headerText='Summary Units % Complete' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryPlannedLaborUnits' headerText='Summary Planned Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryActualLaborUnits' headerText='Summary Actual Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryRemainingLaborUnits' headerText='Summary Remaining Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryAtCompletionLaborUnits' headerText='Summary At Completion Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryLaborUnitsVariance' headerText='Summary Labor Units Variance' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummarySchedulePerformanceIndexByLaborUnits' headerText='Summary Schedule Performance Index (Labor Units)' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryCostPerformanceIndexByLaborUnits' headerText='Summary Cost Performance Index (Labor Units)' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineLaborUnits' headerText='Summary Baseline Labor Units' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineStartDate' headerText='Summary Baseline Start Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryBaselineFinishDate' headerText='Summary Baseline Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ForecastStartDate' headerText='Forecast Start Date' [autoFit]="true"></e-column>
+                        <e-column field='ForecastFinishDate' headerText='Forecast Finish Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryTotalFloat' headerText='Summary Total Float' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='OriginalBudget' headerText='Original Budget' [autoFit]="true"></e-column>
+                        <e-column field='SummaryPlannedCost' headerText='Summary Planned Cost' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='SummaryPlannedDuration' headerText='Summary Planned Duration' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='PlannedStartDate' headerText='Planned Start Date' [autoFit]="true"></e-column>
+                        <e-column field='StartDate' headerText='Start Date' [autoFit]="true"></e-column>
+                        <e-column field='SummaryPlannedFinishDate' headerText='Summary Planned Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='FinishDate' headerText='Finish Date' [autoFit]="true" [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+                </div>
+            </div>
+        </mat-tab>
 
-  <!-- Navigation Menu -->
-  <nav class="dashboard-nav">
-    <div class="nav-grid">
-      <!-- P6 EPPM Link -->
-      <div class="nav-card p6-card">
-        <h2>P6 EPPM</h2>
-        <p>Access P6 Enterprise Project Portfolio Management</p>
-        <a href="http://p6eppm.go.ro:9794" target="_blank" class="nav-link">
-          Go to P6 EPPM →
-        </a>
-      </div>
+        <mat-tab label="Project Codes">
+            <div class="tab-content">
+                <h3>Project Codes</h3>
+                <div class="grid-wrapper">
+                    <ejs-grid #projectCodesGrid [dataSource]="projectCodeData" [height]="'100%'" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings()" [allowFiltering]="true" [allowGrouping]="true"
+                        allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
+                        [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
+                        [enableStickyHeader]="true"
+                        [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }">
+                    <e-columns>
+                        <e-column field='CreateDate' headerText='Create Date' [autoFit]="true"></e-column>
+                        <e-column field='CreateUser' headerText='Create User' [autoFit]="true"></e-column>
+                        <e-column field='IsBaseline' headerText='Is Baseline' [autoFit]="true"></e-column>
+                        <e-column field='IsTemplate' headerText='Is Template' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateDate' headerText='Last Update Date' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateUser' headerText='Last Update User' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeDescription' headerText='Project Code Description' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeTypeName' headerText='Project Code Type Name' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeValue' headerText='Project Code Value' [autoFit]="true"></e-column>
+                        <e-column field='ProjectId' headerText='Project ID' [autoFit]="true"></e-column>
+                        <e-column field='ProjectName' headerText='Project Name' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeObjectId' headerText='Project Code Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ProjectCodeTypeObjectId' headerText='Project Code Type Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ProjectObjectId' headerText='Project Object ID' [autoFit]="true" [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+                </div>
+            </div>
+        </mat-tab>
 
-      <!-- Reports Section -->
-      <div class="nav-section">
-        <h2>Reports</h2>
-        
-        <!-- Grid Reports -->
-        <div class="nav-card report-card">
-          <h3>Grid Reports</h3>
-          <p>View project data in grid format</p>
-          <a routerLink="/grid-reports" class="nav-link">
-            Open Grid Reports →
-          </a>
-        </div>
+        <mat-tab label="Project Spread">
+            <div class="tab-content">
+                <h3>Project Spread</h3>
+                <div class="grid-wrapper">
+                    <ejs-grid #projectSpreadGrid [dataSource]="projectSpreadData" [height]="'100%'" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings()" [allowFiltering]="true" [allowGrouping]="true"
+                        allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
+                        [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
+                        [enableStickyHeader]="true"
+                        [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }">
+                        <e-columns>
+                        <e-column field='ProjectId' headerText='Project ID' width='120'></e-column>
+                        <e-column field='StartDate' headerText='Start Date' width='130'></e-column>
+                        <e-column field='EndDate' headerText='End Date' width='130'></e-column>
+                        <e-column field='PeriodActualCost' headerText='Period Actual Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodPlannedValueCost' headerText='Period Planned Value Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodEarnedValueCost' headerText='Period Earned Value Cost' width='150' type='number'></e-column>
+                        <e-column field='PeriodActualLaborUnits' headerText='Period Actual Labor Units' width='140' type='number'></e-column>
+                        <e-column field='PeriodPlannedValueLaborUnits' headerText='Period Planned Value Labor Units' width='170' type='number'></e-column>
+                        <e-column field='PeriodEarnedValueLaborUnits' headerText='Period Earned Value Labor Units' width='170' type='number'></e-column>
+                        <e-column field='ActualCost' headerText='Actual Cost' width='130' type='number' [visible]="false"></e-column>
+                        <e-column field='ActualLaborCost' headerText='Actual Labor Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='ActualLaborUnits' headerText='Actual Labor Units' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedTotalCost' headerText='Planned Total Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedValueCost' headerText='Planned Value Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='PlannedValueLaborUnits' headerText='Planned Value Labor Units' width='160' type='number' [visible]="false"></e-column>
+                        <e-column field='EarnedValueCost' headerText='Earned Value Cost' width='140' type='number' [visible]="false"></e-column>
+                        <e-column field='EarnedValueLaborUnits' headerText='Earned Value Labor Units' width='160' type='number' [visible]="false"></e-column>
+                        <e-column field='RemainingTotalCost' headerText='Remaining Total Cost' width='150' type='number' [visible]="false"></e-column>
+                        <e-column field='AtCompletionTotalCost' headerText='At Completion Total Cost' width='150' type='number' [visible]="false"></e-column>
+                        <e-column field='ProjectObjectId' headerText='Project Object ID' width='120' [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
+                </div>
+            </div>
+        </mat-tab>
 
-        <!-- Pivot Reports -->
-        <div class="nav-card report-card">
-          <h3>Pivot Reports</h3>
-          <p>View project data in pivot table format</p>
-          <a routerLink="/pivot-reports" class="nav-link">
-            Open Pivot Reports →
-          </a>
-        </div>
-      </div>
+        <mat-tab label="Report 4">
+            <div class="tab-content">
+                <h3>Report 4</h3>
+                <p>Report 4 content will go here</p>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
+
+    <!-- Page Size Selector -->
+    <div class="page-size-selector">
+        <mat-form-field appearance="outline">
+            <mat-label>Rows per Page</mat-label>
+            <mat-select [value]="selectedPageSize()" (selectionChange)="onPageSizeChange($event.value)">
+                @for (size of pageSizeOptions; track size) {
+                    <mat-option [value]="size">{{ size }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
     </div>
-  </nav>
-</div>
+}
+
+<style>
+    /* Page size selector styling */
+    .page-size-selector {
+        padding: 15px 20px;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-size-selector mat-form-field {
+        width: 150px;
+    }
+
+    /* Container styling */
+    :host {
+        display: block;
+        height: 100%;
+    }
+
+    /* Tab group styling */
+    mat-tab-group {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 64px);
+    }
+
+    /* Tab content styling */
+    .tab-content {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    .tab-content h3 {
+        margin: 0 0 15px 0;
+        color: #333;
+        flex-shrink: 0;
+    }
+
+    /* Grid wrapper - this is the key fix */
+    .grid-wrapper {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        background: white;
+    }
+
+    /* Grid container - keep for backward compatibility */
+    .grid-container {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        background: white;
+    }
+
+    /* Grid element - critical fixes */
+    ejs-grid {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* Ensure grid components render properly */
+    .e-grid {
+        height: 100% !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .e-gridheader {
+        flex-shrink: 0;
+        overflow: hidden !important;
+    }
+
+    .e-gridcontent,
+    .e-content {
+        flex: 1;
+        overflow: auto !important;
+        min-height: 0;
+    }
+
+    .e-grid .e-headercontent .e-headercell {
+        height: auto !important;
+        padding: 8px !important;
+        background-color: #f8f9fa;
+        font-weight: bold;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    /* Pagination styling */
+    .e-grid .e-pagercontainer {
+        display: flex !important;
+        align-items: center;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        flex-shrink: 0;
+    }
+
+    /* Prevent double scrollbars */
+    .e-grid .e-gridheader,
+    .e-grid .e-gridcontent {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+    }
+
+    /* Material tab styling adjustments */
+    ::ng-deep .mat-mdc-tab-labels {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    ::ng-deep .mat-mdc-tab-body-wrapper {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .e-grid .e-pager {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .e-grid .e-numericitem, .e-grid .e-pagercontainer .e-pageritem {
+        padding: 5px 8px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        cursor: pointer;
+        background-color: white;
+    }
+
+    .e-grid .e-numericitem.e-currentitem {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    /* Make group drop area visible and styled */
+    .e-grid .e-groupdroparea {
+        display: block !important;
+        visibility: visible !important;
+        min-height: 50px !important;
+        padding: 10px !important;
+        background-color: #e9ecef !important;
+        border: 2px dashed #6c757d !important;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+
+    .e-grid .e-groupdroparea .e-grouptext {
+        font-size: 14px;
+        color: #495057;
+    }
+
+    /* Tab content padding */
+    .tab-content {
+        padding: 20px 0;
+    }
+
+    /* Material tabs styling */
+    mat-tab-group {
+        margin-top: 20px;
+    }
+    
+    /* Mobile responsive adjustments */
+    @media (max-width: 1024px) {
+        ejs-grid {
+            font-size: 13px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 6px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        h3 {
+            font-size: 1.2rem;
+        }
+        .tab-content {
+            padding: 15px 0;
+        }
+        ejs-grid {
+            font-size: 12px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 4px !important;
+        }
+        mat-tab-group {
+            margin-top: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h3 {
+            font-size: 1rem;
+        }
+        .tab-content {
+            padding: 10px 0;
+        }
+        ejs-grid {
+            font-size: 11px;
+        }
+        .e-grid .e-headercontent .e-headercell {
+            padding: 3px !important;
+            height: auto !important;
+        }
+    }
+</style>

@@ -166,3 +166,27 @@
   background: #f0f0f0;
   color: #5a6f7d;
 }
+
+/* Dashboard Content */
+.dashboard-content {
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* Back Button */
+.back-btn {
+  display: inline-block;
+  background: #5a6f7d;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: background 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #3d4a52;
+}
