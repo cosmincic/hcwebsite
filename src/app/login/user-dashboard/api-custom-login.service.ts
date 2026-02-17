@@ -38,4 +38,10 @@ export class ApiCustomLoginService {
     //return this.httpClient.get<any>('https://reports-production-eppm.up.railway.app/api-v1/project-spread');
     return this.httpClient.get<any>('http://localhost:8080/api-v1/project-spread', { withCredentials: true });
   }
+
+  public loadProjectUDFData(): Observable<any> {
+    //return this.httpClient.get<any>('https://reports-production-eppm.up.railway.app/api-v1/project-spread');
+    return this.httpClient.get<any>('http://localhost:8080/api-v1/project-udf', { withCredentials: true });
+  }
+
 }

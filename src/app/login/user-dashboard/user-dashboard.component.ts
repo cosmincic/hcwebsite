@@ -28,6 +28,7 @@ export class UserDashboardComponent implements OnInit {
     objectData: any[] = [];
     projectCodeData: any[] = [];
     projectSpreadData: any[] = [];
+    projectUDFData: any[] = [];
     
     // Loading state
     isFetching = signal(false);
@@ -74,6 +75,19 @@ export class UserDashboardComponent implements OnInit {
       });
     }
 
+    private loadProjectUDFData(): void {
+        this.loginService.loadProjectUDFData().subscribe({
+            next: (data) => {
+                console.log('Project UDF Data received:', data);
+                this.projectUDFData = data || [];
+                this.isFetching.set(false);
+            },
+            error: (error) => {
+                console.error('Error loading project UDF data:', error);
+                this.isFetching.set(false);
+            }
+        });
+    }
    private loadProjectSpreadData(): void {
         this.loginService.loadProjectSpreadData().subscribe({
             next: (data) => {
@@ -86,7 +100,7 @@ export class UserDashboardComponent implements OnInit {
             this.projectSpreadData = this.flattenProjectSpreadData(data);
             // console.log('Flattened projectSpreadData:', this.projectSpreadData);
             // console.log('Flattened length:', this.projectSpreadData.length);
-            this.isFetching.set(false);
+            this.loadProjectUDFData();
             },
             error: (error) => {
                 console.error('Error loading project spread data:', error);
