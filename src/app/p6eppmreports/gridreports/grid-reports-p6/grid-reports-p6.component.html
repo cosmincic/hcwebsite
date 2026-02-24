@@ -110,10 +110,32 @@
             </div>
         </mat-tab>
 
-        <mat-tab label="Report 4">
+        <mat-tab label="Project UDF">
             <div class="tab-content">
-                <h3>Report 4</h3>
-                <p>Report 4 content will go here</p>
+                <h3>Project UDF</h3>
+                <ejs-grid [dataSource]="projectUDFData" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings" [allowFiltering]="true" [allowGrouping]="true"
+                    allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
+                    [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
+                    [enableAdaptiveUI]="true" [rowRenderingMode]="'Vertical'" [enableStickyHeader]="true"
+                    [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }"
+                    class="grid-container">
+                    <e-columns>
+                        <e-column field='ProjectId' headerText='Project ID' [autoFit]="true"></e-column>
+                        <e-column field='ProjectName' headerText='Project Name' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeTypeName' headerText='Code Type' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeValue' headerText='Code Value' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeDescription' headerText='Code Description' [autoFit]="true"></e-column>
+                        <e-column field='ProjectObjectId' headerText='Project Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='CreateDate' headerText='Create Date' [autoFit]="true"></e-column>
+                        <e-column field='CreateUser' headerText='Create User' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateDate' headerText='Last Update Date' [autoFit]="true"></e-column>
+                        <e-column field='LastUpdateUser' headerText='Last Update User' [autoFit]="true"></e-column>
+                        <e-column field='IsBaseline' headerText='Is Baseline' [autoFit]="true"></e-column>
+                        <e-column field='IsTemplate' headerText='Is Template' [autoFit]="true"></e-column>
+                        <e-column field='ProjectCodeObjectId' headerText='Code Object ID' [autoFit]="true" [visible]="false"></e-column>
+                        <e-column field='ProjectCodeTypeObjectId' headerText='Code Type Object ID' [autoFit]="true" [visible]="false"></e-column>
+                    </e-columns>
+                </ejs-grid>
             </div>
         </mat-tab>
     </mat-tab-group>

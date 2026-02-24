@@ -84,7 +84,6 @@
                     <ejs-grid #projectSpreadGrid [dataSource]="projectSpreadData" [height]="'100%'" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings()" [allowFiltering]="true" [allowGrouping]="true"
                         allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
                         [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
-                        [enableStickyHeader]="true"
                         [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }">
                         <e-columns>
                         <e-column field='ProjectId' headerText='Project ID' width='120'></e-column>
@@ -120,7 +119,6 @@
                     <ejs-grid [dataSource]="projectUDFData" [height]="'100%'" [allowPaging]="true" [allowSorting]="true" [pageSettings]="pageSettings()" [allowFiltering]="true" [allowGrouping]="true"
                         allowTextWrap='true' [textWrapSettings]="{ wrapMode: 'Header' }" [frozenRows]="1"
                         [showColumnChooser]="true" [toolbar]="['ColumnChooser']"
-                        [enableStickyHeader]="true"
                         [groupSettings]="{ showDropArea: true, showToggleButton: true, showGroupedColumn: false }">
                         <e-columns>
                             <e-column field='ProjectId' headerText='Project ID' [autoFit]="true"></e-column>

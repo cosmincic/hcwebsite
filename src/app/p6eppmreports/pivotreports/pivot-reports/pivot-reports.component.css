@@ -1,0 +1,37 @@
+.pivot-section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: calc(100vh - 220px);
+	min-height: 480px;
+}
+
+.pivot-section h3 {
+	margin: 0;
+}
+
+.pivot-section ejs-pivotview {
+	flex: 1;
+	min-height: 0;
+}
+
+@media (max-width: 1024px) {
+	.pivot-section {
+		height: calc(100vh - 200px);
+		min-height: 420px;
+	}
+}
+
+@media (max-width: 768px) {
+	.pivot-section {
+		height: calc(100vh - 180px);
+		min-height: 360px;
+	}
+}
+
+@media (max-width: 480px) {
+	.pivot-section {
+		height: calc(100vh - 160px);
+		min-height: 300px;
+	}
+}

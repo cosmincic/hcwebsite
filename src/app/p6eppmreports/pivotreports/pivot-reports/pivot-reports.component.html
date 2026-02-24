@@ -1,25 +1,47 @@
-<section>
-  <h3>FIELD LIST</h3>
-  <ejs-pivotview
-    #pivotview1
-    id="PivotView1"
-    height="400px"
-    width="100%"
-    [dataSourceSettings]="dataSourceSettings1"
-    showFieldList="true">
-  </ejs-pivotview>
-</section>
+<mat-tab-group>
+  
+  <mat-tab label="Pivot Task Detail">
+    <section class="pivot-section">
+      <h3>PIVOT TASK DETAIL</h3>
+      <ejs-pivotview
+        #pivotview3
+        id="PivotView3"
+        height="100%"
+        width="100%"
+        [dataSourceSettings]="dataSourceSettings3"
+        showFieldList="true">
+      </ejs-pivotview>
+    </section>
+  </mat-tab>
 
-<!-- GROUPING SETTINGS Section -->
-<section style="margin-top: 50px;">
-  <h3>GROUPING SETTINGS</h3>
-  <ejs-pivotview
-    #pivotview2
-    id="PivotView2"
-    height="400px"
-    width="100%"
-    [dataSourceSettings]="dataSourceSettings2"
-    [showGroupingBar]="true"
-    [allowGrouping]="true">
-  </ejs-pivotview>
-</section>
+  <mat-tab label="Field List">
+    <section class="pivot-section">
+      <h3>FIELD LIST</h3>
+      <ejs-pivotview
+        #pivotview1
+        id="PivotView1"
+        height="100%"
+        width="100%"
+        [dataSourceSettings]="dataSourceSettings1"
+        showFieldList="true">
+      </ejs-pivotview>
+    </section>
+  </mat-tab>
+
+  <mat-tab label="Grouping Settings">
+    <section class="pivot-section">
+      <h3>GROUPING SETTINGS</h3>
+      <ejs-pivotview
+        #pivotview2
+        id="PivotView2"
+        height="100%"
+        width="100%"
+        [dataSourceSettings]="dataSourceSettings2"
+        [showGroupingBar]="true"
+        [allowGrouping]="true">
+      </ejs-pivotview>
+    </section>
+  </mat-tab>
+
+  
+</mat-tab-group>

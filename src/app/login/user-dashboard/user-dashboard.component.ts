@@ -44,14 +44,17 @@ export class UserDashboardComponent implements OnInit {
     gridHeight = 'calc(100vh - 300px)';
 
     ngOnInit(): void {
+      // console.log('UserDashboardComponent ngOnInit');
       this.isFetching.set(true);
       this.loadAllData();
     }
 
     private loadAllData(): void {
+      // console.log('Starting loadAllData');
       // Load Project Data
       this.loginService.loadProjectData().subscribe({
         next: (data) => {
+          // console.log('Project Data loaded:', data?.length || 0, 'records');
           this.objectData = data || [];
           this.loadProjectCodeData();
         },
@@ -63,8 +66,10 @@ export class UserDashboardComponent implements OnInit {
     }
 
     private loadProjectCodeData(): void {
+      // console.log('Starting loadProjectCodeData');
       this.loginService.loadProjectCodeData().subscribe({
         next: (data) => {
+          // console.log('Project Code Data loaded:', data?.length || 0, 'records');
           this.projectCodeData = data || [];
           this.loadProjectSpreadData();
         },
@@ -75,38 +80,38 @@ export class UserDashboardComponent implements OnInit {
       });
     }
 
-    private loadProjectUDFData(): void {
-        this.loginService.loadProjectUDFData().subscribe({
-            next: (data) => {
-                console.log('Project UDF Data received:', data);
-                this.projectUDFData = data || [];
-                this.isFetching.set(false);
-            },
-            error: (error) => {
-                console.error('Error loading project UDF data:', error);
-                this.isFetching.set(false);
-            }
-        });
+    private loadProjectSpreadData(): void {
+      // console.log('Starting loadProjectSpreadData');
+      this.loginService.loadProjectSpreadData().subscribe({
+        next: (data) => {
+          // console.log('Project Spread Data received (raw):', data);
+          const flattened = this.flattenProjectSpreadData(data);
+          // console.log('Flattened projectSpreadData:', flattened?.length || 0, 'records');
+          this.projectSpreadData = flattened;
+          this.loadProjectUDFData();
+        },
+        error: (error) => {
+          console.error('Error loading project spread data:', error);
+          this.projectSpreadData = [];
+          this.loadProjectUDFData();
+        }
+      });
     }
-   private loadProjectSpreadData(): void {
-        this.loginService.loadProjectSpreadData().subscribe({
-            next: (data) => {
-            // console.log('Project Spread Data received (raw):', data);
-            // console.log('Data type:', typeof data);
-            // console.log('Is array?:', Array.isArray(data));
-            // console.log('Data keys:', data ? Object.keys(data) : 'null');
-            
-            // Flatten the data if needed
-            this.projectSpreadData = this.flattenProjectSpreadData(data);
-            // console.log('Flattened projectSpreadData:', this.projectSpreadData);
-            // console.log('Flattened length:', this.projectSpreadData.length);
-            this.loadProjectUDFData();
-            },
-            error: (error) => {
-                console.error('Error loading project spread data:', error);
-            this.isFetching.set(false);
-            }
-        });
+
+    private loadProjectUDFData(): void {
+      this.loginService.loadProjectUDFData().subscribe({
+        next: (data) => {
+          // console.log('Project UDF Data received:', data);
+          // console.log('Project UDF Data length:', data?.length || 0, 'records');
+          this.projectUDFData = data || [];
+          this.isFetching.set(false);
+        },
+        error: (error) => {
+          console.error('Error loading project UDF data:', error);
+          this.projectUDFData = [];
+          this.isFetching.set(false);
+        }
+      });
     }
 
     toolbarClick(args: any): void {
@@ -117,22 +122,29 @@ export class UserDashboardComponent implements OnInit {
     onPageSizeChange(newSize: number): void {
       this.selectedPageSize.set(newSize);
       this.pageSettings.set({ pageSize: newSize });
-      console.log('Page size changed to:', newSize);
+      // console.log('Page size changed to:', newSize);
     }
 
     private flattenProjectSpreadData(data: any): any[] {
       const flattened: any[] = [];
       
       if (!data) {
-        console.warn('flattenProjectSpreadData: data is null or undefined');
+        // console.warn('flattenProjectSpreadData: data is null or undefined');
         return flattened;
+      }
+
+      // console.log('=== PROJECT SPREAD FLATTENING START ===');
+      // console.log('Data type:', typeof data);
+      console.log('Is array?:', Array.isArray(data));
+      if (typeof data === 'object') {
+        console.log('Data keys:', Object.keys(data));
       }
 
       // If data is an array of objects with project and spreadData
       if (Array.isArray(data)) {
-        console.log('Data is array with', data.length, 'items');
+        // console.log('Processing array with', data.length, 'items');
         data.forEach((item: any, index: number) => {
-        //   console.log(`Processing item ${index}:`, item);
+          // console.log(`Processing item ${index}:`, item);
           
           // Check if item has project and spreadData structure
           if (item.project && Array.isArray(item.spreadData)) {
@@ -169,7 +181,7 @@ export class UserDashboardComponent implements OnInit {
             });
           } else if (item.ProjectId && item.spreadData) {
             // Handle alternate structure
-            console.log(`Item ${index} has ProjectId and spreadData`);
+            // console.log(`Item ${index} has ProjectId and spreadData`);
             if (Array.isArray(item.spreadData)) {
               item.spreadData.forEach((spreadItem: any) => {
                 // Check if spreadItem has Period array
@@ -198,7 +210,7 @@ export class UserDashboardComponent implements OnInit {
             }
           } else if (item.ProjectId && item.Period) {
             // Handle case where Period is used directly at item level
-            // console.log(`Item ${index} has ProjectId and Period array with ${item.Period.length} items`);
+            console.log(`Item ${index} has ProjectId and Period array with ${item.Period.length} items`);
             if (Array.isArray(item.Period)) {
               item.Period.forEach((periodItem: any) => {
                 flattened.push({
@@ -213,6 +225,8 @@ export class UserDashboardComponent implements OnInit {
             }
           }
         });
+        // console.log('=== PROJECT SPREAD FLATTENING COMPLETE ===');
+        // console.log('Total flattened records:', flattened.length);
         return flattened;
       }
 
@@ -220,10 +234,10 @@ export class UserDashboardComponent implements OnInit {
       if (typeof data === 'object') {
         // console.log('Data is object, processing keys:', Object.keys(data));
         Object.keys(data).forEach((key: string) => {
-          console.log(`Processing key: ${key}, value:`, data[key]);
+          // console.log(`Processing key: ${key}, value:`, data[key]);
           const projectArray = data[key];
           if (Array.isArray(projectArray)) {
-            console.log(`Key ${key} contains array with ${projectArray.length} items`);
+            // console.log(`Key ${key} contains array with ${projectArray.length} items`);
             projectArray.forEach((item: any) => {
               flattened.push({
                 ProjectId: item.ProjectId,
@@ -238,7 +252,9 @@ export class UserDashboardComponent implements OnInit {
         });
       }
 
-    //   console.log(`Flattening complete: ${flattened.length} items`);
+      // console.log('=== PROJECT SPREAD FLATTENING RESULT ===');
+      // console.log(`Total flattened records: ${flattened.length}`);
+      // console.log('Sample record (first):', flattened[0]);
       return flattened;
     }
 }
