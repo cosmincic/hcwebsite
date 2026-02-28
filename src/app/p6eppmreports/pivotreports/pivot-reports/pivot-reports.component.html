@@ -3,20 +3,35 @@
   <mat-tab label="Pivot Task Detail">
     <section class="pivot-section">
       <h3>PIVOT TASK DETAIL</h3>
+      <div class="pivot-loading" *ngIf="isLoading">
+        <div class="pivot-spinner" aria-hidden="true"></div>
+        <span>Wait while loading all the activities from all projects.</span>
+      </div>
+      <details class="pivot-help">
+        <summary>Help</summary>
+        <p>This report summarizes activities across all projects.</p>
+        <p>Use the field list to drag fields into Rows, Columns, Values, and Filters.</p>
+        <p>Drag a field to rearrange, or remove it to simplify the view.</p>
+      </details>
+      <div class="pivot-actions">
+        <button type="button" (click)="exportPivotTaskExcel()">Export Excel</button>
+        <button type="button" (click)="exportPivotTaskCsv()">Export CSV</button>
+      </div>
       <ejs-pivotview
         #pivotview3
         id="PivotView3"
         height="100%"
         width="100%"
+        [allowExcelExport]="true"
         [dataSourceSettings]="dataSourceSettings3"
         showFieldList="true">
       </ejs-pivotview>
     </section>
   </mat-tab>
 
-  <mat-tab label="Field List">
+  <mat-tab label="Resource By Project">
     <section class="pivot-section">
-      <h3>FIELD LIST</h3>
+      <h3>Select Project</h3>
       <ejs-pivotview
         #pivotview1
         id="PivotView1"
@@ -27,7 +42,7 @@
       </ejs-pivotview>
     </section>
   </mat-tab>
-
+<!-- 
   <mat-tab label="Grouping Settings">
     <section class="pivot-section">
       <h3>GROUPING SETTINGS</h3>
@@ -41,7 +56,7 @@
         [allowGrouping]="true">
       </ejs-pivotview>
     </section>
-  </mat-tab>
+  </mat-tab> -->
 
   
 </mat-tab-group>

@@ -1,15 +1,17 @@
-import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, ViewChild } from '@angular/core';
 import { DataManager, WebApiAdaptor } from '@syncfusion/ej2-data'
-import { PivotViewAllModule, PivotFieldListAllModule, FieldListService, GroupingBarService } from '@syncfusion/ej2-angular-pivotview';
+import { PivotViewAllModule, PivotFieldListAllModule, FieldListService, GroupingBarService, PivotViewComponent, ExcelExportService } from '@syncfusion/ej2-angular-pivotview';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ReportsServiceService } from '../../psreportservices/reports-service.service';
 import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-component.component';
 @Component({
   selector: 'app-reports',
-      imports: [PivotViewAllModule,
+      imports: [CommonModule,
+        PivotViewAllModule,
         PivotFieldListAllModule,
         MatTabsModule],
-  providers: [FieldListService, GroupingBarService],
+  providers: [FieldListService, GroupingBarService, ExcelExportService],
 
   templateUrl: './pivot-reports.component.html',
   styleUrl: './pivot-reports.component.css'
@@ -17,79 +19,15 @@ import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-com
 export class PivotReportsComponent {
     title = 'reports';
   constructor(private readonly reportService: ReportsServiceService) {}
+  @ViewChild('pivotview3') pivotView3?: PivotViewComponent;
   page = 1;
   size = 100;
   dataSourceSettings1?: any;
   dataSourceSettings2?: any;
   dataSourceSettings3?: any;
+  isLoading = true;
 
-  loadPage1() {
-    this.reportService.loadProjectData().subscribe((data: any[]) => {
-      this.dataSourceSettings1 = {
-        dataSource: data,
-        expandAll: true,
-        enableSorting: true,
-        allowLabelFilter: true,
-        allowValueFilter: true,
-        rows: [   {name: 'PROJECT_NAME', caption: "Project Name"}, 
-          {name: 'TASK_NAME', caption: "Task Name"},
-           { name: 'TARGET_START_DATE', caption: "Target Start Date"}],
-        // columns: [{ name: 'PROJECT_CODE'}  ,],
-        values: [
-          { name: 'TARGET_WORK_QTY' },
-          { name: 'ACT_WORK_QTY' },
-          // { name: 'TARGET_START_DATE'} ,
-          // { name: 'TARGET_END_DATE'} ,
-          // { name: 'ACT_START_DATE'} ,
-          // { name: 'ACT_END_DATE'} ,
-          { name: 'TARGET_EQUIP_QTY'} ,
-          { name: 'TARGET_WORK_QTY'} ,
-          { name: 'FLOAT_PATH'} ,
-          { name: 'FLOAT_PATH_ORDER'} ,
-          { name: 'FREE_FLOAT_HR_CNT'} ,
-          { name: 'TOTAL_FLOAT_HR_CNT'} ,
-          { name: 'TOTLFLOATBASEDON'} ,
-          // { name: 'LATE_END_DATE'} ,
-        ],
-        filters: [{name: 'PROJECT_CODE', caption: "Project Code"}, {name: 'STATUS', caption: "Status"}],
-        valueaxis: 'row'
-      };
-      // this.page = page;
-    });
-  }
-
-  loadPage2() {
-    this.reportService.loadProjectData().subscribe((data: any[]) => {
-      this.dataSourceSettings2 = {
-        dataSource: data,
-        expandAll: true,
-        enableSorting: true,
-        allowLabelFilter: true,
-        allowValueFilter: true,
-        rows: [   {name: 'PROJECT_CODE', caption: "Project Code"}, { name: 'TARGET_START_DATE'}],
-        // columns: [{ name: 'PROJECT_CODE'}  ,],
-        values: [
-          { name: 'TARGET_WORK_QTY' },
-          { name: 'ACT_WORK_QTY' },
-          // { name: 'TARGET_START_DATE'} ,
-          // { name: 'TARGET_END_DATE'} ,
-          // { name: 'ACT_START_DATE'} ,
-          // { name: 'ACT_END_DATE'} ,
-          { name: 'TARGET_EQUIP_QTY'} ,
-          { name: 'TARGET_WORK_QTY'} ,
-          { name: 'FLOAT_PATH'} ,
-          { name: 'FLOAT_PATH_ORDER'} ,
-          { name: 'FREE_FLOAT_HR_CNT'} ,
-          { name: 'TOTAL_FLOAT_HR_CNT'} ,
-          { name: 'TOTLFLOATBASEDON'} ,
-          // { name: 'LATE_END_DATE'} ,
-        ],
-        filters: [{name: 'PROJECT_CODE', caption: "Project Code"}, {name: 'STATUS', caption: "Status"}],
-        valueaxis: 'row'
-      };
-      // this.page = page;
-    });
-  }
+  
 
   ngOnInit(): void {
     // this.loadPage1();
@@ -101,6 +39,7 @@ export class PivotReportsComponent {
     this.reportService.loadPivotTaskDetail().subscribe({
       next: (data) => {
         const pivotTaskData = data || [];
+        this.isLoading = false;
         this.dataSourceSettings3 = {
           dataSource: pivotTaskData,
           expandAll: true,
@@ -136,12 +75,17 @@ export class PivotReportsComponent {
             { name: 'status', caption: 'Activity Status' },
             {name: 'statusCode', caption: 'Status Code'},
             {name: 'projectFlag', caption: 'Project Flag'},
+            {name: 'projectProjectFlag', caption: 'Project-Project Flag'},
+            {name: 'isBaseline', caption: 'Is Baseline'},
+            {name: 'isCritical', caption: 'Is Critical'},
+            {name: 'taskType', caption: 'Task Type'},
           ],
           valueaxis: 'row'
         };
       },
       error: (err) => {
         console.error('Error fetching pivot task detail:', err);
+        this.isLoading = false;
         this.dataSourceSettings3 = {
           dataSource: [],
           rows: [],
@@ -150,5 +94,15 @@ export class PivotReportsComponent {
         };
       }
     });
+  }
+
+  exportPivotTaskExcel(): void {
+    const pivot = this.pivotView3 as any;
+    pivot?.excelExport?.();
+  }
+
+  exportPivotTaskCsv(): void {
+    const pivot = this.pivotView3 as any;
+    pivot?.excelExport?.({ exportType: 'CSV' });
   }
 }
