@@ -959,8 +959,10310 @@ var FormBase = (
   }()
 );
 
-// node_modules/@syncfusion/ej2-data/src/adaptors.js
+// node_modules/@syncfusion/ej2-popups/src/common/position.js
+var elementRect;
+var popupRect;
+var element;
+var parentDocument;
+var fixedParent = false;
+function calculateRelativeBasedPosition(anchor, element2) {
+  var fixedElement = false;
+  var anchorPos = {
+    left: 0,
+    top: 0
+  };
+  var tempAnchor = anchor;
+  if (!anchor || !element2) {
+    return anchorPos;
+  }
+  if (isNullOrUndefined(element2.offsetParent) && element2.style.position === "fixed") {
+    fixedElement = true;
+  }
+  while ((element2.offsetParent || fixedElement) && anchor && element2.offsetParent !== anchor) {
+    anchorPos.left += anchor.offsetLeft;
+    anchorPos.top += anchor.offsetTop;
+    anchor = anchor.offsetParent;
+  }
+  anchor = tempAnchor;
+  while ((element2.offsetParent || fixedElement) && anchor && element2.offsetParent !== anchor) {
+    anchorPos.left -= anchor.scrollLeft;
+    anchorPos.top -= anchor.scrollTop;
+    anchor = anchor.parentElement;
+  }
+  return anchorPos;
+}
+function calculatePosition(currentElement, positionX, positionY, parentElement, targetValues) {
+  popupRect = void 0;
+  popupRect = targetValues;
+  fixedParent = parentElement ? true : false;
+  if (!currentElement) {
+    return {
+      left: 0,
+      top: 0
+    };
+  }
+  if (!positionX) {
+    positionX = "left";
+  }
+  if (!positionY) {
+    positionY = "top";
+  }
+  parentDocument = currentElement.ownerDocument;
+  element = currentElement;
+  var pos = {
+    left: 0,
+    top: 0
+  };
+  return updatePosition(positionX.toLowerCase(), positionY.toLowerCase(), pos);
+}
+function setPosx(value, pos) {
+  pos.left = value;
+}
+function setPosy(value, pos) {
+  pos.top = value;
+}
+function updatePosition(posX, posY, pos) {
+  elementRect = element.getBoundingClientRect();
+  switch (posY + posX) {
+    case "topcenter":
+      setPosx(getElementHCenter(), pos);
+      setPosy(getElementTop(), pos);
+      break;
+    case "topright":
+      setPosx(getElementRight(), pos);
+      setPosy(getElementTop(), pos);
+      break;
+    case "centercenter":
+      setPosx(getElementHCenter(), pos);
+      setPosy(getElementVCenter(), pos);
+      break;
+    case "centerright":
+      setPosx(getElementRight(), pos);
+      setPosy(getElementVCenter(), pos);
+      break;
+    case "centerleft":
+      setPosx(getElementLeft(), pos);
+      setPosy(getElementVCenter(), pos);
+      break;
+    case "bottomcenter":
+      setPosx(getElementHCenter(), pos);
+      setPosy(getElementBottom(), pos);
+      break;
+    case "bottomright":
+      setPosx(getElementRight(), pos);
+      setPosy(getElementBottom(), pos);
+      break;
+    case "bottomleft":
+      setPosx(getElementLeft(), pos);
+      setPosy(getElementBottom(), pos);
+      break;
+    default:
+    case "topleft":
+      setPosx(getElementLeft(), pos);
+      setPosy(getElementTop(), pos);
+      break;
+  }
+  element = null;
+  return pos;
+}
+function getBodyScrollTop() {
+  return parentDocument.documentElement.scrollTop || parentDocument.body.scrollTop;
+}
+function getBodyScrollLeft() {
+  return parentDocument.documentElement.scrollLeft || parentDocument.body.scrollLeft;
+}
+function getElementBottom() {
+  return fixedParent ? elementRect.bottom : elementRect.bottom + getBodyScrollTop();
+}
+function getElementVCenter() {
+  return getElementTop() + elementRect.height / 2;
+}
+function getElementTop() {
+  return fixedParent ? elementRect.top : elementRect.top + getBodyScrollTop();
+}
+function getElementLeft() {
+  return elementRect.left + getBodyScrollLeft();
+}
+function getElementRight() {
+  var popupWidth = element && ((element.classList.contains("e-date-wrapper") || element.classList.contains("e-datetime-wrapper")) && element.classList.contains("e-rtl") || element.classList.contains("e-ddl") && element.classList.contains("e-rtl") || element.classList.contains("e-date-range-wrapper")) ? popupRect ? popupRect.width : 0 : popupRect && elementRect.width >= popupRect.width ? popupRect.width : 0;
+  if (element && element.classList.contains("e-rtl") && element.classList.contains("e-multiselect")) {
+    popupWidth = popupRect.width;
+  }
+  return elementRect.right + getBodyScrollLeft() - popupWidth;
+}
+function getElementHCenter() {
+  return getElementLeft() + elementRect.width / 2;
+}
+
+// node_modules/@syncfusion/ej2-buttons/src/common/common.js
+function wrapperInitialize(createElement2, tag, type, element2, WRAPPER4, role) {
+  var input = element2;
+  if (element2.tagName === tag) {
+    var ejInstance = getValue("ej2_instances", element2);
+    input = createElement2("input", {
+      attrs: {
+        "type": type
+      }
+    });
+    var props = ["change", "cssClass", "label", "labelPosition", "id"];
+    for (var index = 0, len = element2.attributes.length; index < len; index++) {
+      if (props.indexOf(element2.attributes[index].nodeName) === -1) {
+        input.setAttribute(element2.attributes[index].nodeName, element2.attributes[index].nodeValue);
+      }
+    }
+    attributes(element2, {
+      "class": WRAPPER4
+    });
+    element2.appendChild(input);
+    element2.classList.add(role);
+    element2.classList.remove(role);
+    setValue("ej2_instances", ejInstance, input);
+    deleteObject(element2, "ej2_instances");
+  }
+  return input;
+}
+function getTextNode(element2) {
+  var node;
+  var childnode = element2.childNodes;
+  for (var i = 0; i < childnode.length; i++) {
+    node = childnode[i];
+    if (node.nodeType === 3) {
+      return node;
+    }
+  }
+  return null;
+}
+function destroy(ejInst, wrapper, tagName) {
+  if (tagName === "INPUT") {
+    wrapper.parentNode.insertBefore(ejInst.element, wrapper);
+    detach(wrapper);
+    ejInst.element.checked = false;
+    ["name", "value", "disabled"].forEach(function(key) {
+      ejInst.element.removeAttribute(key);
+    });
+  } else {
+    ["role", "aria-checked", "class"].forEach(function(key) {
+      wrapper.removeAttribute(key);
+    });
+    wrapper.innerHTML = "";
+    ejInst.element = wrapper;
+  }
+}
+function preRender(proxy, control, wrapper, element2, moduleName) {
+  element2 = wrapperInitialize(proxy.createElement, control, "checkbox", element2, wrapper, moduleName);
+  proxy.element = element2;
+  if (proxy.element.getAttribute("type") !== "checkbox") {
+    proxy.element.setAttribute("type", "checkbox");
+  }
+  if (!proxy.element.id) {
+    proxy.element.id = getUniqueID("e-" + moduleName);
+  }
+}
+function createCheckBox(createElement2, enableRipple, options) {
+  if (enableRipple === void 0) {
+    enableRipple = false;
+  }
+  if (options === void 0) {
+    options = {};
+  }
+  var wrapper = createElement2("div", {
+    className: "e-checkbox-wrapper e-css"
+  });
+  if (options.cssClass) {
+    addClass([wrapper], options.cssClass.split(" "));
+  }
+  if (options.enableRtl) {
+    wrapper.classList.add("e-rtl");
+  }
+  if (enableRipple) {
+    var rippleSpan = createElement2("span", {
+      className: "e-ripple-container"
+    });
+    rippleEffect(rippleSpan, {
+      isCenterRipple: true,
+      duration: 400
+    });
+    wrapper.appendChild(rippleSpan);
+  }
+  var frameSpan = createElement2("span", {
+    className: "e-frame e-icons"
+  });
+  if (options.checked) {
+    frameSpan.classList.add("e-check");
+  }
+  wrapper.appendChild(frameSpan);
+  if (options.label) {
+    var labelSpan = createElement2("span", {
+      className: "e-label"
+    });
+    if (options.disableHtmlEncode) {
+      labelSpan.textContent = options.label;
+    } else {
+      labelSpan.innerHTML = options.label;
+    }
+    wrapper.appendChild(labelSpan);
+  }
+  return wrapper;
+}
+function rippleMouseHandler(e, rippleSpan) {
+  if (rippleSpan) {
+    var event_1 = document.createEvent("MouseEvents");
+    event_1.initEvent(e.type, false, true);
+    rippleSpan.dispatchEvent(event_1);
+  }
+}
+function setHiddenInput(proxy, wrap) {
+  if (proxy.element.getAttribute("ejs-for")) {
+    wrap.appendChild(proxy.createElement("input", {
+      attrs: {
+        "name": proxy.name || proxy.element.name,
+        "value": "false",
+        "type": "hidden"
+      }
+    }));
+  }
+}
+
+// node_modules/@syncfusion/ej2-buttons/src/button/button.js
 var __extends = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var IconPosition;
+(function(IconPosition2) {
+  IconPosition2["Left"] = "Left";
+  IconPosition2["Right"] = "Right";
+  IconPosition2["Top"] = "Top";
+  IconPosition2["Bottom"] = "Bottom";
+})(IconPosition || (IconPosition = {}));
+var buttonObserver = new Observer();
+var cssClassName = {
+  RTL: "e-rtl",
+  BUTTON: "e-btn",
+  PRIMARY: "e-primary",
+  ICONBTN: "e-icon-btn"
+};
+var Button = (
+  /** @class */
+  function(_super) {
+    __extends(Button2, _super);
+    function Button2(options, element2) {
+      return _super.call(this, options, element2) || this;
+    }
+    Button2.prototype.preRender = function() {
+    };
+    Button2.prototype.render = function() {
+      this.initialize();
+      this.removeRippleEffect = rippleEffect(this.element, {
+        selector: "." + cssClassName.BUTTON
+      });
+      this.renderComplete();
+    };
+    Button2.prototype.initialize = function() {
+      if (this.cssClass) {
+        addClass([this.element], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
+      }
+      if (this.isPrimary) {
+        this.element.classList.add(cssClassName.PRIMARY);
+      }
+      if (!isBlazor() || isBlazor() && this.getModuleName() !== "progress-btn") {
+        if (this.content) {
+          var tempContent = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content;
+          this.element.innerHTML = tempContent;
+        }
+        this.setIconCss();
+      }
+      if (this.enableRtl) {
+        this.element.classList.add(cssClassName.RTL);
+      }
+      if (this.disabled) {
+        this.controlStatus(this.disabled);
+      } else {
+        this.wireEvents();
+      }
+    };
+    Button2.prototype.controlStatus = function(disabled) {
+      this.element.disabled = disabled;
+    };
+    Button2.prototype.setIconCss = function() {
+      if (this.iconCss) {
+        var span = this.createElement("span", {
+          className: "e-btn-icon " + this.iconCss
+        });
+        if (!this.element.textContent.trim()) {
+          this.element.classList.add(cssClassName.ICONBTN);
+        } else {
+          span.classList.add("e-icon-" + this.iconPosition.toLowerCase());
+          if (this.iconPosition === "Top" || this.iconPosition === "Bottom") {
+            this.element.classList.add("e-" + this.iconPosition.toLowerCase() + "-icon-btn");
+          }
+        }
+        var node = this.element.childNodes[0];
+        if (node && (this.iconPosition === "Left" || this.iconPosition === "Top")) {
+          this.element.insertBefore(span, node);
+        } else {
+          this.element.appendChild(span);
+        }
+      }
+    };
+    Button2.prototype.wireEvents = function() {
+      if (this.isToggle) {
+        EventHandler.add(this.element, "click", this.btnClickHandler, this);
+      }
+    };
+    Button2.prototype.unWireEvents = function() {
+      if (this.isToggle) {
+        EventHandler.remove(this.element, "click", this.btnClickHandler);
+      }
+    };
+    Button2.prototype.btnClickHandler = function() {
+      if (this.element.classList.contains("e-active")) {
+        this.element.classList.remove("e-active");
+      } else {
+        this.element.classList.add("e-active");
+      }
+    };
+    Button2.prototype.destroy = function() {
+      var classList2 = [cssClassName.PRIMARY, cssClassName.RTL, cssClassName.ICONBTN, "e-success", "e-info", "e-danger", "e-warning", "e-flat", "e-outline", "e-small", "e-bigger", "e-active", "e-round", "e-top-icon-btn", "e-bottom-icon-btn"];
+      if (this.cssClass) {
+        classList2 = classList2.concat(this.cssClass.split(/\s+/).filter(function(c) {
+          return c.length > 0;
+        }));
+      }
+      _super.prototype.destroy.call(this);
+      removeClass([this.element], classList2);
+      if (!this.element.getAttribute("class")) {
+        this.element.removeAttribute("class");
+      }
+      if (this.disabled) {
+        this.element.removeAttribute("disabled");
+      }
+      if (this.content) {
+        this.element.textContent = "";
+      }
+      var span = this.element.querySelector("span.e-btn-icon");
+      if (span) {
+        detach(span);
+      }
+      this.unWireEvents();
+      if (isRippleEnabled) {
+        this.removeRippleEffect();
+      }
+    };
+    Button2.prototype.getModuleName = function() {
+      return "btn";
+    };
+    Button2.prototype.getPersistData = function() {
+      return this.addOnPersist([]);
+    };
+    Button2.Inject = function() {
+    };
+    Button2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var span = this.element.querySelector("span.e-btn-icon");
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "isPrimary":
+            if (newProp.isPrimary) {
+              this.element.classList.add(cssClassName.PRIMARY);
+            } else {
+              this.element.classList.remove(cssClassName.PRIMARY);
+            }
+            break;
+          case "disabled":
+            this.controlStatus(newProp.disabled);
+            break;
+          case "iconCss": {
+            span = this.element.querySelector("span.e-btn-icon");
+            if (span) {
+              if (newProp.iconCss) {
+                span.className = "e-btn-icon " + newProp.iconCss;
+                if (this.element.textContent.trim()) {
+                  if (this.iconPosition === "Left") {
+                    span.classList.add("e-icon-left");
+                  } else {
+                    span.classList.add("e-icon-right");
+                  }
+                }
+              } else {
+                detach(span);
+              }
+            } else {
+              this.setIconCss();
+            }
+            break;
+          }
+          case "iconPosition":
+            removeClass([this.element], ["e-top-icon-btn", "e-bottom-icon-btn"]);
+            span = this.element.querySelector("span.e-btn-icon");
+            if (span) {
+              detach(span);
+            }
+            this.setIconCss();
+            break;
+          case "cssClass":
+            if (oldProp.cssClass) {
+              removeClass([this.element], oldProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            if (newProp.cssClass) {
+              addClass([this.element], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
+            }
+            break;
+          case "enableRtl":
+            if (newProp.enableRtl) {
+              this.element.classList.add(cssClassName.RTL);
+            } else {
+              this.element.classList.remove(cssClassName.RTL);
+            }
+            break;
+          case "content": {
+            var node = getTextNode(this.element);
+            if (!node) {
+              this.element.classList.remove(cssClassName.ICONBTN);
+            }
+            if (!isBlazor() || isBlazor() && !this.isServerRendered && this.getModuleName() !== "progress-btn") {
+              if (this.enableHtmlSanitizer) {
+                newProp.content = SanitizeHtmlHelper.sanitize(newProp.content);
+              }
+              this.element.innerHTML = newProp.content;
+              this.setIconCss();
+            }
+            break;
+          }
+          case "isToggle":
+            if (newProp.isToggle) {
+              EventHandler.add(this.element, "click", this.btnClickHandler, this);
+            } else {
+              EventHandler.remove(this.element, "click", this.btnClickHandler);
+              removeClass([this.element], ["e-active"]);
+            }
+            break;
+        }
+      }
+    };
+    Button2.prototype.click = function() {
+      this.element.click();
+    };
+    Button2.prototype.focusIn = function() {
+      this.element.focus();
+    };
+    __decorate([Property("Left")], Button2.prototype, "iconPosition", void 0);
+    __decorate([Property("")], Button2.prototype, "iconCss", void 0);
+    __decorate([Property(false)], Button2.prototype, "disabled", void 0);
+    __decorate([Property(false)], Button2.prototype, "isPrimary", void 0);
+    __decorate([Property("")], Button2.prototype, "cssClass", void 0);
+    __decorate([Property("")], Button2.prototype, "content", void 0);
+    __decorate([Property(false)], Button2.prototype, "isToggle", void 0);
+    __decorate([Property()], Button2.prototype, "locale", void 0);
+    __decorate([Property(true)], Button2.prototype, "enableHtmlSanitizer", void 0);
+    __decorate([Event()], Button2.prototype, "created", void 0);
+    Button2 = __decorate([NotifyPropertyChanges], Button2);
+    return Button2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/check-box/check-box.js
+var __extends2 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate2 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var CHECK = "e-check";
+var DISABLED = "e-checkbox-disabled";
+var FRAME = "e-frame";
+var INDETERMINATE = "e-stop";
+var LABEL = "e-label";
+var RIPPLE = "e-ripple-container";
+var RIPPLECHECK = "e-ripple-check";
+var RIPPLEINDETERMINATE = "e-ripple-stop";
+var RTL = "e-rtl";
+var WRAPPER = "e-checkbox-wrapper";
+var containerAttr = ["title", "class", "style", "disabled", "readonly", "name", "value", "id", "tabindex", "aria-label", "required"];
+var CheckBox = (
+  /** @class */
+  function(_super) {
+    __extends2(CheckBox2, _super);
+    function CheckBox2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.isFocused = false;
+      _this.isMouseClick = false;
+      _this.clickTriggered = false;
+      _this.validCheck = true;
+      _this.type = "checkbox";
+      return _this;
+    }
+    CheckBox2.prototype.changeState = function(state, isInitialize, isInterAction) {
+      var wrapper = this.getWrapper();
+      var rippleSpan = null;
+      var frameSpan = null;
+      if (wrapper) {
+        frameSpan = wrapper.getElementsByClassName(FRAME)[0];
+        if (isRippleEnabled) {
+          rippleSpan = wrapper.getElementsByClassName(RIPPLE)[0];
+        }
+      }
+      if (state === "check") {
+        if (frameSpan) {
+          frameSpan.classList.remove(INDETERMINATE);
+          frameSpan.classList.add(CHECK);
+        }
+        if (rippleSpan) {
+          rippleSpan.classList.remove(RIPPLEINDETERMINATE);
+          rippleSpan.classList.add(RIPPLECHECK);
+        }
+        this.element.checked = true;
+        if ((this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) && this.validCheck && !isInitialize && isInterAction) {
+          this.element.checked = false;
+          this.validCheck = false;
+        } else if (this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) {
+          this.validCheck = true;
+        }
+      } else if (state === "uncheck") {
+        if (frameSpan) {
+          removeClass([frameSpan], [CHECK, INDETERMINATE]);
+        }
+        if (rippleSpan) {
+          removeClass([rippleSpan], [RIPPLECHECK, RIPPLEINDETERMINATE]);
+        }
+        this.element.checked = false;
+        if ((this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) && this.validCheck && !isInitialize && isInterAction) {
+          this.element.checked = true;
+          this.validCheck = false;
+        } else if (this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) {
+          this.validCheck = true;
+        }
+      } else {
+        if (frameSpan) {
+          frameSpan.classList.remove(CHECK);
+          frameSpan.classList.add(INDETERMINATE);
+        }
+        if (rippleSpan) {
+          rippleSpan.classList.remove(RIPPLECHECK);
+          rippleSpan.classList.add(RIPPLEINDETERMINATE);
+        }
+        this.element.indeterminate = true;
+        this.indeterminate = true;
+      }
+    };
+    CheckBox2.prototype.clickHandler = function(event2) {
+      if (event2.target.tagName === "INPUT" && this.clickTriggered) {
+        this.changeState(this.checked ? "check" : "uncheck");
+        this.clickTriggered = false;
+        return;
+      }
+      if (event2.target.tagName === "SPAN" || event2.target.tagName === "LABEL" || closest(event2.target, ".e-label")) {
+        this.clickTriggered = true;
+      }
+      if (this.isMouseClick) {
+        this.focusOutHandler();
+        this.isMouseClick = false;
+      }
+      if (this.indeterminate) {
+        this.changeState(this.checked ? "check" : "uncheck", false, true);
+        this.indeterminate = false;
+        this.element.indeterminate = false;
+      } else if (this.checked) {
+        this.changeState("uncheck", false, true);
+        this.checked = false;
+      } else {
+        this.changeState("check", false, true);
+        this.checked = true;
+      }
+      var changeEventArgs = {
+        checked: this.updateVueArrayModel(false),
+        event: event2
+      };
+      this.trigger("change", changeEventArgs);
+      event2.stopPropagation();
+    };
+    CheckBox2.prototype.destroy = function() {
+      var _this = this;
+      var wrapper = this.getWrapper();
+      _super.prototype.destroy.call(this);
+      if (this.wrapper) {
+        wrapper = this.wrapper;
+        if (!this.disabled) {
+          this.unWireEvents();
+        }
+        if (this.tagName === "INPUT") {
+          if (this.getWrapper() && wrapper.parentNode) {
+            wrapper.parentNode.insertBefore(this.element, wrapper);
+          }
+          detach(wrapper);
+          this.element.checked = false;
+          if (this.indeterminate) {
+            this.element.indeterminate = false;
+          }
+          ["name", "value", "disabled"].forEach(function(key) {
+            _this.element.removeAttribute(key);
+          });
+        } else {
+          ["class"].forEach(function(key) {
+            wrapper.removeAttribute(key);
+          });
+          wrapper.innerHTML = "";
+          this.element = wrapper;
+          if (this.refreshing) {
+            ["e-control", "e-checkbox", "e-lib"].forEach(function(key) {
+              _this.element.classList.add(key);
+            });
+            setValue("ej2_instances", [this], this.element);
+          }
+        }
+      }
+    };
+    CheckBox2.prototype.focusHandler = function() {
+      this.isFocused = true;
+    };
+    CheckBox2.prototype.focusOutHandler = function() {
+      var wrapper = this.getWrapper();
+      if (wrapper) {
+        wrapper.classList.remove("e-focus");
+      }
+      this.isFocused = false;
+    };
+    CheckBox2.prototype.getModuleName = function() {
+      return "checkbox";
+    };
+    CheckBox2.prototype.getPersistData = function() {
+      return this.addOnPersist(["checked", "indeterminate"]);
+    };
+    CheckBox2.prototype.getWrapper = function() {
+      if (this.element && this.element.parentElement) {
+        return this.element.parentElement.parentElement;
+      } else {
+        return null;
+      }
+    };
+    CheckBox2.prototype.getLabel = function() {
+      if (this.element) {
+        return this.element.parentElement;
+      } else {
+        return null;
+      }
+    };
+    CheckBox2.prototype.initialize = function() {
+      if (isNullOrUndefined(this.initialCheckedValue)) {
+        this.initialCheckedValue = this.checked;
+      }
+      if (this.name) {
+        this.element.setAttribute("name", this.name);
+      }
+      this.element.setAttribute("tabindex", "0");
+      if (this.value) {
+        this.element.setAttribute("value", this.value);
+        if (this.isVue && typeof this.value === "boolean" && this.value === true) {
+          this.setProperties({
+            "checked": true
+          }, true);
+        }
+      }
+      if (this.checked) {
+        this.changeState("check", true);
+      }
+      if (this.indeterminate) {
+        this.changeState();
+      }
+      if (this.disabled) {
+        this.setDisabled();
+      }
+    };
+    CheckBox2.prototype.initWrapper = function() {
+      var wrapper = this.element.parentElement;
+      if (!wrapper.classList.contains(WRAPPER)) {
+        wrapper = this.createElement("div", {
+          className: WRAPPER
+        });
+        if (this.element.parentNode) {
+          this.element.parentNode.insertBefore(wrapper, this.element);
+        }
+      }
+      var label = this.createElement("label", {
+        attrs: {
+          for: this.htmlAttributes.id ? this.htmlAttributes.id : this.element.id
+        }
+      });
+      var frameSpan = this.createElement("span", {
+        className: "e-icons " + FRAME
+      });
+      wrapper.classList.add("e-wrapper");
+      if (this.enableRtl) {
+        wrapper.classList.add(RTL);
+      }
+      if (this.cssClass) {
+        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
+      }
+      wrapper.appendChild(label);
+      label.appendChild(this.element);
+      setHiddenInput(this, label);
+      label.appendChild(frameSpan);
+      if (isRippleEnabled) {
+        var rippleSpan = this.createElement("span", {
+          className: RIPPLE
+        });
+        if (this.labelPosition === "Before") {
+          label.appendChild(rippleSpan);
+        } else {
+          label.insertBefore(rippleSpan, frameSpan);
+        }
+        rippleEffect(rippleSpan, {
+          duration: 400,
+          isCenterRipple: true
+        });
+      }
+      if (this.label) {
+        this.setText(this.label);
+      }
+    };
+    CheckBox2.prototype.keyUpHandler = function() {
+      if (this.isFocused) {
+        this.getWrapper().classList.add("e-focus");
+      }
+    };
+    CheckBox2.prototype.labelMouseDownHandler = function(e) {
+      this.isMouseClick = true;
+      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE)[0];
+      rippleMouseHandler(e, rippleSpan);
+    };
+    CheckBox2.prototype.labelMouseLeaveHandler = function(e) {
+      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE)[0];
+      if (rippleSpan) {
+        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
+        for (var i = rippleElem.length - 1; i > 0; i--) {
+          rippleSpan.removeChild(rippleSpan.childNodes[i]);
+        }
+        rippleMouseHandler(e, rippleSpan);
+      }
+    };
+    CheckBox2.prototype.labelMouseUpHandler = function(e) {
+      this.isMouseClick = true;
+      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE)[0];
+      if (rippleSpan) {
+        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
+        for (var i = 0; i < rippleElem.length - 1; i++) {
+          rippleSpan.removeChild(rippleSpan.childNodes[i]);
+        }
+        rippleMouseHandler(e, rippleSpan);
+      }
+    };
+    CheckBox2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var wrapper = this.getWrapper();
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "checked":
+            this.indeterminate = false;
+            this.element.indeterminate = false;
+            this.changeState(newProp.checked ? "check" : "uncheck");
+            break;
+          case "indeterminate":
+            if (newProp.indeterminate) {
+              this.changeState();
+            } else {
+              this.element.indeterminate = false;
+              this.changeState(this.checked ? "check" : "uncheck");
+            }
+            break;
+          case "disabled":
+            if (newProp.disabled) {
+              this.setDisabled();
+              this.wrapper = this.getWrapper();
+              this.unWireEvents();
+            } else {
+              this.element.disabled = false;
+              wrapper.classList.remove(DISABLED);
+              wrapper.setAttribute("aria-disabled", "false");
+              this.wireEvents();
+            }
+            break;
+          case "cssClass":
+            if (oldProp.cssClass) {
+              removeClass([wrapper], oldProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            if (newProp.cssClass) {
+              addClass([wrapper], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
+            }
+            break;
+          case "enableRtl":
+            if (newProp.enableRtl) {
+              wrapper.classList.add(RTL);
+            } else {
+              wrapper.classList.remove(RTL);
+            }
+            break;
+          case "label":
+            this.setText(newProp.label);
+            break;
+          case "labelPosition": {
+            var label = wrapper.getElementsByClassName(LABEL)[0];
+            var labelWrap = wrapper.getElementsByTagName("label")[0];
+            detach(label);
+            if (newProp.labelPosition === "After") {
+              labelWrap.appendChild(label);
+            } else {
+              labelWrap.insertBefore(label, wrapper.getElementsByClassName(FRAME)[0]);
+            }
+            break;
+          }
+          case "name":
+            this.element.setAttribute("name", newProp.name);
+            break;
+          case "value":
+            if (this.isVue && typeof newProp.value === "object") {
+              break;
+            }
+            this.element.setAttribute("value", newProp.value);
+            break;
+          case "htmlAttributes":
+            this.updateHtmlAttributeToWrapper();
+            break;
+        }
+      }
+    };
+    CheckBox2.prototype.preRender = function() {
+      var element2 = this.element;
+      this.tagName = this.element.tagName;
+      element2 = wrapperInitialize(this.createElement, "EJS-CHECKBOX", "checkbox", element2, WRAPPER, "checkbox");
+      if (this.element.hasAttribute("id") && this.isAngular && this.element.tagName === "EJS-CHECKBOX") {
+        element2.id = this.element.id;
+        this.element.removeAttribute("id");
+      }
+      this.element = element2;
+      if (this.element.getAttribute("type") !== "checkbox") {
+        this.element.setAttribute("type", "checkbox");
+      }
+      if (!this.element.id) {
+        this.element.id = getUniqueID("e-" + this.getModuleName());
+      }
+    };
+    CheckBox2.prototype.render = function() {
+      this.initWrapper();
+      this.initialize();
+      if (!this.disabled) {
+        this.wireEvents();
+      }
+      this.updateHtmlAttributeToWrapper();
+      this.updateVueArrayModel(true);
+      this.renderComplete();
+      this.wrapper = this.getWrapper();
+    };
+    CheckBox2.prototype.setDisabled = function() {
+      var wrapper = this.getWrapper();
+      this.element.disabled = true;
+      wrapper.classList.add(DISABLED);
+      wrapper.setAttribute("aria-disabled", "true");
+    };
+    CheckBox2.prototype.setText = function(text) {
+      var wrapper = this.getWrapper();
+      if (!wrapper) {
+        return;
+      }
+      var label = wrapper.getElementsByClassName(LABEL)[0];
+      if (label) {
+        label.innerHTML = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
+      } else {
+        text = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
+        label = this.createElement("span", {
+          className: LABEL,
+          innerHTML: text
+        });
+        var labelWrap = wrapper.getElementsByTagName("label")[0];
+        if (this.labelPosition === "Before") {
+          labelWrap.insertBefore(label, wrapper.getElementsByClassName(FRAME)[0]);
+        } else {
+          labelWrap.appendChild(label);
+        }
+      }
+    };
+    CheckBox2.prototype.changeHandler = function(e) {
+      e.stopPropagation();
+    };
+    CheckBox2.prototype.formResetHandler = function() {
+      this.checked = this.initialCheckedValue;
+      this.element.checked = this.initialCheckedValue;
+    };
+    CheckBox2.prototype.unWireEvents = function() {
+      var wrapper = this.wrapper;
+      EventHandler.remove(this.element, "keyup", this.keyUpHandler);
+      EventHandler.remove(this.element, "focus", this.focusHandler);
+      EventHandler.remove(this.element, "focusout", this.focusOutHandler);
+      if (wrapper) {
+        EventHandler.remove(wrapper, "click", this.clickHandler);
+        var label = wrapper.getElementsByTagName("label")[0];
+        if (label) {
+          EventHandler.remove(label, "mousedown", this.labelMouseDownHandler);
+          EventHandler.remove(label, "mouseup", this.labelMouseUpHandler);
+          EventHandler.remove(label, "mouseleave", this.labelMouseLeaveHandler);
+        }
+      }
+      var formElem = closest(this.element, "form");
+      if (formElem) {
+        EventHandler.remove(formElem, "reset", this.formResetHandler);
+      }
+      if (this.tagName === "EJS-CHECKBOX") {
+        EventHandler.remove(this.element, "change", this.changeHandler);
+      }
+    };
+    CheckBox2.prototype.wireEvents = function() {
+      var wrapper = this.getWrapper();
+      EventHandler.add(wrapper, "click", this.clickHandler, this);
+      EventHandler.add(this.element, "keyup", this.keyUpHandler, this);
+      EventHandler.add(this.element, "focus", this.focusHandler, this);
+      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
+      var label = wrapper.getElementsByTagName("label")[0];
+      EventHandler.add(label, "mousedown", this.labelMouseDownHandler, this);
+      EventHandler.add(label, "mouseup", this.labelMouseUpHandler, this);
+      EventHandler.add(label, "mouseleave", this.labelMouseLeaveHandler, this);
+      var formElem = closest(this.element, "form");
+      if (formElem) {
+        EventHandler.add(formElem, "reset", this.formResetHandler, this);
+      }
+      if (this.tagName === "EJS-CHECKBOX") {
+        EventHandler.add(this.element, "change", this.changeHandler, this);
+      }
+    };
+    CheckBox2.prototype.updateVueArrayModel = function(init) {
+      if (this.isVue && typeof this.value === "object") {
+        var value = this.element.value;
+        if (value && this.value) {
+          if (init) {
+            for (var i = 0; i < this.value.length; i++) {
+              if (value === this.value[i]) {
+                this.changeState("check");
+                this.setProperties({
+                  "checked": true
+                }, true);
+              }
+            }
+          } else {
+            var index = this.value.indexOf(value);
+            if (this.checked) {
+              if (index < 0) {
+                this.value.push(value);
+              }
+            } else {
+              if (index > -1) {
+                this.value.splice(index, 1);
+              }
+            }
+            return this.value;
+          }
+        }
+      }
+      return this.validCheck ? this.element.checked : !this.element.checked;
+    };
+    CheckBox2.prototype.updateHtmlAttributeToWrapper = function() {
+      if (!isNullOrUndefined(this.htmlAttributes)) {
+        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
+          var key = _a[_i];
+          var wrapper = this.getWrapper();
+          if (containerAttr.indexOf(key) > -1) {
+            if (key === "class") {
+              addClass([wrapper], this.htmlAttributes["" + key].split(" "));
+            } else if (key === "title") {
+              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+            } else if (key === "style") {
+              var frameSpan = this.getWrapper().getElementsByClassName(FRAME)[0];
+              frameSpan.setAttribute(key, this.htmlAttributes["" + key]);
+            } else if (key === "disabled") {
+              if (this.htmlAttributes["" + key] === "true") {
+                this.setDisabled();
+              }
+              this.element.setAttribute(key, this.htmlAttributes["" + key]);
+            } else {
+              this.element.setAttribute(key, this.htmlAttributes["" + key]);
+            }
+          } else {
+            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+          }
+        }
+      }
+    };
+    CheckBox2.prototype.click = function() {
+      this.element.click();
+    };
+    CheckBox2.prototype.focusIn = function() {
+      this.element.focus();
+    };
+    __decorate2([Event()], CheckBox2.prototype, "change", void 0);
+    __decorate2([Event()], CheckBox2.prototype, "created", void 0);
+    __decorate2([Property(false)], CheckBox2.prototype, "checked", void 0);
+    __decorate2([Property("")], CheckBox2.prototype, "cssClass", void 0);
+    __decorate2([Property(false)], CheckBox2.prototype, "disabled", void 0);
+    __decorate2([Property(false)], CheckBox2.prototype, "indeterminate", void 0);
+    __decorate2([Property("")], CheckBox2.prototype, "label", void 0);
+    __decorate2([Property("After")], CheckBox2.prototype, "labelPosition", void 0);
+    __decorate2([Property("")], CheckBox2.prototype, "name", void 0);
+    __decorate2([Property("")], CheckBox2.prototype, "value", void 0);
+    __decorate2([Property(true)], CheckBox2.prototype, "enableHtmlSanitizer", void 0);
+    __decorate2([Property({})], CheckBox2.prototype, "htmlAttributes", void 0);
+    CheckBox2 = __decorate2([NotifyPropertyChanges], CheckBox2);
+    return CheckBox2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/radio-button/radio-button.js
+var __extends3 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate3 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var LABEL2 = "e-label";
+var RIPPLE2 = "e-ripple-container";
+var RTL2 = "e-rtl";
+var WRAPPER2 = "e-radio-wrapper";
+var ATTRIBUTES = ["title", "class", "style", "disabled", "readonly", "name", "value", "id"];
+var RadioButton = (
+  /** @class */
+  function(_super) {
+    __extends3(RadioButton2, _super);
+    function RadioButton2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.isFocused = false;
+      _this.type = "radio";
+      return _this;
+    }
+    RadioButton_1 = RadioButton2;
+    RadioButton2.prototype.changeHandler = function(event2) {
+      this.checked = true;
+      this.dataBind();
+      var value = this.element.getAttribute("value");
+      value = this.isVue && value ? this.element.value : this.value;
+      var type = typeof this.value;
+      if (this.isVue && type === "boolean") {
+        value = value === "true" ? true : false;
+      }
+      this.trigger("change", {
+        value,
+        event: event2
+      });
+      if (this.isAngular) {
+        event2.stopPropagation();
+      }
+    };
+    RadioButton2.prototype.updateChange = function() {
+      var input;
+      var instance;
+      var radioGrp = this.getRadioGroup();
+      for (var i = 0; i < radioGrp.length; i++) {
+        input = radioGrp[i];
+        if (input !== this.element) {
+          instance = getInstance(input, RadioButton_1);
+          instance.checked = false;
+          if (this.tagName === "EJS-RADIOBUTTON") {
+            instance.angularValue = this.value;
+          }
+        }
+      }
+    };
+    RadioButton2.prototype.destroy = function() {
+      var _this = this;
+      var radioWrap = this.wrapper;
+      _super.prototype.destroy.call(this);
+      if (radioWrap) {
+        if (!this.disabled) {
+          this.unWireEvents();
+        }
+        if (this.tagName === "INPUT") {
+          if (radioWrap.parentNode) {
+            radioWrap.parentNode.insertBefore(this.element, radioWrap);
+          }
+          detach(radioWrap);
+          this.element.checked = false;
+          ["name", "value", "disabled"].forEach(function(key) {
+            _this.element.removeAttribute(key);
+          });
+        } else {
+          ["role", "aria-checked", "class"].forEach(function(key) {
+            radioWrap.removeAttribute(key);
+          });
+          radioWrap.innerHTML = "";
+          this.element = this.wrapper;
+          if (this.refreshing) {
+            ["e-control", "e-radio", "e-lib"].forEach(function(key) {
+              _this.element.classList.add(key);
+            });
+            setValue("ej2_instances", [this], this.element);
+          }
+        }
+      }
+    };
+    RadioButton2.prototype.focusHandler = function() {
+      this.isFocused = true;
+    };
+    RadioButton2.prototype.focusOutHandler = function() {
+      var label = this.getLabel();
+      if (label) {
+        label.classList.remove("e-focus");
+      }
+    };
+    RadioButton2.prototype.getModuleName = function() {
+      return "radio";
+    };
+    RadioButton2.prototype.getSelectedValue = function() {
+      var input;
+      var radioGrp = this.getRadioGroup();
+      for (var i = 0, len = radioGrp.length; i < len; i++) {
+        input = radioGrp[i];
+        if (input.checked) {
+          return input.value;
+        }
+      }
+      return "";
+    };
+    RadioButton2.prototype.getRadioGroup = function() {
+      return document.querySelectorAll('input.e-radio[name="' + this.element.getAttribute("name") + '"]');
+    };
+    RadioButton2.prototype.getPersistData = function() {
+      return this.addOnPersist(["checked"]);
+    };
+    RadioButton2.prototype.getWrapper = function() {
+      if (this.element.parentElement) {
+        return this.element.parentElement;
+      } else {
+        return null;
+      }
+    };
+    RadioButton2.prototype.getLabel = function() {
+      if (this.element.nextElementSibling) {
+        return this.element.nextElementSibling;
+      } else {
+        return null;
+      }
+    };
+    RadioButton2.prototype.initialize = function() {
+      if (isNullOrUndefined(this.initialCheckedValue)) {
+        this.initialCheckedValue = this.checked;
+      }
+      this.initWrapper();
+      this.updateHtmlAttribute();
+      if (this.name) {
+        this.element.setAttribute("name", this.name);
+      }
+      var value = this.element.getAttribute("value");
+      var type = typeof this.value;
+      if (this.isVue && type === "boolean") {
+        value = value === "true" ? true : false;
+      }
+      if (this.isVue ? this.value && type !== "boolean" && !value : this.value) {
+        this.element.setAttribute("value", this.value);
+      }
+      if (this.checked) {
+        this.element.checked = true;
+      }
+      if (this.disabled) {
+        this.setDisabled();
+      }
+    };
+    RadioButton2.prototype.initWrapper = function() {
+      var rippleSpan;
+      var wrapper = this.element.parentElement;
+      if (!wrapper.classList.contains(WRAPPER2)) {
+        wrapper = this.createElement("div", {
+          className: WRAPPER2
+        });
+        if (this.element.parentNode) {
+          this.element.parentNode.insertBefore(wrapper, this.element);
+        }
+      }
+      var label = this.createElement("label", {
+        attrs: {
+          for: this.element.id
+        }
+      });
+      wrapper.appendChild(this.element);
+      wrapper.appendChild(label);
+      if (isRippleEnabled) {
+        rippleSpan = this.createElement("span", {
+          className: RIPPLE2
+        });
+        label.appendChild(rippleSpan);
+        rippleEffect(rippleSpan, {
+          duration: 400,
+          isCenterRipple: true
+        });
+      }
+      wrapper.classList.add("e-wrapper");
+      if (this.enableRtl) {
+        label.classList.add(RTL2);
+      }
+      if (this.cssClass) {
+        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
+      }
+      if (this.label) {
+        this.setText(this.label);
+      }
+    };
+    RadioButton2.prototype.keyUpHandler = function() {
+      if (this.isFocused) {
+        this.getLabel().classList.add("e-focus");
+      }
+    };
+    RadioButton2.prototype.labelMouseDownHandler = function(e) {
+      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
+      rippleMouseHandler(e, rippleSpan);
+    };
+    RadioButton2.prototype.labelMouseLeaveHandler = function(e) {
+      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
+      if (rippleSpan) {
+        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
+        for (var i = rippleElem.length - 1; i > 0; i--) {
+          rippleSpan.removeChild(rippleSpan.childNodes[i]);
+        }
+        rippleMouseHandler(e, rippleSpan);
+      }
+    };
+    RadioButton2.prototype.labelMouseUpHandler = function(e) {
+      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
+      if (rippleSpan) {
+        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
+        for (var i = rippleElem.length - 1; i > 0; i--) {
+          rippleSpan.removeChild(rippleSpan.childNodes[i]);
+        }
+        rippleMouseHandler(e, rippleSpan);
+      }
+    };
+    RadioButton2.prototype.formResetHandler = function() {
+      this.checked = this.initialCheckedValue;
+      if (this.initialCheckedValue) {
+        attributes(this.element, {
+          "checked": "true"
+        });
+      }
+    };
+    RadioButton2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var wrap = this.getWrapper();
+      var label = this.getLabel();
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "checked":
+            if (newProp.checked) {
+              this.updateChange();
+            }
+            this.element.checked = newProp.checked;
+            break;
+          case "disabled":
+            if (newProp.disabled) {
+              this.setDisabled();
+              this.unWireEvents();
+            } else {
+              this.element.disabled = false;
+              this.wireEvents();
+            }
+            break;
+          case "cssClass":
+            if (oldProp.cssClass) {
+              removeClass([wrap], oldProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            if (newProp.cssClass) {
+              addClass([wrap], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
+            }
+            break;
+          case "enableRtl":
+            if (newProp.enableRtl) {
+              label.classList.add(RTL2);
+            } else {
+              label.classList.remove(RTL2);
+            }
+            break;
+          case "label":
+            this.setText(newProp.label);
+            break;
+          case "labelPosition":
+            if (newProp.labelPosition === "Before") {
+              label.classList.add("e-right");
+            } else {
+              label.classList.remove("e-right");
+            }
+            break;
+          case "name":
+            this.element.setAttribute("name", newProp.name);
+            break;
+          case "value":
+            var type = typeof this.htmlAttributes.value;
+            if (!isNullOrUndefined(this.htmlAttributes) && (this.htmlAttributes.value || type === "boolean" && !this.htmlAttributes.value)) {
+              break;
+            }
+            this.element.setAttribute("value", newProp.value);
+            break;
+          case "htmlAttributes":
+            this.updateHtmlAttribute();
+            break;
+        }
+      }
+    };
+    RadioButton2.prototype.preRender = function() {
+      var element2 = this.element;
+      this.formElement = closest(this.element, "form");
+      this.tagName = this.element.tagName;
+      element2 = wrapperInitialize(this.createElement, "EJS-RADIOBUTTON", "radio", element2, WRAPPER2, "radio");
+      this.element = element2;
+      if (this.element.getAttribute("type") !== "radio") {
+        this.element.setAttribute("type", "radio");
+      }
+      if (!this.element.id) {
+        this.element.id = getUniqueID("e-" + this.getModuleName());
+      }
+      if (this.tagName === "EJS-RADIOBUTTON") {
+        var formControlName = this.element.getAttribute("formcontrolname");
+        if (formControlName) {
+          this.setProperties({
+            "name": formControlName
+          }, true);
+          this.element.setAttribute("name", formControlName);
+        }
+      }
+    };
+    RadioButton2.prototype.render = function() {
+      this.initialize();
+      if (!this.disabled) {
+        this.wireEvents();
+      }
+      this.renderComplete();
+      this.wrapper = this.getWrapper();
+    };
+    RadioButton2.prototype.setDisabled = function() {
+      this.element.disabled = true;
+    };
+    RadioButton2.prototype.setText = function(text) {
+      var label = this.getLabel();
+      var textLabel = label.getElementsByClassName(LABEL2)[0];
+      if (textLabel) {
+        textLabel.textContent = text;
+      } else {
+        text = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
+        textLabel = this.createElement("span", {
+          className: LABEL2,
+          innerHTML: text
+        });
+        label.appendChild(textLabel);
+      }
+      if (this.labelPosition === "Before") {
+        this.getLabel().classList.add("e-right");
+      } else {
+        this.getLabel().classList.remove("e-right");
+      }
+    };
+    RadioButton2.prototype.updateHtmlAttribute = function() {
+      if (!isNullOrUndefined(this.htmlAttributes)) {
+        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
+          var key = _a[_i];
+          var wrapper = this.element.parentElement;
+          if (ATTRIBUTES.indexOf(key) > -1) {
+            if (key === "class") {
+              addClass([wrapper], this.htmlAttributes["" + key].replace(/\s+/g, " ").trim().split(" "));
+            } else if (key === "title" || key === "style") {
+              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+            } else {
+              this.element.setAttribute(key, this.htmlAttributes["" + key]);
+              if (key === "id") {
+                this.getLabel().setAttribute("for", this.htmlAttributes["" + key]);
+              }
+            }
+          } else {
+            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+          }
+        }
+      }
+    };
+    RadioButton2.prototype.unWireEvents = function() {
+      var label = this.wrapper;
+      EventHandler.remove(this.element, "change", this.changeHandler);
+      EventHandler.remove(this.element, "focus", this.focusHandler);
+      EventHandler.remove(this.element, "focusout", this.focusOutHandler);
+      EventHandler.remove(this.element, "keyup", this.keyUpHandler);
+      if (label) {
+        var rippleLabel = label.getElementsByTagName("label")[0];
+        if (rippleLabel) {
+          EventHandler.remove(rippleLabel, "mousedown", this.labelMouseDownHandler);
+          EventHandler.remove(rippleLabel, "mouseup", this.labelMouseUpHandler);
+          EventHandler.remove(rippleLabel, "mouseleave", this.labelMouseLeaveHandler);
+        }
+      }
+      if (this.formElement) {
+        EventHandler.remove(this.formElement, "reset", this.formResetHandler);
+      }
+    };
+    RadioButton2.prototype.wireEvents = function() {
+      var label = this.getLabel();
+      EventHandler.add(this.element, "change", this.changeHandler, this);
+      EventHandler.add(this.element, "keyup", this.keyUpHandler, this);
+      EventHandler.add(this.element, "focus", this.focusHandler, this);
+      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
+      var rippleLabel = label.getElementsByClassName(LABEL2)[0];
+      if (rippleLabel) {
+        EventHandler.add(rippleLabel, "mousedown", this.labelMouseDownHandler, this);
+        EventHandler.add(rippleLabel, "mouseup", this.labelMouseUpHandler, this);
+        EventHandler.add(rippleLabel, "mouseleave", this.labelMouseLeaveHandler, this);
+      }
+      if (this.formElement) {
+        EventHandler.add(this.formElement, "reset", this.formResetHandler, this);
+      }
+    };
+    RadioButton2.prototype.click = function() {
+      this.element.click();
+    };
+    RadioButton2.prototype.focusIn = function() {
+      this.element.focus();
+    };
+    var RadioButton_1;
+    __decorate3([Event()], RadioButton2.prototype, "change", void 0);
+    __decorate3([Event()], RadioButton2.prototype, "created", void 0);
+    __decorate3([Property(false)], RadioButton2.prototype, "checked", void 0);
+    __decorate3([Property("")], RadioButton2.prototype, "cssClass", void 0);
+    __decorate3([Property(false)], RadioButton2.prototype, "disabled", void 0);
+    __decorate3([Property("")], RadioButton2.prototype, "label", void 0);
+    __decorate3([Property("After")], RadioButton2.prototype, "labelPosition", void 0);
+    __decorate3([Property("")], RadioButton2.prototype, "name", void 0);
+    __decorate3([Property("")], RadioButton2.prototype, "value", void 0);
+    __decorate3([Property(true)], RadioButton2.prototype, "enableHtmlSanitizer", void 0);
+    __decorate3([Property({})], RadioButton2.prototype, "htmlAttributes", void 0);
+    RadioButton2 = RadioButton_1 = __decorate3([NotifyPropertyChanges], RadioButton2);
+    return RadioButton2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/switch/switch.js
+var __extends4 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate4 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var DISABLED2 = "e-switch-disabled";
+var RIPPLE3 = "e-ripple-container";
+var RIPPLE_CHECK = "e-ripple-check";
+var RTL3 = "e-rtl";
+var WRAPPER3 = "e-switch-wrapper";
+var ACTIVE = "e-switch-active";
+var ATTRIBUTES2 = ["title", "class", "style", "disabled", "readonly", "name", "value", "aria-label", "id", "role", "tabindex"];
+var Switch = (
+  /** @class */
+  function(_super) {
+    __extends4(Switch2, _super);
+    function Switch2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.isFocused = false;
+      _this.isDrag = false;
+      _this.isWireEvents = false;
+      return _this;
+    }
+    Switch2.prototype.changeState = function(state) {
+      var rippleSpan = null;
+      var wrapper = this.getWrapper();
+      var bar = wrapper.querySelector(".e-switch-inner");
+      var handle = wrapper.querySelector(".e-switch-handle");
+      if (isRippleEnabled) {
+        rippleSpan = wrapper.getElementsByClassName(RIPPLE3)[0];
+      }
+      if (state) {
+        addClass([bar, handle], ACTIVE);
+        this.element.checked = true;
+        this.checked = true;
+        if (rippleSpan) {
+          addClass([rippleSpan], [RIPPLE_CHECK]);
+        }
+      } else {
+        removeClass([bar, handle], ACTIVE);
+        this.element.checked = false;
+        this.checked = false;
+        if (rippleSpan) {
+          removeClass([rippleSpan], [RIPPLE_CHECK]);
+        }
+      }
+    };
+    Switch2.prototype.clickHandler = function(evt) {
+      if (evt && this.element.closest("label")) {
+        if (evt.target !== this.element) {
+          return;
+        }
+      }
+      this.isDrag = false;
+      this.focusOutHandler();
+      var beforeChangeEventArgs = {
+        event: evt,
+        cancel: false,
+        checked: this.checked
+      };
+      this.trigger("beforeChange", beforeChangeEventArgs);
+      if (!beforeChangeEventArgs.cancel) {
+        this.changeState(!beforeChangeEventArgs.checked);
+        this.element.focus();
+        var changeEventArgs = {
+          checked: this.element.checked,
+          event: evt
+        };
+        this.trigger("change", changeEventArgs);
+      }
+    };
+    Switch2.prototype.destroy = function() {
+      var _this = this;
+      _super.prototype.destroy.call(this);
+      if (!this.disabled) {
+        this.unWireEvents();
+      }
+      if (this.formElement) {
+        EventHandler.remove(this.formElement, "reset", this.formResetHandler);
+      }
+      if (this.getWrapper()) {
+        destroy(this, this.getWrapper(), this.tagName);
+      }
+      if (this.refreshing) {
+        ["e-control", "e-switch", "e-lib"].forEach(function(key) {
+          _this.element.classList.add(key);
+        });
+        setValue("ej2_instances", [this], this.element);
+      }
+    };
+    Switch2.prototype.focusHandler = function() {
+      this.isFocused = true;
+    };
+    Switch2.prototype.focusOutHandler = function() {
+      this.getWrapper().classList.remove("e-focus");
+    };
+    Switch2.prototype.getModuleName = function() {
+      return "switch";
+    };
+    Switch2.prototype.getPersistData = function() {
+      return this.addOnPersist(["checked"]);
+    };
+    Switch2.prototype.getWrapper = function() {
+      if (this.element.parentElement) {
+        return this.element.parentElement;
+      } else {
+        return null;
+      }
+    };
+    Switch2.prototype.initialize = function() {
+      this.element.setAttribute("role", "switch");
+      if (isNullOrUndefined(this.initialSwitchCheckedValue)) {
+        this.initialSwitchCheckedValue = this.checked;
+      }
+      if (this.name) {
+        this.element.setAttribute("name", this.name);
+      }
+      if (this.value) {
+        this.element.setAttribute("value", this.value);
+      }
+      if (this.checked) {
+        this.changeState(true);
+      }
+      if (this.disabled) {
+        this.setDisabled();
+      }
+      if (this.onLabel || this.offLabel) {
+        this.setLabel(this.onLabel, this.offLabel);
+      }
+    };
+    Switch2.prototype.initWrapper = function() {
+      var wrapper = this.element.parentElement;
+      if (!wrapper.classList.contains(WRAPPER3)) {
+        wrapper = this.createElement("div", {
+          className: WRAPPER3
+        });
+        this.element.parentNode.insertBefore(wrapper, this.element);
+      }
+      var switchInner = this.createElement("span", {
+        className: "e-switch-inner"
+      });
+      var onLabel = this.createElement("span", {
+        className: "e-switch-on"
+      });
+      var offLabel = this.createElement("span", {
+        className: "e-switch-off"
+      });
+      var handle = this.createElement("span", {
+        className: "e-switch-handle"
+      });
+      wrapper.appendChild(this.element);
+      setHiddenInput(this, wrapper);
+      switchInner.appendChild(onLabel);
+      switchInner.appendChild(offLabel);
+      wrapper.appendChild(switchInner);
+      wrapper.appendChild(handle);
+      if (isRippleEnabled) {
+        var rippleSpan = this.createElement("span", {
+          className: RIPPLE3
+        });
+        handle.appendChild(rippleSpan);
+        rippleEffect(rippleSpan, {
+          duration: 400,
+          isCenterRipple: true
+        });
+      }
+      wrapper.classList.add("e-wrapper");
+      if (this.enableRtl) {
+        wrapper.classList.add(RTL3);
+      }
+      if (this.cssClass) {
+        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
+      }
+    };
+    Switch2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var wrapper = this.getWrapper();
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "checked":
+            this.changeState(newProp.checked);
+            break;
+          case "disabled":
+            if (newProp.disabled) {
+              this.setDisabled();
+              this.unWireEvents();
+              this.isWireEvents = false;
+            } else {
+              this.element.disabled = false;
+              wrapper.classList.remove(DISABLED2);
+              wrapper.setAttribute("aria-disabled", "false");
+              if (!this.isWireEvents) {
+                this.wireEvents();
+                this.isWireEvents = true;
+              }
+            }
+            break;
+          case "value":
+            this.element.setAttribute("value", newProp.value);
+            break;
+          case "name":
+            this.element.setAttribute("name", newProp.name);
+            break;
+          case "onLabel":
+          case "offLabel":
+            this.setLabel(newProp.onLabel, newProp.offLabel);
+            break;
+          case "enableRtl":
+            if (newProp.enableRtl) {
+              wrapper.classList.add(RTL3);
+            } else {
+              wrapper.classList.remove(RTL3);
+            }
+            break;
+          case "cssClass":
+            if (oldProp.cssClass) {
+              removeClass([wrapper], oldProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            if (newProp.cssClass) {
+              addClass([wrapper], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
+            }
+            break;
+          case "htmlAttributes":
+            this.updateHtmlAttribute();
+            break;
+        }
+      }
+    };
+    Switch2.prototype.preRender = function() {
+      var element2 = this.element;
+      this.formElement = closest(this.element, "form");
+      this.tagName = this.element.tagName;
+      preRender(this, "EJS-SWITCH", WRAPPER3, element2, this.getModuleName());
+    };
+    Switch2.prototype.render = function() {
+      this.initWrapper();
+      this.initialize();
+      if (!this.disabled) {
+        this.wireEvents();
+      }
+      if (this.formElement) {
+        EventHandler.add(this.formElement, "reset", this.formResetHandler, this);
+      }
+      this.renderComplete();
+      this.updateHtmlAttribute();
+    };
+    Switch2.prototype.rippleHandler = function(e) {
+      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE3)[0];
+      rippleMouseHandler(e, rippleSpan);
+      if (e.type === "mousedown" && e.currentTarget.classList.contains("e-switch-wrapper") && e.which === 1) {
+        this.isDrag = true;
+        this.isFocused = false;
+      }
+    };
+    Switch2.prototype.mouseLeaveHandler = function(e) {
+      var rippleSpan = this.element.parentElement.getElementsByClassName(RIPPLE3)[0];
+      if (rippleSpan) {
+        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
+        for (var i = rippleElem.length - 1; i > 0; i--) {
+          rippleSpan.removeChild(rippleSpan.childNodes[i]);
+        }
+        rippleMouseHandler(e, rippleSpan);
+      }
+    };
+    Switch2.prototype.rippleTouchHandler = function(eventType) {
+      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE3)[0];
+      if (rippleSpan) {
+        var event_1 = document.createEvent("MouseEvents");
+        event_1.initEvent(eventType, false, true);
+        rippleSpan.dispatchEvent(event_1);
+      }
+    };
+    Switch2.prototype.setDisabled = function() {
+      var wrapper = this.getWrapper();
+      this.element.disabled = true;
+      wrapper.classList.add(DISABLED2);
+      wrapper.setAttribute("aria-disabled", "true");
+    };
+    Switch2.prototype.setLabel = function(onText, offText) {
+      var wrapper = this.getWrapper();
+      if (onText) {
+        wrapper.querySelector(".e-switch-on").textContent = onText;
+      }
+      if (offText) {
+        wrapper.querySelector(".e-switch-off").textContent = offText;
+      }
+    };
+    Switch2.prototype.updateHtmlAttribute = function() {
+      if (!isNullOrUndefined(this.htmlAttributes)) {
+        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
+          var key = _a[_i];
+          var wrapper = this.getWrapper();
+          if (ATTRIBUTES2.indexOf(key) > -1) {
+            if (key === "class") {
+              addClass([wrapper], this.htmlAttributes["" + key].split(" "));
+            } else if (key === "title") {
+              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+            } else if (key === "style") {
+              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+            } else if (key === "disabled") {
+              if (this.htmlAttributes["" + key] === "true") {
+                this.setDisabled();
+              }
+              this.element.setAttribute(key, this.htmlAttributes["" + key]);
+            } else {
+              this.element.setAttribute(key, this.htmlAttributes["" + key]);
+            }
+          } else {
+            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
+          }
+        }
+      }
+    };
+    Switch2.prototype.switchFocusHandler = function(e) {
+      if (this.isFocused) {
+        this.getWrapper().classList.add("e-focus");
+      }
+      if (e && e.type === "keyup" && e.code === "Space" && this.isAngular) {
+        this.clickHandler(e);
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    };
+    Switch2.prototype.switchMouseUp = function(e) {
+      var aTouchY = 0;
+      var yDiff = 0;
+      var aTouchX = 0;
+      var xDiff = 0;
+      var target = e.target;
+      if (e.type === "touchmove") {
+        e.preventDefault();
+        aTouchX = e.changedTouches[0].clientX;
+        aTouchY = e.changedTouches[0].clientY;
+        xDiff = this.bTouchX - aTouchX;
+        yDiff = this.bTouchY - aTouchY;
+        if (Math.abs(xDiff) < Math.abs(yDiff)) {
+          this.isDrag = false;
+          this.rippleTouchHandler("mouseup");
+        } else {
+          this.isDrag = true;
+        }
+      }
+      if (e.type === "touchstart") {
+        this.bTouchX = e.changedTouches[0].clientX;
+        this.bTouchY = e.changedTouches[0].clientY;
+        this.isDrag = true;
+        this.rippleTouchHandler("mousedown");
+      }
+      if (this.isDrag) {
+        if (e.type === "mouseup" && target.className.indexOf("e-switch") < 0 || e.type === "touchend") {
+          xDiff = this.bTouchX - e.changedTouches[0].clientX;
+          yDiff = this.bTouchY - e.changedTouches[0].clientY;
+          if (Math.abs(xDiff) >= Math.abs(yDiff)) {
+            this.clickHandler(e);
+            this.rippleTouchHandler("mouseup");
+            e.preventDefault();
+          }
+        }
+      }
+    };
+    Switch2.prototype.formResetHandler = function() {
+      this.checked = this.initialSwitchCheckedValue;
+      this.element.checked = this.initialSwitchCheckedValue;
+    };
+    Switch2.prototype.toggle = function() {
+      this.clickHandler();
+    };
+    Switch2.prototype.wireEvents = function() {
+      var wrapper = this.getWrapper();
+      this.delegateMouseUpHandler = this.switchMouseUp.bind(this);
+      this.delegateKeyUpHandler = this.switchFocusHandler.bind(this);
+      EventHandler.add(wrapper, "click", this.clickHandler, this);
+      EventHandler.add(this.element, "focus", this.focusHandler, this);
+      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
+      EventHandler.add(this.element, "mouseup", this.delegateMouseUpHandler, this);
+      EventHandler.add(this.element, "keyup", this.delegateKeyUpHandler, this);
+      EventHandler.add(wrapper, "mousedown mouseup", this.rippleHandler, this);
+      EventHandler.add(wrapper, "mouseleave", this.mouseLeaveHandler, this);
+      EventHandler.add(wrapper, "touchstart touchmove touchend", this.switchMouseUp, this);
+    };
+    Switch2.prototype.unWireEvents = function() {
+      var wrapper = this.getWrapper();
+      if (wrapper) {
+        EventHandler.remove(wrapper, "click", this.clickHandler);
+        EventHandler.remove(wrapper, "mousedown mouseup", this.rippleHandler);
+        EventHandler.remove(wrapper, "mouseleave", this.mouseLeaveHandler);
+        EventHandler.remove(wrapper, "touchstart touchmove touchend", this.switchMouseUp);
+      }
+      if (this.element) {
+        EventHandler.remove(this.element, "focus", this.focusHandler);
+        EventHandler.remove(this.element, "focusout", this.focusOutHandler);
+        EventHandler.remove(this.element, "mouseup", this.delegateMouseUpHandler);
+        EventHandler.remove(this.element, "keyup", this.delegateKeyUpHandler);
+      }
+    };
+    Switch2.prototype.click = function() {
+      this.element.click();
+    };
+    Switch2.prototype.focusIn = function() {
+      this.element.focus();
+    };
+    __decorate4([Event()], Switch2.prototype, "beforeChange", void 0);
+    __decorate4([Event()], Switch2.prototype, "change", void 0);
+    __decorate4([Event()], Switch2.prototype, "created", void 0);
+    __decorate4([Property(false)], Switch2.prototype, "checked", void 0);
+    __decorate4([Property("")], Switch2.prototype, "cssClass", void 0);
+    __decorate4([Property(false)], Switch2.prototype, "disabled", void 0);
+    __decorate4([Property("")], Switch2.prototype, "name", void 0);
+    __decorate4([Property("")], Switch2.prototype, "onLabel", void 0);
+    __decorate4([Property("")], Switch2.prototype, "offLabel", void 0);
+    __decorate4([Property("")], Switch2.prototype, "value", void 0);
+    __decorate4([Property({})], Switch2.prototype, "htmlAttributes", void 0);
+    Switch2 = __decorate4([NotifyPropertyChanges], Switch2);
+    return Switch2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/chips/chip-list.js
+var __extends5 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate5 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var classNames = {
+  chipSet: "e-chip-set",
+  chip: "e-chip",
+  avatar: "e-chip-avatar",
+  text: "e-chip-text",
+  icon: "e-chip-icon",
+  delete: "e-chip-delete",
+  deleteIcon: "e-dlt-btn",
+  multiSelection: "e-multi-selection",
+  singleSelection: "e-selection",
+  active: "e-active",
+  chipWrapper: "e-chip-avatar-wrap",
+  iconWrapper: "e-chip-icon-wrap",
+  focused: "e-focused",
+  disabled: "e-disabled",
+  rtl: "e-rtl",
+  template: "e-chip-template",
+  chipList: "e-chip-list",
+  customIcon: "e-icons",
+  chipDrag: "e-chip-drag",
+  dragAndDrop: "e-drag-and-drop",
+  dropRestricted: "e-error-treeview",
+  cloneChip: "e-clone-chip",
+  dragIndicator: "e-drag-indicator"
+};
+var ChipList = (
+  /** @class */
+  function(_super) {
+    __extends5(ChipList2, _super);
+    function ChipList2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.multiSelectedChip = [];
+      return _this;
+    }
+    ChipList_1 = ChipList2;
+    ChipList2.prototype.preRender = function() {
+    };
+    ChipList2.prototype.chipType = function() {
+      return this.chips && this.chips.length && this.chips.length > 0;
+    };
+    ChipList2.prototype.render = function() {
+      this.type = !isNullOrUndefined(this.chips) && this.chips.length ? "chipset" : this.text || this.element.innerText ? "chip" : "chipset";
+      this.setAttributes();
+      this.createChip();
+      this.setRtl();
+      this.select(this.selectedChips);
+      this.wireEvent(false);
+      this.rippleFunction = rippleEffect(this.element, {
+        selector: "." + classNames.chip
+      });
+      this.renderComplete();
+      this.dragCollection = [];
+      if (this.allowDragAndDrop) {
+        this.enableDraggingChips();
+      }
+    };
+    ChipList2.prototype.enableDraggingChips = function() {
+      var _this = this;
+      var clonedChipElement;
+      var chipElements = this.element.querySelectorAll("." + classNames.chip);
+      chipElements.forEach(function(chip, index) {
+        _this.dragObj = new Draggable(chip, {
+          preventDefault: false,
+          clone: true,
+          dragArea: _this.dragArea,
+          distance: 8,
+          helper: function() {
+            clonedChipElement = chip.cloneNode(true);
+            clonedChipElement.classList.add(classNames.cloneChip);
+            _this.element.appendChild(clonedChipElement);
+            return clonedChipElement;
+          },
+          dragStart: function(args) {
+            _this.dragIndicator = _this.createElement("div", {
+              className: classNames.dragIndicator
+            });
+            document.body.appendChild(_this.dragIndicator);
+            var chipData = _this.find(args.element);
+            var dragStartArgs = {
+              cancel: false,
+              event: args.event,
+              draggedItem: args.element,
+              draggedItemData: chipData,
+              dropTarget: null
+            };
+            _this.trigger("dragStart", dragStartArgs, function() {
+              if (isNullOrUndefined(dragStartArgs.cancel)) {
+                dragStartArgs.cancel = false;
+              }
+            });
+            if (!dragStartArgs.cancel) {
+              clonedChipElement.setAttribute("drag-indicator-index", index.toString());
+            } else {
+              _this.dragObj.intDestroy(args.event);
+            }
+          },
+          drag: function(args) {
+            var chipData = _this.find(args.element);
+            var draggingArgs = {
+              event: args.event,
+              draggedItem: args.element,
+              draggedItemData: chipData,
+              dropTarget: null
+            };
+            _this.trigger("dragging", draggingArgs);
+            var draggingIconEle = clonedChipElement.querySelector("." + classNames.chipDrag);
+            if (isNullOrUndefined(draggingIconEle)) {
+              draggingIconEle = _this.createElement("span", {
+                className: classNames.customIcon + " " + classNames.dragAndDrop + " " + classNames.chipDrag
+              });
+              clonedChipElement.prepend(draggingIconEle);
+            }
+            _this.allowExternalDragging(args, clonedChipElement, draggingIconEle);
+          },
+          dragStop: function(args) {
+            var chipData = _this.find(args.element);
+            var dragStopArgs = {
+              cancel: false,
+              event: args.event,
+              draggedItem: args.element,
+              draggedItemData: chipData,
+              dropTarget: args.target
+            };
+            _this.trigger("dragStop", dragStopArgs, function() {
+              if (isNullOrUndefined(dragStopArgs.cancel)) {
+                dragStopArgs.cancel = false;
+              }
+            });
+            if (!dragStopArgs.cancel) {
+              _this.allowExternalDrop(args, clonedChipElement);
+            }
+            if (!isNullOrUndefined(_this.dragIndicator)) {
+              remove(_this.dragIndicator);
+            }
+            if (!isNullOrUndefined(clonedChipElement)) {
+              clonedChipElement.remove();
+            }
+          }
+        });
+        if (_this.dragCollection.indexOf(_this.dragObj) === -1) {
+          _this.dragCollection.push(_this.dragObj);
+        }
+      });
+    };
+    ChipList2.prototype.checkInstance = function(args, context) {
+      var isInstanceMatched = !isNullOrUndefined(args.target.closest("." + classNames.chipList)) && args.target.closest("." + classNames.chipList).id !== context.element.id;
+      if (isInstanceMatched) {
+        this.updatedInstance = args.target.closest("." + classNames.chipList);
+      }
+      return isInstanceMatched;
+    };
+    ChipList2.prototype.setIcons = function(currentInstance, draggingIconEle, target, indicatorEle, outOfDragArea) {
+      var isTargetInside = currentInstance.element.contains(target);
+      var isDroppable = target.closest(".e-droppable");
+      if ((isTargetInside || isDroppable) && !outOfDragArea) {
+        draggingIconEle.classList.add(classNames.dragAndDrop);
+        draggingIconEle.classList.remove(classNames.dropRestricted);
+        if (isDroppable) {
+          indicatorEle.style.display = "none";
+        }
+      } else {
+        draggingIconEle.classList.remove(classNames.dragAndDrop);
+        draggingIconEle.classList.add(classNames.dropRestricted);
+        indicatorEle.style.display = "none";
+      }
+    };
+    ChipList2.prototype.allowExternalDragging = function(args, clonedChipElement, draggingIconEle) {
+      var currentInstance;
+      var closestChip = null;
+      var closestDistance = Infinity;
+      var newIndex = -1;
+      var outOfDragArea = false;
+      if (this.checkInstance(args, this)) {
+        this.dragIndicator.style.display = "none";
+        currentInstance = this.getCurrentInstance(args);
+        currentInstance.dragIndicator = this.dragIndicator;
+        if (!currentInstance.allowDragAndDrop) {
+          return;
+        }
+      } else {
+        currentInstance = this;
+      }
+      var indicatorEle = currentInstance.dragIndicator;
+      indicatorEle.style.display = "inline";
+      outOfDragArea = this.dragAreaCheck(this.dragArea, args.target, outOfDragArea, draggingIconEle, indicatorEle);
+      this.setIcons(currentInstance, draggingIconEle, args.target, indicatorEle, outOfDragArea);
+      currentInstance.element.appendChild(clonedChipElement);
+      var droppedRect = clonedChipElement.getBoundingClientRect();
+      var allChips = Array.from(currentInstance.element.querySelectorAll("." + classNames.chip));
+      allChips.forEach(function(chip, i) {
+        if (chip !== clonedChipElement) {
+          var rect_1 = chip.getBoundingClientRect();
+          var distance = Math.sqrt(Math.pow(droppedRect.left - rect_1.left, 2) + Math.pow(droppedRect.top - rect_1.top, 2));
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestChip = chip;
+            newIndex = i;
+          }
+        }
+      });
+      if (newIndex === -1) {
+        newIndex = allChips.length;
+      }
+      var chipsDistance = this.getChipsDistance(currentInstance);
+      var cloneRect = clonedChipElement.getBoundingClientRect();
+      var rect;
+      if (closestChip || allChips.length > 0) {
+        var targetChip = closestChip || allChips[allChips.length - 1];
+        rect = targetChip.getBoundingClientRect();
+        indicatorEle.style.top = rect.top + window.scrollY + "px";
+        indicatorEle.style.left = currentInstance.enableRtl ? rect.right + chipsDistance + "px" : rect.left - chipsDistance + window.scrollX + "px";
+      }
+      if (currentInstance.enableRtl) {
+        if (cloneRect.left < rect.left - rect.width / 2 && cloneRect.top > rect.top) {
+          indicatorEle.style.left = rect.left - chipsDistance + window.scrollX + "px";
+        }
+      } else if (cloneRect.left > rect.left + rect.width / 2 && cloneRect.top > rect.top) {
+        indicatorEle.style.left = rect.left + rect.width + chipsDistance + window.scrollX + "px";
+      }
+    };
+    ChipList2.prototype.dragAreaCheck = function(dragArea, target, outOfDragArea, draggingIconEle, indicatorEle) {
+      if (isNullOrUndefined(dragArea)) {
+        return false;
+      }
+      var isString = typeof dragArea === "string";
+      var isHtmlElement = dragArea instanceof HTMLElement;
+      var dragAreaElement = isString ? document.querySelector(dragArea) : dragArea;
+      if (!isNullOrUndefined(dragAreaElement)) {
+        if ((isString || isHtmlElement) && !dragAreaElement.contains(target)) {
+          outOfDragArea = true;
+          indicatorEle.style.display = "none";
+          draggingIconEle.classList.add(classNames.dropRestricted);
+          draggingIconEle.classList.remove(classNames.dragAndDrop);
+        }
+      }
+      return outOfDragArea;
+    };
+    ChipList2.prototype.getChipsDistance = function(currentInstance) {
+      var constValue = 4;
+      if (currentInstance.chips.length <= 1) {
+        return constValue;
+      }
+      var constantDistance;
+      var firstChipClientRect = currentInstance.find(0).element.getBoundingClientRect();
+      var secondChipClientRect = currentInstance.find(1).element.getBoundingClientRect();
+      var firstChipLeft = firstChipClientRect.left;
+      if (currentInstance.enableRtl) {
+        var secondChipRight = secondChipClientRect.right;
+        constantDistance = firstChipLeft < secondChipRight ? constValue : (firstChipLeft - secondChipRight) / 2;
+        return constantDistance;
+      } else {
+        var firstChipWidth = firstChipClientRect.width;
+        var secondChipLeft = secondChipClientRect.left;
+        constantDistance = secondChipLeft < firstChipLeft + firstChipWidth ? constValue : (secondChipLeft - (firstChipLeft + firstChipWidth)) / 2;
+        return constantDistance;
+      }
+    };
+    ChipList2.prototype.getCurrentInstance = function(args) {
+      var chipContainer = args.target.closest("." + classNames.chipList);
+      if (!isNullOrUndefined(chipContainer) && !isNullOrUndefined(chipContainer.ej2_instances)) {
+        for (var i = 0; i < chipContainer.ej2_instances.length; i++) {
+          if (chipContainer.ej2_instances[parseInt(i.toString(), 10)] instanceof ChipList_1) {
+            return chipContainer.ej2_instances[i];
+          }
+        }
+      }
+      return null;
+    };
+    ChipList2.prototype.allowExternalDrop = function(args, clonedChipElement) {
+      var originalIndex = parseInt(clonedChipElement.getAttribute("drag-indicator-index"), 10);
+      var currentInstance;
+      var outOfDragArea = false;
+      var isInstanceChanged = false;
+      if (this.checkInstance(args, this)) {
+        isInstanceChanged = true;
+        currentInstance = this.getCurrentInstance(args);
+        if (!currentInstance.allowDragAndDrop) {
+          return;
+        }
+      } else {
+        currentInstance = this;
+      }
+      var indicatorEle = currentInstance.dragIndicator;
+      indicatorEle.style.display = "inline";
+      if (!currentInstance.element.contains(args.target)) {
+        return;
+      }
+      outOfDragArea = this.dragAreaCheck(this.dragArea, args.target, outOfDragArea, clonedChipElement.querySelector("." + classNames.chipDrag), indicatorEle);
+      if (outOfDragArea) {
+        return;
+      }
+      var indicatorRect = indicatorEle.getBoundingClientRect();
+      var allChips = Array.from(currentInstance.element.querySelectorAll("." + classNames.chip));
+      var newIndex = -1;
+      var topOffset = false;
+      var leftOffset = false;
+      var rightOffset = false;
+      for (var i = 0; i < allChips.length; i++) {
+        if (allChips[i] !== clonedChipElement) {
+          var chipRect = allChips[i].getBoundingClientRect();
+          topOffset = indicatorRect.top < chipRect.top + chipRect.height / 2;
+          leftOffset = indicatorRect.left < chipRect.left + chipRect.width / 2;
+          rightOffset = indicatorRect.left > chipRect.left + chipRect.width / 2;
+          if (!currentInstance.enableRtl && topOffset && leftOffset || currentInstance.enableRtl && topOffset && rightOffset) {
+            newIndex = i;
+            if (i > originalIndex && !isInstanceChanged) {
+              newIndex = i - 1;
+            }
+            break;
+          }
+        }
+      }
+      if (newIndex === -1) {
+        var nextChipIndex = void 0;
+        for (var i = 0; i < allChips.length; i++) {
+          var chipRect = allChips[i].getBoundingClientRect();
+          if (chipRect.top > indicatorRect.top || chipRect.top === indicatorRect.top && chipRect.left > indicatorRect.left) {
+            nextChipIndex = i;
+            break;
+          }
+        }
+        if (nextChipIndex !== allChips.length) {
+          newIndex = nextChipIndex;
+        } else {
+          newIndex = allChips.length;
+        }
+      }
+      var currentChipList = Array.from(this.chips);
+      if (isInstanceChanged) {
+        this.dropChip(currentChipList, originalIndex, currentInstance, newIndex, true);
+      } else if (newIndex !== originalIndex) {
+        this.dropChip(currentChipList, originalIndex, currentInstance, newIndex, false);
+      }
+    };
+    ChipList2.prototype.dropChip = function(currentChipList, originalIndex, currentInstance, newIndex, instanceChanged) {
+      var draggedChip = currentChipList.splice(originalIndex, 1)[0];
+      if (!instanceChanged) {
+        currentChipList.splice(newIndex, 0, draggedChip);
+        currentInstance.chips = currentChipList;
+      } else {
+        var newChips = Array.from(currentInstance.chips);
+        newChips.splice(newIndex, 0, draggedChip);
+        currentInstance.chips = newChips;
+      }
+      this.chips = currentChipList;
+      currentInstance.dataBind();
+      this.dataBind();
+      currentInstance.enableDraggingChips();
+    };
+    ChipList2.prototype.createChip = function() {
+      this.innerText = this.element.innerText && this.element.innerText.length !== 0 ? this.element.innerText.trim() : this.element.innerText;
+      this.element.innerHTML = "";
+      this.chipCreation(this.type === "chip" ? [this.innerText ? this.innerText : this.text] : this.chips);
+    };
+    ChipList2.prototype.setAttributes = function() {
+      if (this.type === "chip") {
+        if (this.enabled) {
+          this.element.tabIndex = 0;
+        }
+        this.element.setAttribute("role", "button");
+      } else {
+        this.element.classList.add(classNames.chipSet);
+        this.element.setAttribute("role", "listbox");
+        if (this.selection === "Multiple") {
+          this.element.classList.add(classNames.multiSelection);
+          this.element.setAttribute("aria-multiselectable", "true");
+        } else if (this.selection === "Single") {
+          this.element.classList.add(classNames.singleSelection);
+          this.element.setAttribute("aria-multiselectable", "false");
+        } else {
+          this.element.setAttribute("aria-multiselectable", "false");
+        }
+      }
+    };
+    ChipList2.prototype.setRtl = function() {
+      this.element.classList[this.enableRtl ? "add" : "remove"](classNames.rtl);
+    };
+    ChipList2.prototype.renderTemplates = function() {
+      if (this.isReact) {
+        this.renderReactTemplates();
+      }
+    };
+    ChipList2.prototype.templateParser = function(template) {
+      if (template) {
+        try {
+          if (typeof template !== "function" && document.querySelectorAll(template).length) {
+            return compile(document.querySelector(template).innerHTML.trim());
+          } else {
+            return compile(template);
+          }
+        } catch (error) {
+          return compile(template);
+        }
+      }
+      return void 0;
+    };
+    ChipList2.prototype.chipCreation = function(data) {
+      if (isNullOrUndefined(data)) {
+        return;
+      }
+      var chipListArray = [];
+      var attributeArray = [];
+      for (var i = 0; i < data.length; i++) {
+        var fieldsData = this.getFieldValues(data[i]);
+        var attributesValue = fieldsData.htmlAttributes;
+        attributeArray.push(attributesValue);
+        var chipArray = this.elementCreation(fieldsData);
+        var className = (classNames.chip + " " + (fieldsData.enabled ? " " : classNames.disabled) + " " + (fieldsData.avatarIconCss || fieldsData.avatarText ? classNames.chipWrapper : fieldsData.leadingIconCss ? classNames.iconWrapper : " ") + " " + fieldsData.cssClass).split(" ").filter(function(css) {
+          return css;
+        });
+        if (!this.chipType() || this.type === "chip") {
+          chipListArray = chipArray;
+          addClass([this.element], className);
+          this.element.setAttribute("aria-label", fieldsData.text);
+          if (fieldsData.value) {
+            this.element.setAttribute("data-value", fieldsData.value.toString());
+          }
+        } else {
+          var wrapper = this.createElement("DIV", {
+            className: className.join(" "),
+            attrs: {
+              tabIndex: "0",
+              role: "option",
+              "aria-label": fieldsData.text,
+              "aria-selected": "false"
+            }
+          });
+          if (this.enableDelete) {
+            wrapper.setAttribute("aria-keyshortcuts", "Press delete or backspace key to delete");
+          }
+          if (fieldsData.value) {
+            wrapper.setAttribute("data-value", fieldsData.value.toString());
+          }
+          if (fieldsData.enabled) {
+            wrapper.setAttribute("aria-disabled", "false");
+          } else {
+            wrapper.removeAttribute("tabindex");
+            wrapper.setAttribute("aria-disabled", "true");
+          }
+          if (!isNullOrUndefined(attributeArray[i])) {
+            if (attributeArray.length > i && Object.keys(attributeArray[i]).length) {
+              var htmlAttr = [];
+              htmlAttr = Object.keys(attributeArray[i]);
+              for (var j = 0; j < htmlAttr.length; j++) {
+                wrapper.setAttribute(htmlAttr[j], attributeArray[i][htmlAttr[j]]);
+              }
+            }
+          }
+          append(chipArray, wrapper);
+          chipListArray.push(wrapper);
+        }
+      }
+      append(chipListArray, this.element);
+    };
+    ChipList2.prototype.getFieldValues = function(data) {
+      var chipEnabled = !(this.enabled.toString() === "false");
+      var fields = {
+        text: typeof data === "object" ? data.text ? data.text.toString() : this.text.toString() : !this.chipType() ? this.innerText ? this.innerText : this.text.toString() : data.toString(),
+        cssClass: typeof data === "object" ? data.cssClass ? data.cssClass.toString() : this.cssClass.toString() : this.cssClass.toString(),
+        leadingIconCss: typeof data === "object" ? data.leadingIconCss ? data.leadingIconCss.toString() : this.leadingIconCss.toString() : this.leadingIconCss.toString(),
+        avatarIconCss: typeof data === "object" ? data.avatarIconCss ? data.avatarIconCss.toString() : this.avatarIconCss.toString() : this.avatarIconCss.toString(),
+        avatarText: typeof data === "object" ? data.avatarText ? data.avatarText.toString() : this.avatarText.toString() : this.avatarText.toString(),
+        trailingIconCss: typeof data === "object" ? data.trailingIconCss ? data.trailingIconCss.toString() : this.trailingIconCss.toString() : this.trailingIconCss.toString(),
+        enabled: typeof data === "object" ? data.enabled !== void 0 ? data.enabled.toString() === "false" ? false : true : chipEnabled : chipEnabled,
+        value: typeof data === "object" ? data.value ? data.value.toString() : null : null,
+        leadingIconUrl: typeof data === "object" ? data.leadingIconUrl ? data.leadingIconUrl.toString() : this.leadingIconUrl : this.leadingIconUrl,
+        trailingIconUrl: typeof data === "object" ? data.trailingIconUrl ? data.trailingIconUrl.toString() : this.trailingIconUrl : this.trailingIconUrl,
+        htmlAttributes: typeof data === "object" ? data.htmlAttributes ? data.htmlAttributes : this.htmlAttributes : this.htmlAttributes,
+        template: typeof data === "object" ? data.template ? data.template : null : null
+      };
+      return fields;
+    };
+    ChipList2.prototype.elementCreation = function(fields) {
+      var chipArray = [];
+      if (fields.avatarText || fields.avatarIconCss) {
+        var className = (classNames.avatar + " " + fields.avatarIconCss).trim();
+        var chipAvatarElement = this.createElement("span", {
+          className
+        });
+        chipAvatarElement.innerText = fields.avatarText;
+        chipArray.push(chipAvatarElement);
+      } else if (fields.leadingIconCss) {
+        var className = (classNames.icon + " " + fields.leadingIconCss).trim();
+        var chipIconElement = this.createElement("span", {
+          className
+        });
+        chipArray.push(chipIconElement);
+      } else if (fields.leadingIconUrl) {
+        var className = (classNames.avatar + " image-url").trim();
+        var chipIconElement = this.createElement("span", {
+          className
+        });
+        chipIconElement.style.backgroundImage = "url(" + fields.leadingIconUrl + ")";
+        chipArray.push(chipIconElement);
+      }
+      var chipTextElement = this.createElement("span", {
+        className: classNames.text
+      });
+      chipTextElement.innerText = fields.text;
+      chipArray.push(chipTextElement);
+      if (fields.template) {
+        var templateWrapper = this.createElement("div", {
+          className: classNames.template
+        });
+        var templateContent = this.templateParser(fields.template)(fields, this, "template", this.element.id + "_template", false);
+        append(templateContent, templateWrapper);
+        chipArray.push(templateWrapper);
+        this.renderTemplates();
+      }
+      if (fields.trailingIconCss || this.chipType() && this.enableDelete) {
+        var className = (classNames.delete + " " + (fields.trailingIconCss ? fields.trailingIconCss : classNames.deleteIcon)).trim();
+        var chipdeleteElement = this.createElement("span", {
+          className
+        });
+        chipArray.push(chipdeleteElement);
+      } else if (fields.trailingIconUrl) {
+        var className = "trailing-icon-url".trim();
+        var chipIconsElement = this.createElement("span", {
+          className
+        });
+        chipIconsElement.style.backgroundImage = "url(" + fields.trailingIconUrl + ")";
+        chipArray.push(chipIconsElement);
+      }
+      return chipArray;
+    };
+    ChipList2.prototype.find = function(fields) {
+      var chipData = {
+        text: "",
+        index: -1,
+        element: this.element,
+        data: ""
+      };
+      var chipElement = fields instanceof HTMLElement ? fields : this.element.querySelectorAll("." + classNames.chip)[fields];
+      if (chipElement && this.chipType()) {
+        chipData.index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chipElement);
+        var chip = this.chips[chipData.index];
+        if (typeof chip === "object" && chip !== null) {
+          var chipModel = chip;
+          if (chipModel.text !== void 0) {
+            chipData.text = chipModel.text.toString();
+          }
+        } else if (chip !== void 0) {
+          chipData.text = chip.toString();
+        }
+        chipData.data = chip;
+        chipData.element = chipElement;
+      }
+      return chipData;
+    };
+    ChipList2.prototype.add = function(chipsData) {
+      var _a;
+      if (this.type !== "chip") {
+        var fieldData = chipsData instanceof Array ? chipsData : [chipsData];
+        this.chips = (_a = [].slice.call(this.chips)).concat.apply(_a, fieldData);
+        this.chipCreation(fieldData);
+      }
+    };
+    ChipList2.prototype.select = function(fields, selectionType) {
+      this.onSelect(fields, false, selectionType);
+    };
+    ChipList2.prototype.multiSelection = function(newProp) {
+      var items = this.element.querySelectorAll("." + classNames.chip);
+      for (var j = 0; j < newProp.length; j++) {
+        if (typeof newProp[j] === "string") {
+          for (var k = 0; k < items.length; k++) {
+            if (newProp[j] !== k) {
+              if (newProp[j] === items[k].attributes[5].value) {
+                this.multiSelectedChip.push(k);
+                break;
+              }
+            }
+          }
+        } else {
+          this.multiSelectedChip.push(newProp[j]);
+        }
+      }
+    };
+    ChipList2.prototype.onSelect = function(fields, callFromProperty, selectionType) {
+      var index;
+      var chipNodes;
+      var chipValue = null;
+      if (this.chipType() && this.selection !== "None") {
+        if (callFromProperty) {
+          var chipElements = this.element.querySelectorAll("." + classNames.chip);
+          for (var i = 0; i < chipElements.length; i++) {
+            chipElements[i].setAttribute("aria-selected", "false");
+            chipElements[i].classList.remove(classNames.active);
+          }
+        }
+        var fieldData = fields instanceof Array ? fields : [fields];
+        for (var i = 0; i < fieldData.length; i++) {
+          var chipElement = fieldData[i] instanceof HTMLElement ? fieldData[i] : this.element.querySelectorAll("." + classNames.chip)[fieldData[i]];
+          if (selectionType !== "index") {
+            for (var j = 0; j < this.chips.length; j++) {
+              chipNodes = this.element.querySelectorAll("." + classNames.chip)[j];
+              var fieldsData = this.getFieldValues(this.chips[j]);
+              if (selectionType === "value") {
+                if (fieldsData.value !== null) {
+                  chipValue = chipNodes.dataset.value;
+                }
+              } else if (selectionType === "text") {
+                chipValue = chipNodes.innerText;
+              }
+              if (chipValue === fieldData[i].toString()) {
+                index = j;
+                chipElement = this.element.querySelectorAll("." + classNames.chip)[index];
+              }
+            }
+          }
+          if (chipElement instanceof HTMLElement) {
+            this.selectionHandler(chipElement);
+          }
+        }
+      }
+    };
+    ChipList2.prototype.remove = function(fields) {
+      var _this = this;
+      if (this.chipType()) {
+        var fieldData = fields instanceof Array ? fields : [fields];
+        var chipElements_1 = [];
+        var chipCollection_1 = this.element.querySelectorAll("." + classNames.chip);
+        fieldData.forEach(function(data) {
+          var chipElement = data instanceof HTMLElement ? data : chipCollection_1[data];
+          if (chipElement instanceof HTMLElement) {
+            chipElements_1.push(chipElement);
+          }
+        });
+        chipElements_1.forEach(function(element2) {
+          var chips = _this.element.querySelectorAll("." + classNames.chip);
+          var index = Array.prototype.slice.call(chips).indexOf(element2);
+          _this.deleteHandler(element2, index);
+        });
+      }
+    };
+    ChipList2.prototype.getSelectedChips = function() {
+      var selectedChips;
+      if (this.chipType() && this.selection !== "None") {
+        var selectedItems = {
+          texts: [],
+          Indexes: [],
+          data: [],
+          elements: []
+        };
+        var items = this.element.querySelectorAll("." + classNames.active);
+        for (var i = 0; i < items.length; i++) {
+          var chip = items[i];
+          selectedItems.elements.push(chip);
+          var index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chip);
+          selectedItems.Indexes.push(index);
+          selectedItems.data.push(this.chips[index]);
+          var text = typeof this.chips[index] === "object" ? this.chips[index].text ? this.chips[index].text : null : this.chips[index].toString();
+          selectedItems.texts.push(text);
+        }
+        var selectedItem = {
+          text: selectedItems.texts[0],
+          index: selectedItems.Indexes[0],
+          data: selectedItems.data[0],
+          element: selectedItems.elements[0]
+        };
+        selectedChips = !isNullOrUndefined(selectedItem.index) ? this.selection === "Multiple" ? selectedItems : selectedItem : void 0;
+      }
+      return selectedChips;
+    };
+    ChipList2.prototype.wireEvent = function(unWireEvent) {
+      if (!unWireEvent) {
+        EventHandler.add(this.element, "click", this.clickHandler, this);
+        EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
+        EventHandler.add(this.element, "keydown", this.keyHandler, this);
+        EventHandler.add(this.element, "keyup", this.keyHandler, this);
+      } else {
+        EventHandler.remove(this.element, "click", this.clickHandler);
+        EventHandler.remove(this.element, "focusout", this.focusOutHandler);
+        EventHandler.remove(this.element, "keydown", this.keyHandler);
+        EventHandler.remove(this.element, "keyup", this.keyHandler);
+      }
+    };
+    ChipList2.prototype.keyHandler = function(e) {
+      if (e.target.classList.contains(classNames.chip)) {
+        if (e.type === "keydown") {
+          if (e.keyCode === 13 || e.keyCode === 32) {
+            this.clickHandler(e);
+          } else if ((e.keyCode === 46 || e.keyCode === 8) && this.enableDelete) {
+            this.clickHandler(e, true);
+          }
+        } else if (e.keyCode === 9) {
+          this.focusInHandler(e.target);
+        }
+      }
+    };
+    ChipList2.prototype.focusInHandler = function(chipWrapper) {
+      if (!chipWrapper.classList.contains(classNames.focused)) {
+        chipWrapper.classList.add(classNames.focused);
+      }
+    };
+    ChipList2.prototype.focusOutHandler = function(e) {
+      var chipWrapper = closest(e.target, "." + classNames.chip);
+      var focusedElement = !this.chipType() ? this.element.classList.contains(classNames.focused) ? this.element : null : this.element.querySelector("." + classNames.focused);
+      if (chipWrapper && focusedElement) {
+        focusedElement.classList.remove(classNames.focused);
+      }
+    };
+    ChipList2.prototype.clickHandler = function(e, del) {
+      var _this = this;
+      if (del === void 0) {
+        del = false;
+      }
+      var chipWrapper = closest(e.target, "." + classNames.chip);
+      if (chipWrapper) {
+        var chipDataArgs = void 0;
+        if (this.chipType()) {
+          chipDataArgs = this.find(chipWrapper);
+        } else {
+          var index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chipWrapper);
+          chipDataArgs = {
+            text: this.innerText ? this.innerText : this.text,
+            element: chipWrapper,
+            data: this.text,
+            index
+          };
+        }
+        chipDataArgs.event = e;
+        chipDataArgs.cancel = false;
+        this.trigger("beforeClick", chipDataArgs, function(observedArgs) {
+          if (!observedArgs.cancel) {
+            _this.clickEventHandler(observedArgs.element, e, del);
+          }
+        });
+      }
+    };
+    ChipList2.prototype.clickEventHandler = function(chipWrapper, e, del) {
+      var _this = this;
+      if (this.chipType()) {
+        var chipData_1 = this.find(chipWrapper);
+        chipData_1.event = e;
+        var deleteElement = e.target.classList.contains(classNames.deleteIcon) ? e.target : del ? chipWrapper.querySelector("." + classNames.deleteIcon) : void 0;
+        if (deleteElement && this.enableDelete) {
+          chipData_1.cancel = false;
+          var deletedItemArgs = chipData_1;
+          this.trigger("delete", deletedItemArgs, function(observedArgs) {
+            if (!observedArgs.cancel) {
+              _this.deleteHandler(observedArgs.element, observedArgs.index);
+              _this.selectionHandler(chipWrapper);
+              chipData_1.selected = observedArgs.element.classList.contains(classNames.active);
+              var selectedItemArgs2 = chipData_1;
+              _this.trigger("click", selectedItemArgs2);
+              var chipElement = _this.element.querySelectorAll("." + classNames.chip)[observedArgs.index];
+              if (chipElement) {
+                chipElement.focus();
+                _this.focusInHandler(chipElement);
+              }
+            }
+          });
+        } else if (this.selection !== "None") {
+          this.selectionHandler(chipWrapper);
+          chipData_1.selected = chipWrapper.classList.contains(classNames.active);
+          var selectedItemArgs = chipData_1;
+          this.trigger("click", selectedItemArgs);
+        } else {
+          this.focusInHandler(chipWrapper);
+          var clickedItemArgs = chipData_1;
+          this.trigger("click", clickedItemArgs);
+        }
+      } else {
+        this.focusInHandler(chipWrapper);
+        var clickedItemArgs = {
+          text: this.innerText ? this.innerText : this.text,
+          element: chipWrapper,
+          data: this.text,
+          event: e
+        };
+        this.trigger("click", clickedItemArgs);
+      }
+    };
+    ChipList2.prototype.selectionHandler = function(chipWrapper) {
+      if (this.selection === "Single") {
+        var activeElement = this.element.querySelector("." + classNames.active);
+        if (activeElement && activeElement !== chipWrapper) {
+          activeElement.classList.remove(classNames.active);
+          activeElement.setAttribute("aria-selected", "false");
+        }
+        this.setProperties({
+          selectedChips: null
+        }, true);
+      } else {
+        this.setProperties({
+          selectedChips: []
+        }, true);
+      }
+      if (chipWrapper.classList.contains(classNames.active)) {
+        chipWrapper.classList.remove(classNames.active);
+        chipWrapper.setAttribute("aria-selected", "false");
+      } else {
+        chipWrapper.classList.add(classNames.active);
+        chipWrapper.setAttribute("aria-selected", "true");
+      }
+      this.updateSelectedChips();
+    };
+    ChipList2.prototype.updateSelectedChips = function() {
+      var chipListEle = this.element.querySelectorAll("." + classNames.chip);
+      var chipCollIndex = [];
+      var chipCollValue = [];
+      var chip = null;
+      var value = null;
+      for (var i = 0; i < chipListEle.length; i++) {
+        var selectedEle = this.element.querySelectorAll("." + classNames.chip)[i];
+        if (selectedEle.getAttribute("aria-selected") === "true") {
+          value = selectedEle.getAttribute("data-value");
+          if (this.selection === "Single" && selectedEle.classList.contains("e-active")) {
+            chip = value ? value : i;
+            break;
+          } else {
+            chip = value ? chipCollValue.push(value) : chipCollIndex.push(i);
+          }
+        }
+      }
+      this.setProperties({
+        selectedChips: this.selection === "Single" ? chip : value ? chipCollValue : chipCollIndex
+      }, true);
+    };
+    ChipList2.prototype.deleteHandler = function(chipWrapper, index) {
+      var deletedChipData = this.find(chipWrapper);
+      this.chips.splice(index, 1);
+      this.setProperties({
+        chips: this.chips
+      }, true);
+      detach(chipWrapper);
+      this.trigger("deleted", deletedChipData);
+    };
+    ChipList2.prototype.getSelectedChipIndex = function() {
+      var chips = this.element.querySelectorAll("." + classNames.chip);
+      var indexes = [];
+      for (var i = 0; i < chips.length; i++) {
+        if (chips[i].classList.contains(classNames.active)) {
+          indexes.push(i);
+        }
+      }
+      return indexes;
+    };
+    ChipList2.prototype.destroy = function() {
+      for (var i = 0; i < this.dragCollection.length; i++) {
+        this.dragCollection[i].destroy();
+      }
+      this.dragCollection = [];
+      this.clearTemplate();
+      removeClass([this.element], [classNames.chipSet, classNames.chip, classNames.rtl, classNames.multiSelection, classNames.singleSelection, classNames.disabled, classNames.chipWrapper, classNames.iconWrapper, classNames.active, classNames.focused].concat(this.cssClass ? this.cssClass.toString().split(" ").filter(function(css) {
+        return css;
+      }) : []));
+      this.removeMultipleAttributes(["tabindex", "role", "aria-label", "aria-multiselectable"], this.element);
+      this.wireEvent(true);
+      this.rippleFunction();
+      _super.prototype.destroy.call(this);
+      this.element.innerHTML = "";
+      this.element.innerText = this.innerText;
+    };
+    ChipList2.prototype.removeMultipleAttributes = function(attributes2, element2) {
+      attributes2.forEach(function(attr) {
+        element2.removeAttribute(attr);
+      });
+    };
+    ChipList2.prototype.getPersistData = function() {
+      return this.addOnPersist([]);
+    };
+    ChipList2.prototype.getModuleName = function() {
+      return "chip-list";
+    };
+    ChipList2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        var indexes = void 0;
+        switch (prop) {
+          case "chips":
+          case "text":
+          case "avatarText":
+          case "avatarIconCss":
+          case "leadingIconCss":
+          case "trailingIconCss":
+          case "enableDelete":
+          case "enabled":
+            this.refresh();
+            break;
+          case "selection":
+            indexes = this.getSelectedChipIndex();
+            if (newProp.selection === "Single") {
+              var chipValue = null;
+              if (indexes && typeof indexes === "number") {
+                chipValue = indexes;
+              } else if (indexes && Array.isArray(indexes)) {
+                chipValue = indexes.length > 0 ? indexes[indexes.length - 1] : null;
+              }
+              this.setProperties({
+                selectedChips: chipValue
+              }, true);
+            } else if (newProp.selection === "Multiple") {
+              var chipsValue = [];
+              if (Array.isArray(indexes)) {
+                chipsValue = indexes;
+              } else {
+                chipsValue = [indexes];
+              }
+              this.setProperties({
+                selectedChips: chipsValue
+              }, true);
+            }
+            this.refresh();
+            break;
+          case "cssClass":
+            if (!this.chipType()) {
+              removeClass([this.element], oldProp.cssClass.toString().split(" ").filter(function(css) {
+                return css;
+              }));
+              addClass([this.element], newProp.cssClass.toString().split(" ").filter(function(css) {
+                return css;
+              }));
+            } else {
+              this.refresh();
+            }
+            break;
+          case "selectedChips":
+            removeClass(this.element.querySelectorAll(".e-active"), "e-active");
+            if (this.selection === "Multiple") {
+              this.multiSelectedChip = [];
+              var isTextValue = false;
+              var newSelectedChips = [];
+              var items = this.element.querySelectorAll("." + classNames.chip);
+              var selectedChips = Array.isArray(newProp.selectedChips) ? newProp.selectedChips : isNullOrUndefined(newProp.selectedChips) ? [] : [newProp.selectedChips];
+              for (var i = 0; i < selectedChips.length; i++) {
+                var value = selectedChips[i];
+                for (var k = 0; k < items.length; k++) {
+                  var attrVal = items[k].attributes[5].value;
+                  if (attrVal === String(value)) {
+                    isTextValue = true;
+                  }
+                }
+              }
+              if (!isTextValue) {
+                for (var i = 0; i < selectedChips.length; i++) {
+                  var value = selectedChips[i];
+                  for (var k = 0; k < items.length; k++) {
+                    if (k === parseInt(String(value), 10)) {
+                      newSelectedChips.push(k);
+                    }
+                  }
+                }
+                this.multiSelection(newSelectedChips);
+              } else {
+                this.multiSelection(newProp.selectedChips);
+              }
+              this.onSelect(this.multiSelectedChip, true);
+              this.updateSelectedChips();
+            } else {
+              this.onSelect(newProp.selectedChips, true);
+            }
+            break;
+          case "enableRtl":
+            this.setRtl();
+            break;
+          case "allowDragAndDrop":
+            for (var i = 0; i < this.dragCollection.length; i++) {
+              this.dragCollection[i].destroy();
+            }
+            this.dragCollection = [];
+            if (this.allowDragAndDrop) {
+              this.enableDraggingChips();
+            }
+            break;
+          case "dragArea":
+            if (this.allowDragAndDrop) {
+              for (var i = 0; i < this.dragCollection.length; i++) {
+                this.dragCollection[i].dragArea = this.dragArea;
+              }
+            }
+            break;
+        }
+      }
+    };
+    var ChipList_1;
+    __decorate5([Property([])], ChipList2.prototype, "chips", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "text", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "avatarText", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "avatarIconCss", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "htmlAttributes", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "leadingIconCss", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "trailingIconCss", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "leadingIconUrl", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "trailingIconUrl", void 0);
+    __decorate5([Property("")], ChipList2.prototype, "cssClass", void 0);
+    __decorate5([Property(true)], ChipList2.prototype, "enabled", void 0);
+    __decorate5([Property([])], ChipList2.prototype, "selectedChips", void 0);
+    __decorate5([Property("None")], ChipList2.prototype, "selection", void 0);
+    __decorate5([Property(false)], ChipList2.prototype, "enableDelete", void 0);
+    __decorate5([Property(false)], ChipList2.prototype, "allowDragAndDrop", void 0);
+    __decorate5([Property(null)], ChipList2.prototype, "dragArea", void 0);
+    __decorate5([Event()], ChipList2.prototype, "created", void 0);
+    __decorate5([Event()], ChipList2.prototype, "click", void 0);
+    __decorate5([Event()], ChipList2.prototype, "beforeClick", void 0);
+    __decorate5([Event()], ChipList2.prototype, "delete", void 0);
+    __decorate5([Event()], ChipList2.prototype, "deleted", void 0);
+    __decorate5([Event()], ChipList2.prototype, "dragStart", void 0);
+    __decorate5([Event()], ChipList2.prototype, "dragging", void 0);
+    __decorate5([Event()], ChipList2.prototype, "dragStop", void 0);
+    ChipList2 = ChipList_1 = __decorate5([NotifyPropertyChanges], ChipList2);
+    return ChipList2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/floating-action-button/floating-action-button.js
+var __extends6 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate6 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var FABHIDDEN = "e-fab-hidden";
+var FIXEDFAB = "e-fab-fixed";
+var FABTOP = "e-fab-top";
+var FABBOTTOM = "e-fab-bottom";
+var FABRIGHT = "e-fab-right";
+var FABLEFT = "e-fab-left";
+var FABMIDDLE = "e-fab-middle";
+var FABCENTER = "e-fab-center";
+var FabPosition;
+(function(FabPosition2) {
+  FabPosition2["TopLeft"] = "TopLeft";
+  FabPosition2["TopCenter"] = "TopCenter";
+  FabPosition2["TopRight"] = "TopRight";
+  FabPosition2["MiddleLeft"] = "MiddleLeft";
+  FabPosition2["MiddleCenter"] = "MiddleCenter";
+  FabPosition2["MiddleRight"] = "MiddleRight";
+  FabPosition2["BottomLeft"] = "BottomLeft";
+  FabPosition2["BottomCenter"] = "BottomCenter";
+  FabPosition2["BottomRight"] = "BottomRight";
+})(FabPosition || (FabPosition = {}));
+var Fab = (
+  /** @class */
+  function(_super) {
+    __extends6(Fab2, _super);
+    function Fab2(options, element2) {
+      return _super.call(this, options, element2) || this;
+    }
+    Fab2.prototype.render = function() {
+      _super.prototype.render.call(this);
+      this.initializeFab();
+    };
+    Fab2.prototype.preRender = function() {
+      _super.prototype.preRender.call(this);
+      if (!this.element.id) {
+        this.element.id = getUniqueID("e-" + this.getModuleName());
+      }
+    };
+    Fab2.prototype.getPersistData = function() {
+      _super.prototype.getPersistData.call(this);
+      return this.addOnPersist([]);
+    };
+    Fab2.prototype.getModuleName = function() {
+      return "fab";
+    };
+    Fab2.prototype.initializeFab = function() {
+      this.element.classList.add("e-" + _super.prototype.getModuleName.call(this));
+      this.checkTarget();
+      this.setPosition();
+      this.setVisibility();
+    };
+    Fab2.prototype.checkTarget = function() {
+      this.isFixed = true;
+      if (this.target) {
+        this.targetEle = typeof this.target === "string" ? select(this.target) : this.target;
+        if (this.targetEle) {
+          this.isFixed = false;
+          this.targetEle.appendChild(this.element);
+        }
+      }
+      this.element.classList[this.isFixed ? "add" : "remove"](FIXEDFAB);
+    };
+    Fab2.prototype.setVisibility = function() {
+      this.element.classList[this.visible ? "remove" : "add"](FABHIDDEN);
+    };
+    Fab2.prototype.setPosition = function() {
+      this.element.classList.add(["BottomLeft", "BottomCenter", "BottomRight"].indexOf(this.position) !== -1 ? FABBOTTOM : FABTOP);
+      var isRight = ["TopRight", "MiddleRight", "BottomRight"].indexOf(this.position) !== -1;
+      this.element.classList.add(!(this.enableRtl || isRight) || this.enableRtl && isRight ? FABLEFT : FABRIGHT);
+      if (["MiddleLeft", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.element.classList.add(FABMIDDLE);
+      }
+      if (["TopCenter", "BottomCenter", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.element.classList.add(FABCENTER);
+      }
+    };
+    Fab2.prototype.clearPosition = function() {
+      this.element.classList.remove(FABTOP, FABBOTTOM, FABMIDDLE);
+      this.element.classList.remove(FABRIGHT, FABLEFT, FABCENTER);
+    };
+    Fab2.prototype.refreshPosition = function() {
+    };
+    Fab2.prototype.destroy = function() {
+      _super.prototype.destroy.call(this);
+      this.element.classList.remove("e-" + _super.prototype.getModuleName.call(this), FIXEDFAB);
+      this.clearPosition();
+    };
+    Fab2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      _super.prototype.onPropertyChanged.call(this, newProp, oldProp);
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "enableRtl":
+          case "position":
+            this.clearPosition();
+            this.setPosition();
+            break;
+          case "visible":
+            this.setVisibility();
+            break;
+          case "target":
+            this.checkTarget();
+            this.setPosition();
+            break;
+          /* REF - 861739 */
+          case "currencyCode":
+            this.refresh();
+            break;
+        }
+      }
+    };
+    __decorate6([Property("BottomRight")], Fab2.prototype, "position", void 0);
+    __decorate6([Property("")], Fab2.prototype, "target", void 0);
+    __decorate6([Property(true)], Fab2.prototype, "visible", void 0);
+    __decorate6([Property(true)], Fab2.prototype, "isPrimary", void 0);
+    Fab2 = __decorate6([NotifyPropertyChanges], Fab2);
+    return Fab2;
+  }(Button)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/speed-dial/speed-dial.js
+var __extends7 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate7 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var topPosition = ["TopLeft", "TopCenter", "TopRight"];
+var bottomPosition = ["BottomLeft", "BottomCenter", "BottomRight"];
+var leftPosition = ["TopLeft", "MiddleLeft", "BottomLeft"];
+var rightPosition = ["TopRight", "MiddleRight", "BottomRight"];
+var SDHIDDEN = "e-speeddial-hidden";
+var FIXEDSD = "e-speeddial-fixed";
+var SPEEDDIAL = "e-speeddial";
+var RTLCLASS = "e-rtl";
+var HOVERSD = "e-speeddial-hover-open";
+var RADIALSD = "e-speeddial-radial";
+var LINEARSD = "e-speeddial-linear";
+var TEMPLATESD = "e-speeddial-template";
+var SDTEMPLATECONTAINER = "e-speeddial-template-container";
+var SDOVERLAY = "e-speeddial-overlay";
+var SDPOPUP = "e-speeddial-popup";
+var SDUL = "e-speeddial-ul";
+var SDLI = "e-speeddial-li";
+var SDACTIVELI = "e-speeddial-li-active";
+var SDLIICON = "e-speeddial-li-icon";
+var SDLITEXT = "e-speeddial-li-text";
+var SDLITEXTONLY = "e-speeddial-text-li";
+var DISABLED3 = "e-disabled";
+var SDVERTICALBOTTOM = "e-speeddial-vert-bottom";
+var SDVERTICALRIGHT = "e-speeddial-vert-right";
+var SDHORIZONTALTOP = "e-speeddial-horz-top";
+var SDHORIZONTALLEFT = "e-speeddial-horz-left";
+var SDHORIZONTALRIGHT = "e-speeddial-horz-right";
+var SDOVERFLOW = "e-speeddial-overflow";
+var SDVERTOVERFLOW = "e-speeddial-vert-overflow";
+var SDHORZOVERFLOW = "e-speeddial-horz-overflow";
+var SDTOP = "e-speeddial-top";
+var SDBOTTOM = "e-speeddial-bottom";
+var SDRIGHT = "e-speeddial-right";
+var SDLEFT = "e-speeddial-left";
+var SDMIDDLE = "e-speeddial-middle";
+var SDCENTER = "e-speeddial-center";
+var SDTOPLEFT = "e-speeddial-top-left";
+var SDBOTTOMRIGHT = "e-speeddial-bottom-right";
+var SDTOPRIGHT = "e-speeddial-top-right";
+var SDBOTTOMLEFT = "e-speeddial-bottom-left";
+var SDVERTDIST = "--speeddialVertDist";
+var SDHORZDIST = "--speeddialHorzDist";
+var SDRADICALANGLE = "--speeddialRadialAngle";
+var SDRADICALOFFSET = "--speeddialRadialOffset";
+var SDRADICALMINHEIGHT = "--speeddialRadialMinHeight";
+var SDRADICALMINWIDTH = "--speeddialRadialMinWidth";
+var SDOVERFLOWLIMIT = "--speeddialOverflowLimit";
+var SDRADICALHORZDIST = "--speeddialRadialHorzDist";
+var SpeedDialMode;
+(function(SpeedDialMode2) {
+  SpeedDialMode2["Linear"] = "Linear";
+  SpeedDialMode2["Radial"] = "Radial";
+})(SpeedDialMode || (SpeedDialMode = {}));
+var LinearDirection;
+(function(LinearDirection2) {
+  LinearDirection2["Up"] = "Up";
+  LinearDirection2["Down"] = "Down";
+  LinearDirection2["Right"] = "Right";
+  LinearDirection2["Left"] = "Left";
+  LinearDirection2["Auto"] = "Auto";
+})(LinearDirection || (LinearDirection = {}));
+var RadialDirection;
+(function(RadialDirection2) {
+  RadialDirection2["Clockwise"] = "Clockwise";
+  RadialDirection2["AntiClockwise"] = "AntiClockwise";
+  RadialDirection2["Auto"] = "Auto";
+})(RadialDirection || (RadialDirection = {}));
+var SpeedDialAnimationEffect;
+(function(SpeedDialAnimationEffect2) {
+  SpeedDialAnimationEffect2["Fade"] = "Fade";
+  SpeedDialAnimationEffect2["FadeZoom"] = "FadeZoom";
+  SpeedDialAnimationEffect2["FlipLeftDown"] = "FlipLeftDown";
+  SpeedDialAnimationEffect2["FlipLeftUp"] = "FlipLeftUp";
+  SpeedDialAnimationEffect2["FlipRightDown"] = "FlipRightDown";
+  SpeedDialAnimationEffect2["FlipRightUp"] = "FlipRightUp";
+  SpeedDialAnimationEffect2["FlipXDown"] = "FlipXDown";
+  SpeedDialAnimationEffect2["FlipXUp"] = "FlipXUp";
+  SpeedDialAnimationEffect2["FlipYLeft"] = "FlipYLeft";
+  SpeedDialAnimationEffect2["FlipYRight"] = "FlipYRight";
+  SpeedDialAnimationEffect2["SlideBottom"] = "SlideBottom";
+  SpeedDialAnimationEffect2["SlideLeft"] = "SlideLeft";
+  SpeedDialAnimationEffect2["SlideRight"] = "SlideRight";
+  SpeedDialAnimationEffect2["SlideTop"] = "SlideTop";
+  SpeedDialAnimationEffect2["Zoom"] = "Zoom";
+  SpeedDialAnimationEffect2["None"] = "None";
+})(SpeedDialAnimationEffect || (SpeedDialAnimationEffect = {}));
+var SpeedDialAnimationSettings = (
+  /** @class */
+  function(_super) {
+    __extends7(SpeedDialAnimationSettings2, _super);
+    function SpeedDialAnimationSettings2() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate7([Property("Fade")], SpeedDialAnimationSettings2.prototype, "effect", void 0);
+    __decorate7([Property(400)], SpeedDialAnimationSettings2.prototype, "duration", void 0);
+    __decorate7([Property(0)], SpeedDialAnimationSettings2.prototype, "delay", void 0);
+    return SpeedDialAnimationSettings2;
+  }(ChildProperty)
+);
+var RadialSettings = (
+  /** @class */
+  function(_super) {
+    __extends7(RadialSettings2, _super);
+    function RadialSettings2() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate7([Property("Auto")], RadialSettings2.prototype, "direction", void 0);
+    __decorate7([Property(-1)], RadialSettings2.prototype, "endAngle", void 0);
+    __decorate7([Property("100px")], RadialSettings2.prototype, "offset", void 0);
+    __decorate7([Property(-1)], RadialSettings2.prototype, "startAngle", void 0);
+    return RadialSettings2;
+  }(ChildProperty)
+);
+var SpeedDialItem = (
+  /** @class */
+  function(_super) {
+    __extends7(SpeedDialItem2, _super);
+    function SpeedDialItem2() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate7([Property("")], SpeedDialItem2.prototype, "iconCss", void 0);
+    __decorate7([Property("")], SpeedDialItem2.prototype, "id", void 0);
+    __decorate7([Property("")], SpeedDialItem2.prototype, "text", void 0);
+    __decorate7([Property("")], SpeedDialItem2.prototype, "title", void 0);
+    __decorate7([Property(false)], SpeedDialItem2.prototype, "disabled", void 0);
+    return SpeedDialItem2;
+  }(ChildProperty)
+);
+var SpeedDial = (
+  /** @class */
+  function(_super) {
+    __extends7(SpeedDial2, _super);
+    function SpeedDial2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.isMenuOpen = false;
+      _this.isClock = true;
+      _this.isVertical = true;
+      _this.isControl = false;
+      _this.focusedIndex = -1;
+      return _this;
+    }
+    SpeedDial2.prototype.render = function() {
+      this.initialize();
+    };
+    SpeedDial2.prototype.preRender = function() {
+      this.keyConfigs = {
+        space: "space",
+        enter: "enter",
+        end: "end",
+        home: "home",
+        moveDown: "downarrow",
+        moveLeft: "leftarrow",
+        moveRight: "rightarrow",
+        moveUp: "uparrow",
+        esc: "escape"
+      };
+      this.validateDirection();
+    };
+    SpeedDial2.prototype.getPersistData = function() {
+      return this.addOnPersist([]);
+    };
+    SpeedDial2.prototype.getModuleName = function() {
+      return "speed-dial";
+    };
+    SpeedDial2.prototype.initialize = function() {
+      if (!this.element.id) {
+        this.element.id = getUniqueID("e-" + this.getModuleName());
+      }
+      this.fab = new Fab({
+        content: this.content,
+        cssClass: this.cssClass ? SPEEDDIAL + " " + this.cssClass : SPEEDDIAL,
+        disabled: this.disabled,
+        enablePersistence: this.enablePersistence,
+        enableRtl: this.enableRtl,
+        iconCss: this.openIconCss,
+        iconPosition: this.iconPosition,
+        position: this.position,
+        target: this.target,
+        visible: this.visible,
+        isPrimary: this.isPrimary
+      });
+      this.fab.appendTo(this.element);
+      if (this.items.length > 0 || this.popupTemplate) {
+        this.createPopup();
+      }
+      this.wireEvents();
+    };
+    SpeedDial2.prototype.wireEvents = function() {
+      EventHandler.add(window, "resize", this.resizeHandler, this);
+      EventHandler.add(document.body, "click", this.bodyClickHandler, this);
+      if (this.opensOnHover) {
+        this.wireFabHover();
+      } else {
+        this.wireFabClick();
+      }
+    };
+    SpeedDial2.prototype.wirePopupEvents = function() {
+      this.removeRippleEffect = rippleEffect(this.popupEle, {
+        selector: "." + SDLIICON
+      });
+      this.keyboardModule = new KeyboardEvents(this.element, {
+        keyAction: this.keyActionHandler.bind(this),
+        keyConfigs: this.keyConfigs,
+        eventName: "keydown"
+      });
+      this.popupKeyboardModule = new KeyboardEvents(this.popupEle, {
+        keyAction: this.popupKeyActionHandler.bind(this),
+        keyConfigs: {
+          esc: "escape"
+        },
+        eventName: "keydown"
+      });
+      this.documentKeyboardModule = new KeyboardEvents(document.body, {
+        keyAction: this.popupKeyActionHandler.bind(this),
+        keyConfigs: {
+          enter: "enter",
+          space: "space"
+        },
+        eventName: "keydown"
+      });
+      EventHandler.add(this.popupEle, "click", this.popupClick, this);
+      EventHandler.add(this.popupEle, "mouseleave", this.popupMouseLeaveHandle, this);
+    };
+    SpeedDial2.prototype.wireFabClick = function() {
+      EventHandler.add(this.fab.element, "click", this.fabClick, this);
+    };
+    SpeedDial2.prototype.wireFabHover = function() {
+      this.popupEle.classList.add(HOVERSD);
+      EventHandler.add(this.fab.element, "mouseover", this.mouseOverHandle, this);
+      EventHandler.add(this.element, "mouseleave", this.mouseLeaveHandle, this);
+    };
+    SpeedDial2.prototype.createPopup = function() {
+      var className = SDPOPUP + " " + SDHIDDEN;
+      className = this.enableRtl ? className + " " + RTLCLASS : className;
+      className = this.cssClass ? className + " " + this.cssClass : className;
+      this.popupEle = this.createElement("div", {
+        className,
+        id: this.element.id + "_popup"
+      });
+      this.element.insertAdjacentElement("afterend", this.popupEle);
+      attributes(this.element, {
+        "aria-expanded": "false",
+        "aria-haspopup": "true",
+        "aria-controls": this.popupEle.id
+      });
+      this.setPopupContent();
+      if (this.modal) {
+        this.createOverlay();
+      }
+      this.checkTarget();
+      this.setPositionProps();
+      this.wirePopupEvents();
+    };
+    SpeedDial2.prototype.createOverlay = function() {
+      this.overlayEle = this.createElement("div", {
+        id: this.element.id + "_overlay",
+        className: (SDOVERLAY + (this.isMenuOpen ? "" : " " + SDHIDDEN) + " " + this.cssClass).trim()
+      });
+      this.element.insertAdjacentElement("beforebegin", this.overlayEle);
+    };
+    SpeedDial2.prototype.popupClick = function() {
+      this.isControl = true;
+    };
+    SpeedDial2.prototype.bodyClickHandler = function(e) {
+      if (this.isControl) {
+        this.isControl = false;
+        return;
+      }
+      if (this.isMenuOpen) {
+        this.hidePopupEle(e);
+      }
+    };
+    SpeedDial2.prototype.fabClick = function(e) {
+      this.isControl = true;
+      if (this.isMenuOpen) {
+        this.hidePopupEle(e);
+      } else {
+        this.showPopupEle(e);
+      }
+    };
+    SpeedDial2.prototype.setPopupContent = function() {
+      this.popupEle.classList.remove(RADIALSD, LINEARSD, TEMPLATESD);
+      if (!this.popupTemplate) {
+        this.popupEle.classList.add(this.mode === "Radial" ? RADIALSD : LINEARSD);
+        this.createUl();
+        this.createItems();
+      } else {
+        this.popupEle.classList.add(TEMPLATESD);
+        this.appendTemplate();
+      }
+      this.renderReactTemplates();
+    };
+    SpeedDial2.prototype.appendTemplate = function() {
+      var templateContainer = this.createElement("div", {
+        className: SDTEMPLATECONTAINER
+      });
+      append([templateContainer], this.popupEle);
+      var templateFunction = this.getTemplateString(this.popupTemplate);
+      append(templateFunction({}, this, "fabPopupTemplate", this.element.id + "popupTemplate", this.isStringTemplate), templateContainer);
+    };
+    SpeedDial2.prototype.getTemplateString = function(template) {
+      var stringContent = "";
+      try {
+        var tempEle = select(template);
+        if (typeof template !== "function" && tempEle) {
+          stringContent = tempEle.tagName === "SCRIPT" ? tempEle.innerHTML : tempEle.outerHTML;
+        } else {
+          stringContent = template;
+        }
+      } catch (e) {
+        stringContent = template;
+      }
+      return compile(stringContent);
+    };
+    SpeedDial2.prototype.updatePopupTemplate = function() {
+      if (this.popupEle) {
+        if (this.popupEle.querySelector("." + SDLI)) {
+          this.clearItems();
+          this.popupEle.classList.remove(RADIALSD, LINEARSD);
+          this.popupEle.classList.add(TEMPLATESD);
+        }
+        while (this.popupEle.firstElementChild) {
+          remove(this.popupEle.firstElementChild);
+        }
+        this.setPopupContent();
+        this.updatePositionProperties();
+      } else {
+        this.createPopup();
+      }
+    };
+    SpeedDial2.prototype.createUl = function() {
+      var popupUlEle = this.createElement("ul", {
+        className: SDUL,
+        id: this.element.id + "_ul",
+        attrs: {
+          "role": "menu"
+        }
+      });
+      this.popupEle.appendChild(popupUlEle);
+    };
+    SpeedDial2.prototype.createItems = function() {
+      var _this = this;
+      this.focusedIndex = -1;
+      var ul = this.popupEle.querySelector("." + SDUL);
+      var _loop_1 = function(index2) {
+        var item = this_1.items[parseInt(index2.toString(), 10)];
+        var li = this_1.createElement("li", {
+          className: SDLI + " " + SDHIDDEN,
+          id: item.id ? item.id : this_1.element.id + "_li_" + index2,
+          attrs: {
+            "role": "menuitem"
+          }
+        });
+        if (item.text) {
+          li.setAttribute("aria-label", item.text);
+        }
+        if (this_1.itemTemplate) {
+          var templateFunction = this_1.getTemplateString(this_1.itemTemplate);
+          append(templateFunction(item, this_1, "fabItemTemplate", this_1.element.id + "itemTemplate", this_1.isStringTemplate), li);
+        } else {
+          if (item.iconCss) {
+            var iconSpan = this_1.createElement("span", {
+              className: SDLIICON + " " + item.iconCss
+            });
+            li.appendChild(iconSpan);
+          }
+          if (item.text) {
+            var textSpan = this_1.createElement("span", {
+              className: SDLITEXT
+            });
+            textSpan.innerText = item.text;
+            li.appendChild(textSpan);
+            if (!item.iconCss) {
+              li.classList.add(SDLITEXTONLY);
+            }
+          }
+        }
+        if (item.disabled) {
+          li.classList.add(DISABLED3);
+          li.setAttribute("aria-disabled", "true");
+        } else {
+          EventHandler.add(li, "click", function(e) {
+            return _this.triggerItemClick(e, item);
+          }, this_1);
+        }
+        if (item.title) {
+          li.setAttribute("title", item.title);
+        }
+        var eventArgs = {
+          element: li,
+          item
+        };
+        this_1.trigger("beforeItemRender", eventArgs, function(args) {
+          ul.appendChild(args.element);
+        });
+      };
+      var this_1 = this;
+      for (var index = 0; index < this.items.length; index++) {
+        _loop_1(index);
+      }
+    };
+    SpeedDial2.prototype.setRTL = function() {
+      this.popupEle.classList[this.enableRtl ? "add" : "remove"](RTLCLASS);
+      this.clearHorizontalPosition();
+      if (!(this.popupTemplate || this.mode === "Radial")) {
+        this.setLinearHorizontalPosition();
+      } else {
+        if (!this.popupTemplate && this.mode === "Radial") {
+          this.setRadialPosition();
+        }
+        this.setHorizontalPosition();
+      }
+    };
+    SpeedDial2.prototype.checkTarget = function() {
+      this.isFixed = true;
+      if (this.target) {
+        this.targetEle = typeof this.target === "string" ? select(this.target) : this.target;
+        if (this.targetEle) {
+          this.targetEle.appendChild(this.element);
+          this.isFixed = false;
+        }
+      }
+      if (this.isFixed) {
+        if (this.popupEle) {
+          this.popupEle.classList.add(FIXEDSD);
+        }
+        if (this.overlayEle) {
+          this.overlayEle.classList.add(FIXEDSD);
+        }
+      } else {
+        if (this.popupEle) {
+          this.popupEle.classList.remove(FIXEDSD);
+        }
+        if (this.overlayEle) {
+          this.overlayEle.classList.remove(FIXEDSD);
+        }
+      }
+    };
+    SpeedDial2.prototype.setVisibility = function(val) {
+      this.setProperties({
+        visible: val
+      }, true);
+      this.fab.setProperties({
+        visible: val
+      });
+    };
+    SpeedDial2.prototype.popupMouseLeaveHandle = function(e) {
+      var target = e.relatedTarget;
+      if (this.opensOnHover && !(target.classList.contains(SPEEDDIAL) || closest(target, "." + SPEEDDIAL))) {
+        this.hidePopupEle(e);
+      }
+    };
+    SpeedDial2.prototype.mouseOverHandle = function(e) {
+      this.showPopupEle(e);
+    };
+    SpeedDial2.prototype.mouseLeaveHandle = function(e) {
+      var target = e.relatedTarget;
+      if (!(target.classList.contains(SDPOPUP) || closest(target, "." + SDPOPUP))) {
+        this.hidePopupEle(e);
+      }
+    };
+    SpeedDial2.prototype.popupKeyActionHandler = function(e) {
+      switch (e.action) {
+        case "esc":
+          this.hidePopupEle(e);
+          break;
+        case "enter":
+        case "space":
+          if (this.isMenuOpen && e.target !== this.element) {
+            this.hidePopupEle(e);
+          }
+          break;
+      }
+    };
+    SpeedDial2.prototype.keyActionHandler = function(e) {
+      e.preventDefault();
+      switch (e.action) {
+        case "enter":
+        case "space":
+          if (this.isMenuOpen) {
+            if (this.focusedIndex !== -1) {
+              this.triggerItemClick(e, this.items[this.focusedIndex]);
+            } else {
+              this.hidePopupEle(e);
+            }
+          } else {
+            this.showPopupEle(e);
+          }
+          break;
+        case "esc":
+          this.hidePopupEle(e);
+          break;
+        default:
+          if (this.popupTemplate || !this.isMenuOpen) {
+            break;
+          }
+          switch (e.action) {
+            case "end":
+              this.focusLastElement();
+              break;
+            case "home":
+              this.focusFirstElement();
+              break;
+            case "moveRight":
+              if (this.mode === "Radial") {
+                this.focusLeftRightElement(false);
+              } else {
+                this.focusLinearElement(false);
+              }
+              break;
+            case "moveDown":
+              if (this.mode === "Radial") {
+                this.focusUpDownElement(false);
+              } else {
+                this.focusLinearElement(false);
+              }
+              break;
+            case "moveLeft":
+              if (this.mode === "Radial") {
+                this.focusLeftRightElement(true);
+              } else {
+                this.focusLinearElement(true);
+              }
+              break;
+            case "moveUp":
+              if (this.mode === "Radial") {
+                this.focusUpDownElement(true);
+              } else {
+                this.focusLinearElement(true);
+              }
+              break;
+          }
+          break;
+      }
+    };
+    SpeedDial2.prototype.focusFirstElement = function() {
+      var ele = selectAll("." + SDLI, this.popupEle);
+      var index = 0;
+      while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3)) {
+        index++;
+        if (index > ele.length - 1) {
+          return;
+        }
+      }
+      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
+    };
+    SpeedDial2.prototype.focusLastElement = function() {
+      var ele = selectAll("." + SDLI, this.popupEle);
+      var index = ele.length - 1;
+      while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3)) {
+        index--;
+        if (index < 0) {
+          return;
+        }
+      }
+      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
+    };
+    SpeedDial2.prototype.focusLinearElement = function(isLeftUp) {
+      var isReversed = this.popupEle.classList.contains(SDVERTICALBOTTOM) || this.popupEle.classList.contains(SDHORIZONTALRIGHT);
+      if (isReversed !== isLeftUp) {
+        this.focusPrevElement();
+      } else {
+        this.focusNextElement();
+      }
+    };
+    SpeedDial2.prototype.focusLeftRightElement = function(isLeft) {
+      var isradialTop = ["TopLeft", "TopCenter", "TopRight", "MiddleLeft"].indexOf(this.position) !== -1;
+      if (isradialTop && isLeft !== this.isClock || !isradialTop && isLeft === this.isClock) {
+        this.focusPrevElement();
+      } else {
+        this.focusNextElement();
+      }
+    };
+    SpeedDial2.prototype.focusUpDownElement = function(isUp) {
+      var isradialRight = ["TopRight", "MiddleRight", "BottomRight", "BottomCenter"].indexOf(this.position) !== -1;
+      if (isradialRight && isUp !== this.isClock || !isradialRight && isUp === this.isClock) {
+        this.focusPrevElement();
+      } else {
+        this.focusNextElement();
+      }
+    };
+    SpeedDial2.prototype.focusPrevElement = function() {
+      var ele = selectAll("." + SDLI, this.popupEle);
+      var index = this.focusedIndex;
+      do {
+        index--;
+        if (index < 0) {
+          this.setFocus(-1);
+          return;
+        }
+      } while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3));
+      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
+    };
+    SpeedDial2.prototype.focusNextElement = function() {
+      var ele = selectAll("." + SDLI, this.popupEle);
+      var index = this.focusedIndex;
+      do {
+        index++;
+        if (index > ele.length - 1) {
+          return;
+        }
+      } while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3));
+      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
+    };
+    SpeedDial2.prototype.setFocus = function(index, ele) {
+      this.removeFocus();
+      if (ele) {
+        ele.classList.add(SDACTIVELI);
+      }
+      this.focusedIndex = index;
+    };
+    SpeedDial2.prototype.removeFocus = function() {
+      var preEle = select("." + SDACTIVELI, this.popupEle);
+      if (preEle) {
+        preEle.classList.remove(SDACTIVELI);
+      }
+    };
+    SpeedDial2.prototype.updatePositionProperties = function() {
+      this.hidePopupEle();
+      this.clearPosition();
+      this.validateDirection();
+      this.setPositionProps();
+    };
+    SpeedDial2.prototype.setPositionProps = function() {
+      if (this.popupTemplate) {
+        this.setPosition();
+      } else if (this.mode === "Radial") {
+        this.setRadialPosition();
+        this.setPosition();
+      } else {
+        this.setLinearPosition();
+        this.setMaxSize();
+      }
+    };
+    SpeedDial2.prototype.validateDirection = function() {
+      switch (this.direction) {
+        case "Up":
+          this.actualLinDirection = topPosition.indexOf(this.position) !== -1 ? "Auto" : "Up";
+          break;
+        case "Down":
+          this.actualLinDirection = bottomPosition.indexOf(this.position) !== -1 ? "Auto" : "Down";
+          break;
+        case "Right":
+          this.actualLinDirection = rightPosition.indexOf(this.position) !== -1 ? "Auto" : "Right";
+          break;
+        case "Left":
+          this.actualLinDirection = leftPosition.indexOf(this.position) !== -1 ? "Auto" : "Left";
+          break;
+        case "Auto":
+        default:
+          this.actualLinDirection = "Auto";
+          break;
+      }
+      this.isVertical = !(this.actualLinDirection === "Left" || this.actualLinDirection === "Right");
+    };
+    SpeedDial2.prototype.setMaxSize = function() {
+      var top = this.element.offsetTop;
+      var left = this.element.offsetLeft;
+      var bottom = (this.isFixed ? window.innerHeight : this.targetEle.clientHeight) - this.element.offsetTop - this.element.offsetHeight;
+      var right = (this.isFixed ? window.innerWidth : this.targetEle.clientWidth) - this.element.offsetLeft - this.element.offsetWidth;
+      var limit = 0;
+      var popupUlEle = this.popupEle.querySelector("." + SDUL);
+      if (this.isVertical) {
+        limit = this.actualLinDirection === "Up" || this.actualLinDirection === "Auto" && topPosition.indexOf(this.position) === -1 ? top : bottom;
+        if (limit < popupUlEle.offsetHeight) {
+          this.popupEle.classList.add(SDOVERFLOW, SDVERTOVERFLOW);
+          popupUlEle.style.setProperty(SDOVERFLOWLIMIT, limit + "px");
+        }
+      } else {
+        limit = this.enableRtl ? this.direction === "Right" ? left : right : this.direction === "Right" ? right : left;
+        if (limit < popupUlEle.offsetWidth) {
+          this.popupEle.classList.add(SDOVERFLOW, SDHORZOVERFLOW);
+          popupUlEle.style.setProperty(SDOVERFLOWLIMIT, limit + "px");
+        }
+      }
+    };
+    SpeedDial2.prototype.setLinearPosition = function() {
+      var vertDist = 0;
+      var isTop = this.actualLinDirection === "Down" || this.actualLinDirection === "Auto" && topPosition.indexOf(this.position) !== -1 || !this.isVertical && bottomPosition.indexOf(this.position) === -1;
+      var elementOffSetHeight = this.element.offsetHeight / 2;
+      var isMiddle = ["MiddleRight", "MiddleCenter", "MiddleLeft"].indexOf(this.position) !== -1;
+      if (isTop) {
+        vertDist = this.element.offsetTop + (this.isVertical ? this.element.offsetHeight : 0);
+        if (isMiddle) {
+          if (this.actualLinDirection === "Right" || this.actualLinDirection === "Left") {
+            vertDist = this.element.offsetTop - elementOffSetHeight;
+          }
+          if (this.actualLinDirection === "Down") {
+            vertDist = vertDist - elementOffSetHeight;
+          }
+        }
+        if (!this.isVertical) {
+          this.popupEle.classList.add(SDHORIZONTALTOP);
+        }
+      } else {
+        vertDist = this.isFixed ? window.document.documentElement.clientHeight : this.targetEle.clientHeight;
+        vertDist = vertDist - this.element.offsetTop - (this.isVertical ? 0 : this.element.offsetHeight);
+        if (isMiddle) {
+          if (this.actualLinDirection === "Auto" || this.actualLinDirection === "Up") {
+            vertDist = vertDist + elementOffSetHeight;
+          }
+        }
+        if (this.isVertical) {
+          this.popupEle.classList.add(SDVERTICALBOTTOM);
+        }
+      }
+      this.popupEle.classList.add(isTop ? SDTOP : SDBOTTOM);
+      this.popupEle.style.setProperty(SDVERTDIST, vertDist + "px");
+      this.setLinearHorizontalPosition();
+    };
+    SpeedDial2.prototype.setLinearHorizontalPosition = function() {
+      if (this.actualLinDirection === "Right" || this.isVertical && rightPosition.indexOf(this.position) === -1) {
+        if (this.enableRtl) {
+          this.setRight();
+        } else {
+          this.setLeft();
+        }
+        if (!this.isVertical) {
+          this.popupEle.classList.add(SDHORIZONTALLEFT);
+        }
+      } else {
+        if (this.enableRtl) {
+          this.setLeft();
+        } else {
+          this.setRight();
+        }
+        this.popupEle.classList.add(this.isVertical ? SDVERTICALRIGHT : SDHORIZONTALRIGHT);
+      }
+    };
+    SpeedDial2.prototype.setLeft = function() {
+      var elementOffSetWidth = this.element.offsetWidth / 2;
+      var isCenter = ["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1;
+      var horzDist = this.element.offsetLeft + (this.isVertical ? 0 : this.element.offsetWidth);
+      if (isCenter) {
+        if (this.actualLinDirection === "Auto" || this.actualLinDirection === "Down" || this.actualLinDirection === "Up") {
+          horzDist = this.element.offsetLeft - elementOffSetWidth;
+        } else {
+          horzDist = this.actualLinDirection === "Right" ? this.element.offsetLeft + elementOffSetWidth : horzDist + elementOffSetWidth;
+        }
+      }
+      this.popupEle.style.setProperty(SDHORZDIST, horzDist + "px");
+      this.popupEle.classList.add(SDLEFT);
+    };
+    SpeedDial2.prototype.setRight = function() {
+      var elementOffSetWidth = this.element.offsetWidth / 2;
+      var isCenter = ["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1;
+      var horzDist = this.isFixed ? window.document.documentElement.clientWidth : this.targetEle.clientWidth;
+      horzDist = horzDist - this.element.offsetLeft - (this.isVertical ? this.element.offsetWidth : 0);
+      if (isCenter && this.actualLinDirection === "Left") {
+        horzDist = horzDist + elementOffSetWidth;
+      }
+      if (this.popupEle.classList.contains("e-rtl") && isCenter) {
+        horzDist = horzDist - elementOffSetWidth;
+      }
+      this.popupEle.style.setProperty(SDHORZDIST, horzDist + "px");
+      this.popupEle.classList.add(SDRIGHT);
+    };
+    SpeedDial2.prototype.setPosition = function() {
+      if (["MiddleLeft", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(SDMIDDLE);
+        var yoffset = ((this.isFixed ? window.innerHeight : this.targetEle.clientHeight) - this.popupEle.offsetHeight) / 2;
+        this.popupEle.style.setProperty(SDVERTDIST, yoffset + "px");
+      }
+      this.popupEle.classList.add(bottomPosition.indexOf(this.position) === -1 ? SDTOP : SDBOTTOM);
+      this.setHorizontalPosition();
+    };
+    SpeedDial2.prototype.setHorizontalPosition = function() {
+      if (["TopCenter", "BottomCenter", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(SDCENTER);
+        var xoffset = ((this.isFixed ? window.innerWidth : this.targetEle.clientWidth) - this.popupEle.offsetWidth) / 2;
+        this.popupEle.style.setProperty(SDHORZDIST, xoffset + "px");
+      }
+      var isRight = rightPosition.indexOf(this.position) !== -1;
+      this.popupEle.classList.add(!(this.enableRtl || isRight) || this.enableRtl && isRight ? SDLEFT : SDRIGHT);
+    };
+    SpeedDial2.prototype.setCustomRadialPosition = function() {
+      var viewportWidth = document.documentElement.clientWidth;
+      var viewportHeight = document.documentElement.clientHeight;
+      if (["TopLeft", "BottomLeft", "MiddleLeft"].indexOf(this.position) !== -1) {
+        var horzDist = void 0;
+        if (this.enableRtl) {
+          if (this.isFixed) {
+            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth);
+          } else {
+            horzDist = this.targetEle.clientWidth - (this.element.offsetLeft + this.element.offsetWidth);
+          }
+        } else {
+          horzDist = this.element.offsetLeft;
+        }
+        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
+      }
+      if (["TopLeft", "TopCenter", "TopRight"].indexOf(this.position) !== -1) {
+        this.popupEle.style.top = this.element.offsetTop + "px";
+      }
+      if (["TopRight", "BottomRight", "MiddleRight"].indexOf(this.position) !== -1) {
+        var horzDist = void 0;
+        if (this.enableRtl) {
+          horzDist = this.element.offsetLeft;
+        } else {
+          if (this.isFixed) {
+            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth);
+          } else {
+            horzDist = this.targetEle.clientWidth - (this.element.offsetLeft + this.element.offsetWidth);
+          }
+        }
+        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
+      }
+      if (["BottomLeft", "BottomCenter", "BottomRight"].indexOf(this.position) !== -1) {
+        if (this.isFixed) {
+          this.popupEle.style.bottom = viewportHeight - (this.element.offsetTop + this.element.offsetHeight) + "px";
+        } else {
+          this.popupEle.style.bottom = this.targetEle.clientHeight - (this.element.offsetTop + this.element.offsetHeight) + "px";
+        }
+      }
+      if (["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1) {
+        var horzDist = void 0;
+        if (this.enableRtl) {
+          if (this.isFixed) {
+            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth) - this.popupEle.offsetWidth / 2;
+          } else {
+            var targetEleWidth = this.targetEle.clientWidth;
+            var popupEleWidth = this.popupEle.offsetWidth;
+            horzDist = targetEleWidth - (this.element.offsetLeft + this.element.offsetWidth) - popupEleWidth / 2;
+          }
+        } else {
+          horzDist = this.element.offsetLeft - this.popupEle.offsetWidth / 2;
+        }
+        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
+      }
+      if (["MiddleLeft", "MiddleCenter", "MiddleRight"].indexOf(this.position) !== -1) {
+        this.popupEle.style.top = this.element.offsetTop - this.popupEle.offsetHeight / 2 + "px";
+      }
+    };
+    SpeedDial2.prototype.setRadialPosition = function() {
+      this.setRadialCorner();
+      var range = this.getActualRange();
+      this.isClock = range.direction === "Clockwise";
+      var offset = formatUnit(range.offset);
+      var li = selectAll("." + SDLI, this.popupEle);
+      this.popupEle.style.setProperty(SDRADICALOFFSET, offset);
+      this.popupEle.style.setProperty(SDRADICALMINHEIGHT, li[0].offsetHeight + "px");
+      this.popupEle.style.setProperty(SDRADICALMINWIDTH, li[0].offsetWidth + "px");
+      var availableAngle = Math.abs(range.endAngle - range.startAngle);
+      var gaps = availableAngle === 360 || availableAngle === 0 ? li.length : li.length - 1;
+      var perAngle = availableAngle / gaps;
+      for (var i = 0; i < li.length; i++) {
+        var ele = li[parseInt(i.toString(), 10)];
+        var startAngle = range.startAngle;
+        var angle = this.isClock ? startAngle + perAngle * i : startAngle - perAngle * i;
+        angle = angle % 360;
+        ele.style.setProperty(SDRADICALANGLE, angle + "deg");
+      }
+    };
+    SpeedDial2.prototype.setRadialCorner = function() {
+      if (["TopLeft", "TopCenter", "MiddleLeft", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(this.enableRtl ? SDTOPRIGHT : SDTOPLEFT);
+      }
+      if (["TopRight", "TopCenter", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(this.enableRtl ? SDTOPLEFT : SDTOPRIGHT);
+      }
+      if (["BottomLeft", "BottomCenter", "MiddleLeft", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(this.enableRtl ? SDBOTTOMRIGHT : SDBOTTOMLEFT);
+      }
+      if (["BottomRight", "BottomCenter", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
+        this.popupEle.classList.add(this.enableRtl ? SDBOTTOMLEFT : SDBOTTOMRIGHT);
+      }
+    };
+    SpeedDial2.prototype.getActualRange = function() {
+      var range = {
+        offset: this.radialSettings.offset
+      };
+      var start = this.radialSettings.startAngle;
+      var end = this.radialSettings.endAngle;
+      var isClockwise = false;
+      switch (this.position) {
+        case "TopLeft":
+        case "TopRight":
+          if ("TopLeft" === this.position !== this.enableRtl) {
+            isClockwise = this.radialSettings.direction === "Clockwise";
+            this.checkAngleRange(start, end, range, isClockwise, 0, 90, false);
+          } else {
+            isClockwise = this.radialSettings.direction !== "AntiClockwise";
+            this.checkAngleRange(start, end, range, isClockwise, 90, 180, false);
+          }
+          break;
+        case "TopCenter":
+          isClockwise = this.radialSettings.direction === "Clockwise";
+          this.checkAngleRange(start, end, range, isClockwise, 0, 180, false);
+          break;
+        case "MiddleLeft":
+        case "MiddleRight":
+          if ("MiddleLeft" === this.position !== this.enableRtl) {
+            isClockwise = this.radialSettings.direction === "Clockwise";
+            start = isNullOrUndefined(start) || start < 0 || start > 360 || start > 90 && start < 270 ? isClockwise ? 270 : 90 : start;
+            end = isNullOrUndefined(end) || end < 0 || end > 360 || end > 90 && end < 270 ? isClockwise ? 90 : 270 : end;
+            start = start < 91 ? start + 360 : start;
+            end = end < 91 ? end + 360 : end;
+            var switchVal = isClockwise && end < start || !isClockwise && end > start;
+            range.startAngle = switchVal ? end : start;
+            range.endAngle = switchVal ? start : end;
+          } else {
+            isClockwise = this.radialSettings.direction !== "AntiClockwise";
+            this.checkAngleRange(start, end, range, isClockwise, 90, 270, false);
+          }
+          break;
+        case "MiddleCenter":
+          isClockwise = this.radialSettings.direction !== "AntiClockwise";
+          start = isNullOrUndefined(start) || start < 0 || start > 360 ? isClockwise ? 0 : 360 : start;
+          end = isNullOrUndefined(end) || end < 0 || end > 360 ? isClockwise ? 360 : 0 : end;
+          range.startAngle = !isClockwise && start <= end ? start + 360 : start;
+          range.endAngle = isClockwise && end <= start ? end + 360 : end;
+          break;
+        case "BottomLeft":
+        case "BottomRight":
+          if ("BottomLeft" === this.position !== this.enableRtl) {
+            isClockwise = this.radialSettings.direction === "Clockwise";
+            this.checkAngleRange(start, end, range, isClockwise, 270, 360, true);
+          } else {
+            isClockwise = this.radialSettings.direction !== "AntiClockwise";
+            this.checkAngleRange(start, end, range, isClockwise, 180, 270, true);
+          }
+          break;
+        case "BottomCenter":
+          isClockwise = this.radialSettings.direction !== "AntiClockwise";
+          this.checkAngleRange(start, end, range, isClockwise, 180, 360, true);
+          break;
+      }
+      range.direction = isClockwise ? "Clockwise" : "AntiClockwise";
+      return range;
+    };
+    SpeedDial2.prototype.checkAngleRange = function(start, end, range, isClockwise, min, max, check0) {
+      start = this.checkAngle(start, isClockwise, min, max, check0);
+      end = this.checkAngle(end, !isClockwise, min, max, check0);
+      var switchVal = isClockwise && end < start || !isClockwise && end > start;
+      range.startAngle = switchVal ? end : start;
+      range.endAngle = switchVal ? start : end;
+    };
+    SpeedDial2.prototype.checkAngle = function(val, isStart, min, max, check0) {
+      if (isNullOrUndefined(val) || val < 0 || val > 360) {
+        return isStart ? min : max;
+      } else {
+        val = check0 ? val === 0 ? 360 : val : val === 360 ? 0 : val;
+        return val >= min && val <= max ? val : isStart ? min : max;
+      }
+    };
+    SpeedDial2.prototype.clearPosition = function() {
+      this.popupEle.style.removeProperty(SDRADICALOFFSET);
+      this.popupEle.style.removeProperty(SDRADICALMINHEIGHT);
+      this.popupEle.style.removeProperty(SDRADICALMINWIDTH);
+      this.popupEle.classList.remove(SDTOPLEFT, SDTOPRIGHT, SDBOTTOMLEFT, SDBOTTOMRIGHT);
+      this.popupEle.classList.remove(SDTOP, SDBOTTOM, SDMIDDLE);
+      this.popupEle.classList.remove(SDHORIZONTALTOP, SDVERTICALBOTTOM);
+      this.popupEle.style.removeProperty(SDVERTDIST);
+      this.clearHorizontalPosition();
+      this.clearOverflow();
+    };
+    SpeedDial2.prototype.clearHorizontalPosition = function() {
+      this.popupEle.style.removeProperty(SDHORZDIST);
+      this.popupEle.style.removeProperty(SDRADICALHORZDIST);
+      this.popupEle.style.removeProperty("top");
+      this.popupEle.style.removeProperty("bottom");
+      this.popupEle.classList.remove(SDRIGHT, SDLEFT, SDCENTER);
+      this.popupEle.classList.remove(SDVERTICALRIGHT, SDHORIZONTALLEFT, SDHORIZONTALRIGHT);
+    };
+    SpeedDial2.prototype.clearOverflow = function() {
+      this.popupEle.classList.remove(SDOVERFLOW, SDVERTOVERFLOW, SDHORZOVERFLOW);
+      this.popupEle.style.removeProperty(SDOVERFLOWLIMIT);
+    };
+    SpeedDial2.prototype.hidePopupEle = function(e) {
+      var _this = this;
+      if (!this.popupEle || !this.isMenuOpen) {
+        return;
+      }
+      var eventArgs = {
+        element: this.popupEle,
+        event: e,
+        cancel: false
+      };
+      this.trigger("beforeClose", eventArgs, function(args) {
+        if (args.cancel) {
+          return;
+        }
+        if (_this.animation.effect !== "None") {
+          var closeAnimation_1 = {
+            name: _this.animation.effect + "Out",
+            timingFunction: "easeOut"
+          };
+          var eleArray_1 = _this.popupTemplate ? [_this.popupEle.firstElementChild] : selectAll("." + SDLI, _this.popupEle);
+          var timeOutInterval_1 = _this.animation.duration / (eleArray_1.length + 1);
+          closeAnimation_1.duration = 2 * timeOutInterval_1;
+          var animateElement_1 = function(curIndex) {
+            var ele2 = eleArray_1[parseInt(curIndex.toString(), 10)];
+            closeAnimation_1.delay = curIndex === eleArray_1.length - 1 ? _this.animation.delay : 0;
+            closeAnimation_1.begin = function() {
+              if (curIndex === eleArray_1.length - 1) {
+                _this.startHide();
+              }
+            };
+            closeAnimation_1.end = function() {
+              ele2.classList.add(SDHIDDEN);
+              if (curIndex === 0) {
+                _this.endHide();
+              }
+            };
+            new Animation(closeAnimation_1).animate(ele2);
+            if (curIndex !== 0) {
+              var index_1 = curIndex - 1;
+              setTimeout(function() {
+                animateElement_1(index_1);
+              }, timeOutInterval_1);
+            }
+          };
+          animateElement_1(eleArray_1.length - 1);
+        } else {
+          _this.startHide();
+          if (!_this.popupTemplate) {
+            var ele = selectAll("." + SDLI, _this.popupEle);
+            ele.forEach(function(element2) {
+              element2.classList.add(SDHIDDEN);
+            });
+          }
+          _this.endHide();
+        }
+      });
+    };
+    SpeedDial2.prototype.startHide = function() {
+      this.element.setAttribute("aria-expanded", "false");
+      this.removeFocus();
+      this.isMenuOpen = false;
+    };
+    SpeedDial2.prototype.endHide = function() {
+      this.fab.setProperties({
+        iconCss: this.openIconCss
+      });
+      this.popupEle.classList.add(SDHIDDEN);
+      if (this.popupTemplate) {
+        this.setVisibility(true);
+      }
+      this.toggleOverlay();
+      if (this.popupTemplate) {
+        this.popupEle.removeAttribute("tabindex");
+      }
+      this.trigger("onClose", {
+        element: this.popupEle
+      });
+    };
+    SpeedDial2.prototype.showPopupEle = function(e) {
+      var _this = this;
+      if (!this.popupEle || this.isMenuOpen) {
+        return;
+      }
+      if (this.popupTemplate || this.mode === "Radial") {
+        this.setCustomRadialPosition();
+      } else {
+        this.setLinearPosition();
+      }
+      var eventArgs = {
+        element: this.popupEle,
+        event: e,
+        cancel: false
+      };
+      this.trigger("beforeOpen", eventArgs, function(args) {
+        if (args.cancel) {
+          return;
+        }
+        if (_this.animation.effect !== "None" || animationMode === "Enable" && _this.animation.effect === "None") {
+          if (animationMode === "Enable" && _this.animation.effect === "None") {
+            _this.animation.effect = "Fade";
+          }
+          if (animationMode === "Enable" && _this.animation.duration === 0) {
+            _this.animation.duration = 400;
+          }
+          var openAnimation_1 = {
+            name: _this.animation.effect + "In",
+            timingFunction: "easeIn"
+          };
+          var eleArray_2 = _this.popupTemplate ? [_this.popupEle.firstElementChild] : selectAll("." + SDLI, _this.popupEle);
+          var timeOutInterval_2 = _this.animation.duration / (eleArray_2.length + 1);
+          openAnimation_1.duration = 2 * timeOutInterval_2;
+          var animateElement_2 = function(curIndex) {
+            var ele2 = eleArray_2[parseInt(curIndex.toString(), 10)];
+            openAnimation_1.delay = curIndex === 0 ? _this.animation.delay : 0;
+            openAnimation_1.begin = function() {
+              if (curIndex === 0) {
+                _this.startShow();
+              }
+              ele2.classList.remove(SDHIDDEN);
+            };
+            openAnimation_1.end = function() {
+              if (curIndex === eleArray_2.length - 1) {
+                _this.endShow();
+              }
+            };
+            new Animation(openAnimation_1).animate(ele2);
+            if (curIndex !== eleArray_2.length - 1) {
+              var index_2 = curIndex + 1;
+              setTimeout(function() {
+                animateElement_2(index_2);
+              }, timeOutInterval_2);
+            }
+          };
+          animateElement_2(0);
+        } else {
+          _this.startShow();
+          if (!_this.popupTemplate) {
+            var ele = selectAll("." + SDLI, _this.popupEle);
+            ele.forEach(function(element2) {
+              element2.classList.remove(SDHIDDEN);
+            });
+          }
+          _this.endShow();
+        }
+      });
+    };
+    SpeedDial2.prototype.startShow = function() {
+      this.element.setAttribute("aria-expanded", "true");
+      this.isMenuOpen = true;
+      this.toggleOverlay();
+      this.popupEle.classList.remove(SDHIDDEN);
+      if (this.popupTemplate) {
+        this.setVisibility(false);
+      }
+    };
+    SpeedDial2.prototype.endShow = function() {
+      if (this.closeIconCss) {
+        this.fab.setProperties({
+          iconCss: this.closeIconCss
+        });
+      }
+      if (this.popupTemplate) {
+        this.popupEle.setAttribute("tabindex", "1");
+        this.popupEle.focus();
+      }
+      this.trigger("onOpen", {
+        element: this.popupEle
+      });
+    };
+    SpeedDial2.prototype.toggleOverlay = function() {
+      if (!this.overlayEle) {
+        return;
+      }
+      this.overlayEle.classList[this.isMenuOpen ? "remove" : "add"](SDHIDDEN);
+    };
+    SpeedDial2.prototype.removeOverlayEle = function() {
+      if (!this.overlayEle) {
+        return;
+      }
+      remove(this.overlayEle);
+      this.overlayEle = void 0;
+    };
+    SpeedDial2.prototype.updatePopupItems = function() {
+      if (this.popupEle) {
+        this.hidePopupEle();
+        this.clearItems();
+        this.createItems();
+        this.updatePositionProperties();
+      } else {
+        this.createPopup();
+      }
+    };
+    SpeedDial2.prototype.handleResize = function(e) {
+      if (!this.popupEle) {
+        return;
+      }
+      this.hidePopupEle(e);
+      this.clearOverflow();
+      this.setPositionProps();
+    };
+    SpeedDial2.prototype.triggerItemClick = function(e, item) {
+      var target = e.target;
+      target = target.classList.contains(SDLI) ? target : closest(target, "." + SDLI);
+      var eventArgs = {
+        element: target,
+        item,
+        event: e
+      };
+      this.trigger("clicked", eventArgs);
+      this.hidePopupEle(e);
+    };
+    SpeedDial2.prototype.show = function() {
+      this.showPopupEle();
+    };
+    SpeedDial2.prototype.hide = function() {
+      this.hidePopupEle();
+    };
+    SpeedDial2.prototype.refreshPosition = function() {
+      this.resizeHandler();
+    };
+    SpeedDial2.prototype.resizeHandler = function(e) {
+      this.handleResize(e);
+    };
+    SpeedDial2.prototype.clearItems = function() {
+      var liList = selectAll("." + SDLI, this.popupEle);
+      liList.forEach(function(element2) {
+        remove(element2);
+      });
+    };
+    SpeedDial2.prototype.unwireEvents = function() {
+      EventHandler.remove(window, "resize", this.resizeHandler);
+      EventHandler.remove(document.body, "click", this.bodyClickHandler);
+      if (this.opensOnHover) {
+        this.unwireFabHover();
+      } else {
+        this.unwireFabClick();
+      }
+    };
+    SpeedDial2.prototype.unwireFabClick = function() {
+      EventHandler.remove(this.fab.element, "click", this.fabClick);
+    };
+    SpeedDial2.prototype.unwireFabHover = function() {
+      this.popupEle.classList.remove(HOVERSD);
+      EventHandler.remove(this.fab.element, "mouseover", this.mouseOverHandle);
+      EventHandler.remove(this.element, "mouseleave", this.mouseLeaveHandle);
+    };
+    SpeedDial2.prototype.unwirePopupEvents = function() {
+      if (isRippleEnabled) {
+        this.removeRippleEffect();
+      }
+      this.removeRippleEffect = null;
+      this.keyboardModule.destroy();
+      this.popupKeyboardModule.destroy();
+      this.documentKeyboardModule.destroy();
+      this.keyboardModule = null;
+      this.popupKeyboardModule = null;
+      this.documentKeyboardModule = null;
+      EventHandler.remove(this.popupEle, "click", this.popupClick);
+      EventHandler.remove(this.popupEle, "mouseleave", this.popupMouseLeaveHandle);
+    };
+    SpeedDial2.prototype.destroy = function() {
+      var _this = this;
+      _super.prototype.destroy.call(this);
+      this.unwireEvents();
+      ["aria-expanded", "aria-haspopup", "aria-controls"].forEach(function(attr) {
+        _this.element.removeAttribute(attr);
+      });
+      if (this.popupEle) {
+        this.unwirePopupEvents();
+        remove(this.popupEle);
+        this.popupEle = void 0;
+      }
+      this.removeOverlayEle();
+      this.fab.destroy();
+      this.fab = void 0;
+    };
+    SpeedDial2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var fabProplist = ["content", "cssClass", "disabled", "enablePersistence", "enableRtl", "iconPosition", "position", "target", "template", "title", "visible", "isPrimary"];
+      var fabModel = extend({}, newProp);
+      for (var _i = 0, _a = Object.keys(fabModel); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        if (fabProplist.indexOf(prop) < 0) {
+          deleteObject(fabModel, prop);
+        }
+      }
+      this.fab.setProperties(fabModel);
+      for (var _b = 0, _c = Object.keys(newProp); _b < _c.length; _b++) {
+        var prop = _c[_b];
+        switch (prop) {
+          case "cssClass":
+            if (!this.popupEle) {
+              break;
+            }
+            if (oldProp.cssClass) {
+              removeClass(this.overlayEle ? [this.popupEle, this.overlayEle] : [this.popupEle], oldProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            if (newProp.cssClass) {
+              addClass(this.overlayEle ? [this.popupEle, this.overlayEle] : [this.popupEle], newProp.cssClass.split(/\s+/).filter(function(c) {
+                return c.length > 0;
+              }));
+            }
+            break;
+          case "visible":
+          case "disabled":
+            this.hide();
+            break;
+          case "enableRtl":
+            if (!this.popupEle) {
+              break;
+            }
+            this.setRTL();
+            break;
+          case "openIconCss":
+            if (!this.isMenuOpen) {
+              this.fab.setProperties({
+                iconCss: this.openIconCss
+              });
+            }
+            break;
+          case "closeIconCss":
+            if (this.isMenuOpen) {
+              this.fab.setProperties({
+                iconCss: this.closeIconCss
+              });
+            }
+            break;
+          case "position":
+            if (!this.popupEle) {
+              break;
+            }
+            this.updatePositionProperties();
+            break;
+          case "direction":
+            if (!this.popupEle || this.popupTemplate) {
+              break;
+            }
+            this.updatePositionProperties();
+            break;
+          case "popupTemplate":
+            this.updatePopupTemplate();
+            break;
+          case "target":
+            this.hidePopupEle();
+            this.checkTarget();
+            if (this.overlayEle) {
+              this.element.insertAdjacentElement("beforebegin", this.overlayEle);
+            }
+            if (!this.popupEle) {
+              break;
+            }
+            this.element.insertAdjacentElement("afterend", this.popupEle);
+            this.updatePositionProperties();
+            break;
+          case "items":
+          case "itemTemplate":
+            if (this.popupTemplate) {
+              break;
+            }
+            this.updatePopupItems();
+            break;
+          case "modal":
+            if (newProp.modal) {
+              this.createOverlay();
+            } else {
+              this.removeOverlayEle();
+            }
+            break;
+          case "mode":
+            if (!this.popupEle || this.popupTemplate) {
+              break;
+            }
+            this.popupEle.classList.remove(RADIALSD, LINEARSD);
+            this.popupEle.classList.add(this.mode === "Radial" ? RADIALSD : LINEARSD);
+            this.updatePositionProperties();
+            break;
+          case "radialSettings":
+            if (this.popupEle && this.mode === "Radial" && !this.popupTemplate) {
+              this.setRadialPosition();
+            }
+            break;
+          case "opensOnHover":
+            if (this.opensOnHover) {
+              this.unwireFabClick();
+              this.wireFabHover();
+            } else {
+              this.unwireFabHover();
+              this.wireFabClick();
+            }
+            break;
+        }
+      }
+    };
+    __decorate7([Complex({}, SpeedDialAnimationSettings)], SpeedDial2.prototype, "animation", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "content", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "closeIconCss", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "cssClass", void 0);
+    __decorate7([Property("Auto")], SpeedDial2.prototype, "direction", void 0);
+    __decorate7([Property(false)], SpeedDial2.prototype, "disabled", void 0);
+    __decorate7([Property("Left")], SpeedDial2.prototype, "iconPosition", void 0);
+    __decorate7([Collection([], SpeedDialItem)], SpeedDial2.prototype, "items", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "itemTemplate", void 0);
+    __decorate7([Property("Linear")], SpeedDial2.prototype, "mode", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "openIconCss", void 0);
+    __decorate7([Property(false)], SpeedDial2.prototype, "opensOnHover", void 0);
+    __decorate7([Property("BottomRight")], SpeedDial2.prototype, "position", void 0);
+    __decorate7([Property(false)], SpeedDial2.prototype, "modal", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "popupTemplate", void 0);
+    __decorate7([Complex({}, RadialSettings)], SpeedDial2.prototype, "radialSettings", void 0);
+    __decorate7([Property("")], SpeedDial2.prototype, "target", void 0);
+    __decorate7([Property(true)], SpeedDial2.prototype, "visible", void 0);
+    __decorate7([Property(true)], SpeedDial2.prototype, "isPrimary", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "beforeClose", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "beforeItemRender", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "beforeOpen", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "created", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "clicked", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "onClose", void 0);
+    __decorate7([Event()], SpeedDial2.prototype, "onOpen", void 0);
+    SpeedDial2 = __decorate7([NotifyPropertyChanges], SpeedDial2);
+    return SpeedDial2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-buttons/src/smart-paste-button/smart-paste-button.js
+var __extends8 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate8 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __awaiter = function(thisArg, _arguments, P, generator) {
+  return new (P || (P = Promise))(function(resolve, reject) {
+    function fulfilled(value) {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function rejected(value) {
+      try {
+        step(generator["throw"](value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function step(result) {
+      result.done ? resolve(result.value) : new P(function(resolve2) {
+        resolve2(result.value);
+      }).then(fulfilled, rejected);
+    }
+    step((generator = generator.apply(thisArg, _arguments || [])).next());
+  });
+};
+var __generator = function(thisArg, body) {
+  var _ = {
+    label: 0,
+    sent: function() {
+      if (t[0] & 1) throw t[1];
+      return t[1];
+    },
+    trys: [],
+    ops: []
+  }, f, y, t, g;
+  return g = {
+    next: verb(0),
+    "throw": verb(1),
+    "return": verb(2)
+  }, typeof Symbol === "function" && (g[Symbol.iterator] = function() {
+    return this;
+  }), g;
+  function verb(n) {
+    return function(v) {
+      return step([n, v]);
+    };
+  }
+  function step(op) {
+    if (f) throw new TypeError("Generator is already executing.");
+    while (_) try {
+      if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+      if (y = 0, t) op = [op[0] & 2, t.value];
+      switch (op[0]) {
+        case 0:
+        case 1:
+          t = op;
+          break;
+        case 4:
+          _.label++;
+          return {
+            value: op[1],
+            done: false
+          };
+        case 5:
+          _.label++;
+          y = op[1];
+          op = [0];
+          continue;
+        case 7:
+          op = _.ops.pop();
+          _.trys.pop();
+          continue;
+        default:
+          if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+            _ = 0;
+            continue;
+          }
+          if (op[0] === 3 && (!t || op[1] > t[0] && op[1] < t[3])) {
+            _.label = op[1];
+            break;
+          }
+          if (op[0] === 6 && _.label < t[1]) {
+            _.label = t[1];
+            t = op;
+            break;
+          }
+          if (t && _.label < t[2]) {
+            _.label = t[2];
+            _.ops.push(op);
+            break;
+          }
+          if (t[2]) _.ops.pop();
+          _.trys.pop();
+          continue;
+      }
+      op = body.call(thisArg, _);
+    } catch (e) {
+      op = [6, e];
+      y = 0;
+    } finally {
+      f = t = 0;
+    }
+    if (op[0] & 5) throw op[1];
+    return {
+      value: op[0] ? op[1] : void 0,
+      done: true
+    };
+  }
+};
+var SmartPasteButton = (
+  /** @class */
+  function(_super) {
+    __extends8(SmartPasteButton2, _super);
+    function SmartPasteButton2(options, element2) {
+      return _super.call(this, options, element2) || this;
+    }
+    SmartPasteButton2.prototype.wireEvents = function() {
+      EventHandler.add(this.element, "click", this.smartPasteBtnClickHandler, this);
+    };
+    SmartPasteButton2.prototype.unWireEvents = function() {
+      EventHandler.remove(this.element, "click", this.smartPasteBtnClickHandler);
+    };
+    SmartPasteButton2.prototype.smartPasteBtnClickHandler = function(args) {
+      return __awaiter(this, void 0, void 0, function() {
+        var target, formElement, formFields, clipboardContent, fieldsData, systemRole, userRole, settings, response;
+        return __generator(this, function(_a) {
+          switch (_a.label) {
+            case 0:
+              target = args.target;
+              formElement = target.closest("form");
+              if (!formElement) {
+                return [
+                  2
+                  /*return*/
+                ];
+              }
+              formFields = this.getFormFields(formElement);
+              if (formFields.length === 0) {
+                return [
+                  2
+                  /*return*/
+                ];
+              }
+              return [4, this.getClipboardContent().then(function(text) {
+                return text;
+              })];
+            case 1:
+              clipboardContent = _a.sent();
+              if (!(clipboardContent !== "Clipboard API not supported" && clipboardContent !== "Clipboard access failed")) return [3, 6];
+              _a.label = 2;
+            case 2:
+              _a.trys.push([2, , 5, 6]);
+              this.disabled = true;
+              fieldsData = formFields.map(function(field) {
+                return {
+                  fieldName: field.fieldName,
+                  description: field.description,
+                  allowedValues: field.allowedValues,
+                  type: field.type
+                };
+              });
+              systemRole = "\nCurrent date: " + (/* @__PURE__ */ new Date()).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+              }) + "\n\nEach response line matches the following format:\nFIELD identifier^^^value\n\nGive a response with the following lines only, with values inferred from USER_DATA:\n" + this.formatFields(fieldsData) + "\nEND_RESPONSE\n\nDo not explain how the values were determined.\nFor fields without any corresponding information in USER_DATA, use value NO_DATA.";
+              userRole = "\nUSER_DATA: " + clipboardContent + "\n                    ";
+              settings = {
+                messages: [{
+                  role: "system",
+                  content: systemRole
+                }, {
+                  role: "user",
+                  content: userRole
+                }],
+                temperature: 0,
+                topP: 1,
+                maxTokens: 2e3,
+                frequencyPenalty: 0.1,
+                presencePenalty: 0,
+                stop: ["END_RESPONSE"]
+              };
+              if (!(typeof this.aiAssistHandler === "function")) return [3, 4];
+              return [4, this.aiAssistHandler(settings)];
+            case 3:
+              response = _a.sent();
+              if (typeof response === "string" && response !== "") {
+                this.setFormFields(formElement, formFields, response);
+              }
+              _a.label = 4;
+            case 4:
+              return [3, 6];
+            case 5:
+              this.disabled = false;
+              return [
+                7
+                /*endfinally*/
+              ];
+            case 6:
+              return [
+                2
+                /*return*/
+              ];
+          }
+        });
+      });
+    };
+    SmartPasteButton2.prototype.formatFields = function(fields) {
+      var result = [];
+      fields.forEach(function(field) {
+        var fieldOutput = [];
+        fieldOutput.push("\nFIELD " + field.fieldName + "^^^");
+        if (field.description) {
+          fieldOutput.push("The " + field.description);
+        }
+        if (field.allowedValues && field.allowedValues.length > 0) {
+          fieldOutput.push(" (multiple choice, with allowed values: ");
+          fieldOutput.push(field.allowedValues.map(function(val) {
+            return "" + val;
+          }).join(","));
+          fieldOutput.push(")");
+        } else {
+          fieldOutput.push(" of type " + field.type);
+        }
+        result.push(fieldOutput.join(""));
+      });
+      return result.join("");
+    };
+    SmartPasteButton2.prototype.setFormFields = function(form, formFields, response) {
+      var _this = this;
+      var responseData = {};
+      var fieldPrefix = "FIELD ";
+      var currentField = null;
+      response.split("\n").forEach(function(line) {
+        if (line.startsWith(fieldPrefix)) {
+          var parts = line.substring(fieldPrefix.length).split("^^^");
+          if (parts.length === 2) {
+            responseData["" + parts[0]] = parts[1];
+            currentField = parts[0];
+          }
+        } else if (currentField) {
+          responseData["" + currentField] += "\n" + line;
+        }
+      });
+      formFields.forEach(function(field) {
+        var value = responseData[field.fieldName];
+        if (value !== void 0) {
+          value = value.trim();
+          if (value === "NO_DATA") {
+            return;
+          }
+          if (field.element instanceof HTMLInputElement && field.element.type === "radio") {
+            var radioButton = _this.findRadioButton(form, field.element.name, value);
+            if (radioButton) {
+              _this.updateElementValue(radioButton, "true");
+            }
+          } else {
+            _this.updateElementValue(field.element, value);
+          }
+        }
+      });
+    };
+    SmartPasteButton2.prototype.findRadioButton = function(form, name, value) {
+      var _this = this;
+      var radioButtons = Array.from(form.querySelectorAll("input[type=radio]")).filter(function(radio) {
+        return radio instanceof HTMLInputElement && radio.name === name;
+      }).map(function(radio) {
+        return {
+          elem: radio,
+          text: _this.getElementDescription(form, radio)
+        };
+      });
+      var exactMatch = radioButtons.find(function(radio) {
+        return radio.text === value;
+      });
+      if (exactMatch) {
+        return exactMatch.elem;
+      }
+      var partialMatch = radioButtons.filter(function(radio) {
+        return radio.text && radio.text.includes(value);
+      });
+      if (partialMatch.length === 1) {
+        return partialMatch[0].elem;
+      }
+      return null;
+    };
+    SmartPasteButton2.prototype.triggerBeforeChange = function(element2) {
+      element2.dispatchEvent(new CustomEvent("beforeinput", {
+        bubbles: true,
+        detail: {
+          fromSmartComponents: true
+        }
+      }));
+    };
+    SmartPasteButton2.prototype.triggerAfterChange = function(element2) {
+      element2.dispatchEvent(new CustomEvent("input", {
+        bubbles: true,
+        detail: {
+          fromSmartComponents: true
+        }
+      }));
+      element2.dispatchEvent(new CustomEvent("change", {
+        bubbles: true,
+        detail: {
+          fromSmartComponents: true
+        }
+      }));
+    };
+    SmartPasteButton2.prototype.updateElementValue = function(element2, value) {
+      var isEjsControl = element2.classList.contains("e-control");
+      if (element2 instanceof HTMLInputElement && (element2.type === "radio" || element2.type === "checkbox")) {
+        var responseValue = value == null ? void 0 : value.toString().toLowerCase();
+        var isResponseValue = responseValue === "true" || responseValue === "yes" || responseValue === "on";
+        if (element2.checked !== isResponseValue) {
+          this.triggerBeforeChange(element2);
+          if (isEjsControl) {
+            element2["ej2_instances"][0].checked = isResponseValue;
+          } else {
+            element2.checked = isResponseValue;
+          }
+          this.triggerAfterChange(element2);
+        }
+      } else if (element2 instanceof HTMLSelectElement) {
+        var optionText_1 = value.toString();
+        var index = null;
+        var options = Array.from(element2.querySelectorAll("option"));
+        var exactMatch = options.filter(function(option) {
+          return option.textContent === optionText_1;
+        });
+        if (exactMatch.length > 0) {
+          index = options.indexOf(exactMatch[0]);
+        } else {
+          var partialMatch = options.filter(function(option) {
+            return option.textContent && option.textContent.indexOf(optionText_1) >= 0;
+          });
+          if (partialMatch.length === 1) {
+            index = options.indexOf(partialMatch[0]);
+          }
+        }
+        if (index !== null && element2.selectedIndex !== index) {
+          this.triggerBeforeChange(element2);
+          if (isEjsControl) {
+            element2["ej2_instances"][0].index = index;
+          } else {
+            element2.selectedIndex = index;
+          }
+          this.triggerAfterChange(element2);
+        }
+      } else {
+        this.triggerBeforeChange(element2);
+        if (element2.classList.contains("e-rating") || element2.classList.contains("e-colorpicker")) {
+          element2["ej2_instances"][0].value = value;
+        } else {
+          element2.value = value;
+        }
+        this.triggerAfterChange(element2);
+      }
+      element2.focus();
+    };
+    SmartPasteButton2.prototype.getFormFields = function(form) {
+      var _this = this;
+      var fields = [];
+      var uniqueCount = 0;
+      form.querySelectorAll("input, select, textarea").forEach(function(element2) {
+        if (!(element2 instanceof HTMLInputElement || element2 instanceof HTMLSelectElement || element2 instanceof HTMLTextAreaElement)) {
+          return;
+        }
+        if (element2.type === "hidden" || _this.isFieldIgnore(element2)) {
+          return;
+        }
+        var isRadioButton = element2.type === "radio";
+        var identifier = isRadioButton ? element2.name : element2.id || element2.name || "unidentified_" + ++uniqueCount;
+        if (isRadioButton && fields.find(function(field) {
+          return field.fieldName === identifier;
+        })) {
+          return;
+        }
+        var FieldDescription = null;
+        if (!isRadioButton) {
+          FieldDescription = _this.getElementDescription(form, element2);
+          if (!FieldDescription) {
+            return;
+          }
+        }
+        var fieldInfo = {
+          fieldName: element2.name,
+          description: FieldDescription,
+          element: element2,
+          type: element2.type === "checkbox" ? "boolean" : element2.type === "number" ? "number" : "string"
+        };
+        if (element2 instanceof HTMLSelectElement) {
+          var options = Array.from(element2.querySelectorAll("option")).filter(function(option) {
+            return option.value;
+          });
+          fieldInfo.allowedValues = options.map(function(option) {
+            return option.textContent;
+          });
+          fieldInfo.type = "fixed-choices";
+        } else if (isRadioButton) {
+          fieldInfo.allowedValues = [];
+          fieldInfo.type = "fixed-choices";
+          Array.from(form.querySelectorAll("input[type=radio]")).forEach(function(radio) {
+            if (radio.name === identifier) {
+              var radioDescription = _this.getElementDescription(form, radio);
+              if (radioDescription) {
+                fieldInfo.allowedValues.push(radioDescription);
+              }
+            }
+          });
+        }
+        fields.push(fieldInfo);
+      });
+      return fields;
+    };
+    SmartPasteButton2.prototype.isFieldIgnore = function(element2) {
+      return element2.hasAttribute("data-smartpaste-ignore") || element2.hasAttribute("aria-disabled") && element2.getAttribute("aria-disabled") === "true" || element2.hasAttribute("disabled") || element2.hasAttribute("readonly") || element2.hasAttribute("aria-readonly") && element2.getAttribute("aria-readonly") === "true" || element2.hasAttribute("aria-hidden") && element2.getAttribute("aria-hidden") === "true";
+    };
+    SmartPasteButton2.prototype.getElementDescription = function(form, element2) {
+      if (element2.hasAttribute("data-smartpaste-description")) {
+        return element2.getAttribute("data-smartpaste-description");
+      }
+      if ((element2 instanceof HTMLInputElement || element2 instanceof HTMLTextAreaElement) && element2.placeholder) {
+        return element2.placeholder;
+      }
+      var label = form.querySelector('label[for="' + element2.id + '"]');
+      if (label) {
+        return label.textContent.trim();
+      }
+      return element2.name || element2.id;
+    };
+    SmartPasteButton2.prototype.getClipboardContent = function() {
+      return __awaiter(this, void 0, void 0, function() {
+        var navigatorObj, customClipboard, error_1;
+        return __generator(this, function(_a) {
+          switch (_a.label) {
+            case 0:
+              navigatorObj = navigator;
+              customClipboard = document.getElementById("custom-clipboard");
+              if (!(customClipboard && customClipboard.value)) return [3, 1];
+              return [2, customClipboard.value];
+            case 1:
+              if (!(typeof window !== "undefined" && navigatorObj.clipboard && navigatorObj.clipboard.readText)) return [3, 6];
+              _a.label = 2;
+            case 2:
+              _a.trys.push([2, 4, , 5]);
+              return [4, navigatorObj.clipboard.readText()];
+            case 3:
+              return [2, _a.sent()];
+            case 4:
+              error_1 = _a.sent();
+              return [2, "Clipboard access failed"];
+            case 5:
+              return [3, 7];
+            case 6:
+              return [2, "Clipboard API not supported"];
+            case 7:
+              return [
+                2
+                /*return*/
+              ];
+          }
+        });
+      });
+    };
+    __decorate8([Property()], SmartPasteButton2.prototype, "aiAssistHandler", void 0);
+    return SmartPasteButton2;
+  }(Button)
+);
+
+// node_modules/@syncfusion/ej2-popups/src/common/collision.js
+var parentDocument2;
+var targetContainer;
+function fit(element2, viewPortElement, axis, position) {
+  if (viewPortElement === void 0) {
+    viewPortElement = null;
+  }
+  if (axis === void 0) {
+    axis = {
+      X: false,
+      Y: false
+    };
+  }
+  if (!axis.Y && !axis.X) {
+    return {
+      left: 0,
+      top: 0
+    };
+  }
+  var elemData = element2.getBoundingClientRect();
+  targetContainer = viewPortElement;
+  parentDocument2 = element2.ownerDocument;
+  if (!position) {
+    position = calculatePosition(element2, "left", "top");
+  }
+  if (axis.X) {
+    var containerWidth = targetContainer ? getTargetContainerWidth() : getViewPortWidth();
+    var containerLeft = ContainerLeft();
+    var containerRight = ContainerRight();
+    var overLeft = containerLeft - position.left;
+    var overRight = position.left + elemData.width - containerRight;
+    if (elemData.width > containerWidth) {
+      if (overLeft > 0 && overRight <= 0) {
+        position.left = containerRight - elemData.width;
+      } else if (overRight > 0 && overLeft <= 0) {
+        position.left = containerLeft;
+      } else {
+        position.left = overLeft > overRight ? containerRight - elemData.width : containerLeft;
+      }
+    } else if (overLeft > 0) {
+      position.left += overLeft;
+    } else if (overRight > 0) {
+      position.left -= overRight;
+    }
+  }
+  if (axis.Y) {
+    var containerHeight = targetContainer ? getTargetContainerHeight() : getViewPortHeight();
+    var containerTop = ContainerTop();
+    var containerBottom = ContainerBottom();
+    var overTop = containerTop - position.top;
+    var overBottom = position.top + elemData.height - containerBottom;
+    if (elemData.height > containerHeight) {
+      if (overTop > 0 && overBottom <= 0) {
+        position.top = containerBottom - elemData.height;
+      } else if (overBottom > 0 && overTop <= 0) {
+        position.top = containerTop;
+      } else {
+        position.top = overTop > overBottom ? containerBottom - elemData.height : containerTop;
+      }
+    } else if (overTop > 0) {
+      position.top += overTop;
+    } else if (overBottom > 0) {
+      position.top -= overBottom;
+    }
+  }
+  return position;
+}
+function isCollide(element2, viewPortElement, x, y) {
+  if (viewPortElement === void 0) {
+    viewPortElement = null;
+  }
+  var elemOffset = calculatePosition(element2, "left", "top");
+  if (x) {
+    elemOffset.left = x;
+  }
+  if (y) {
+    elemOffset.top = y;
+  }
+  var data = [];
+  targetContainer = viewPortElement;
+  parentDocument2 = element2.ownerDocument;
+  var elementRect2 = element2.getBoundingClientRect();
+  var top = elemOffset.top;
+  var left = elemOffset.left;
+  var right = elemOffset.left + elementRect2.width;
+  var bottom = elemOffset.top + elementRect2.height;
+  var yAxis = topCollideCheck(top, bottom);
+  var xAxis = leftCollideCheck(left, right);
+  if (yAxis.topSide) {
+    data.push("top");
+  }
+  if (xAxis.rightSide) {
+    data.push("right");
+  }
+  if (xAxis.leftSide) {
+    data.push("left");
+  }
+  if (yAxis.bottomSide) {
+    data.push("bottom");
+  }
+  return data;
+}
+function flip(element2, target, offsetX, offsetY, positionX, positionY, viewPortElement, axis, fixedParent2) {
+  if (viewPortElement === void 0) {
+    viewPortElement = null;
+  }
+  if (axis === void 0) {
+    axis = {
+      X: true,
+      Y: true
+    };
+  }
+  if (!target || !element2 || !positionX || !positionY || !axis.X && !axis.Y) {
+    return;
+  }
+  var tEdge = {
+    TL: null,
+    TR: null,
+    BL: null,
+    BR: null
+  }, eEdge = {
+    TL: null,
+    TR: null,
+    BL: null,
+    BR: null
+    /* eslint-enable */
+  };
+  var elementRect2;
+  if (window.getComputedStyle(element2).display === "none") {
+    var oldVisibility = element2.style.visibility;
+    element2.style.visibility = "hidden";
+    element2.style.display = "block";
+    elementRect2 = element2.getBoundingClientRect();
+    element2.style.removeProperty("display");
+    element2.style.visibility = oldVisibility;
+  } else {
+    elementRect2 = element2.getBoundingClientRect();
+  }
+  var pos = {
+    posX: positionX,
+    posY: positionY,
+    offsetX,
+    offsetY,
+    position: {
+      left: 0,
+      top: 0
+    }
+  };
+  targetContainer = viewPortElement;
+  parentDocument2 = target.ownerDocument;
+  updateElementData(target, tEdge, pos, fixedParent2, elementRect2);
+  setPosition(eEdge, pos, elementRect2);
+  if (axis.X) {
+    leftFlip(target, eEdge, tEdge, pos, elementRect2, true);
+  }
+  if (axis.Y && tEdge.TL.top > -1) {
+    topFlip(target, eEdge, tEdge, pos, elementRect2, true);
+  }
+  setPopup(element2, pos, elementRect2);
+}
+function setPopup(element2, pos, elementRect2) {
+  var left = 0;
+  var top = 0;
+  if (element2.offsetParent != null && (getComputedStyle(element2.offsetParent).position === "absolute" || getComputedStyle(element2.offsetParent).position === "relative")) {
+    var data = calculatePosition(element2.offsetParent, "left", "top", false, elementRect2);
+    left = data.left;
+    top = data.top;
+  }
+  var scaleX = 1;
+  var scaleY = 1;
+  var tranformElement = getTransformElement(element2);
+  if (tranformElement) {
+    var transformStyle = getComputedStyle(tranformElement).transform;
+    if (transformStyle !== "none") {
+      var matrix = new DOMMatrix(transformStyle);
+      scaleX = matrix.a;
+      scaleY = matrix.d;
+    }
+    var zoomStyle = getComputedStyle(tranformElement).zoom;
+    if (zoomStyle !== "none") {
+      var bodyZoom = getZoomValue(document.body);
+      scaleX = bodyZoom * scaleX;
+      scaleY = bodyZoom * scaleY;
+    }
+  }
+  element2.style.top = pos.position.top / scaleY + pos.offsetY - top / scaleY + "px";
+  element2.style.left = pos.position.left / scaleX + pos.offsetX - left / scaleX + "px";
+}
+function getZoomValue(element2) {
+  var zoomValue = getComputedStyle(element2).zoom;
+  return parseFloat(zoomValue) || 1;
+}
+function getTransformElement(element2) {
+  while (element2) {
+    var transform = window.getComputedStyle(element2).transform;
+    var zoom = getZoomValue(document.body);
+    if (transform && transform !== "none" || zoom && zoom !== 1) {
+      return element2;
+    }
+    if (element2 === document.body) {
+      return null;
+    }
+    element2 = element2.offsetParent || element2.parentElement;
+  }
+  return null;
+}
+function updateElementData(target, edge, pos, fixedParent2, elementRect2) {
+  pos.position = calculatePosition(target, pos.posX, pos.posY, fixedParent2, elementRect2);
+  edge.TL = calculatePosition(target, "left", "top", fixedParent2, elementRect2);
+  edge.TR = calculatePosition(target, "right", "top", fixedParent2, elementRect2);
+  edge.BR = calculatePosition(target, "left", "bottom", fixedParent2, elementRect2);
+  edge.BL = calculatePosition(target, "right", "bottom", fixedParent2, elementRect2);
+}
+function setPosition(eStatus, pos, elementRect2) {
+  eStatus.TL = {
+    top: pos.position.top + pos.offsetY,
+    left: pos.position.left + pos.offsetX
+  };
+  eStatus.TR = {
+    top: eStatus.TL.top,
+    left: eStatus.TL.left + elementRect2.width
+  };
+  eStatus.BL = {
+    top: eStatus.TL.top + elementRect2.height,
+    left: eStatus.TL.left
+  };
+  eStatus.BR = {
+    top: eStatus.TL.top + elementRect2.height,
+    left: eStatus.TL.left + elementRect2.width
+  };
+}
+function leftCollideCheck(left, right) {
+  var leftSide = false, rightSide = false;
+  if (left - getBodyScrollLeft2() < ContainerLeft()) {
+    leftSide = true;
+  }
+  if (right > ContainerRight()) {
+    rightSide = true;
+  }
+  return {
+    leftSide,
+    rightSide
+  };
+}
+function leftFlip(target, edge, tEdge, pos, elementRect2, deepCheck) {
+  var collideSide = leftCollideCheck(edge.TL.left, edge.TR.left);
+  if (tEdge.TL.left - getBodyScrollLeft2() <= ContainerLeft()) {
+    collideSide.leftSide = false;
+  }
+  if (tEdge.TR.left > ContainerRight()) {
+    collideSide.rightSide = false;
+  }
+  if (collideSide.leftSide && !collideSide.rightSide || !collideSide.leftSide && collideSide.rightSide) {
+    if (pos.posX === "right") {
+      pos.posX = "left";
+    } else {
+      pos.posX = "right";
+    }
+    pos.offsetX = pos.offsetX + elementRect2.width;
+    pos.offsetX = -1 * pos.offsetX;
+    pos.position = calculatePosition(target, pos.posX, pos.posY, false);
+    setPosition(edge, pos, elementRect2);
+    if (deepCheck) {
+      leftFlip(target, edge, tEdge, pos, elementRect2, false);
+    }
+  }
+}
+function topFlip(target, edge, tEdge, pos, elementRect2, deepCheck) {
+  var collideSide = topCollideCheck(edge.TL.top, edge.BL.top);
+  if (tEdge.TL.top - getBodyScrollTop2() <= ContainerTop()) {
+    collideSide.topSide = false;
+  }
+  if (tEdge.BL.top >= ContainerBottom() && target.getBoundingClientRect().bottom < window.innerHeight) {
+    collideSide.bottomSide = false;
+  }
+  if (collideSide.topSide && !collideSide.bottomSide || !collideSide.topSide && collideSide.bottomSide) {
+    if (pos.posY === "top") {
+      pos.posY = "bottom";
+    } else {
+      pos.posY = "top";
+    }
+    pos.offsetY = pos.offsetY + elementRect2.height;
+    pos.offsetY = -1 * pos.offsetY;
+    pos.position = calculatePosition(target, pos.posX, pos.posY, false, elementRect2);
+    setPosition(edge, pos, elementRect2);
+    if (deepCheck) {
+      topFlip(target, edge, tEdge, pos, elementRect2, false);
+    }
+  }
+}
+function topCollideCheck(top, bottom) {
+  var topSide = false, bottomSide = false;
+  if (top - getBodyScrollTop2() < ContainerTop()) {
+    topSide = true;
+  }
+  if (bottom > ContainerBottom()) {
+    bottomSide = true;
+  }
+  return {
+    topSide,
+    bottomSide
+  };
+}
+function getTargetContainerWidth() {
+  return targetContainer.getBoundingClientRect().width;
+}
+function getTargetContainerHeight() {
+  return targetContainer.getBoundingClientRect().height;
+}
+function getTargetContainerLeft() {
+  return targetContainer.getBoundingClientRect().left;
+}
+function getTargetContainerTop() {
+  return targetContainer.getBoundingClientRect().top;
+}
+function ContainerTop() {
+  if (targetContainer) {
+    return getTargetContainerTop();
+  }
+  return 0;
+}
+function ContainerLeft() {
+  if (targetContainer) {
+    return getTargetContainerLeft();
+  }
+  return 0;
+}
+function ContainerRight() {
+  if (targetContainer) {
+    return getBodyScrollLeft2() + getTargetContainerLeft() + getTargetContainerWidth();
+  }
+  return getBodyScrollLeft2() + getViewPortWidth();
+}
+function ContainerBottom() {
+  if (targetContainer) {
+    return getBodyScrollTop2() + getTargetContainerTop() + getTargetContainerHeight();
+  }
+  return getBodyScrollTop2() + getViewPortHeight();
+}
+function getBodyScrollTop2() {
+  return parentDocument2.documentElement.scrollTop || parentDocument2.body.scrollTop;
+}
+function getBodyScrollLeft2() {
+  return parentDocument2.documentElement.scrollLeft || parentDocument2.body.scrollLeft;
+}
+function getViewPortHeight() {
+  return window.innerHeight;
+}
+function getViewPortWidth() {
+  var windowWidth = window.innerWidth;
+  var documentReact = document.documentElement.getBoundingClientRect();
+  var offsetWidth = isNullOrUndefined(document.documentElement) ? 0 : documentReact.width;
+  return windowWidth - (windowWidth - offsetWidth);
+}
+function destroy2() {
+  targetContainer = null;
+  parentDocument2 = null;
+}
+
+// node_modules/@syncfusion/ej2-popups/src/popup/popup.js
+var __extends9 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate9 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var PositionData = (
+  /** @class */
+  function(_super) {
+    __extends9(PositionData2, _super);
+    function PositionData2() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate9([Property("left")], PositionData2.prototype, "X", void 0);
+    __decorate9([Property("top")], PositionData2.prototype, "Y", void 0);
+    return PositionData2;
+  }(ChildProperty)
+);
+var CLASSNAMES = {
+  ROOT: "e-popup",
+  RTL: "e-rtl",
+  OPEN: "e-popup-open",
+  CLOSE: "e-popup-close"
+};
+var Popup = (
+  /** @class */
+  function(_super) {
+    __extends9(Popup2, _super);
+    function Popup2(element2, options) {
+      return _super.call(this, options, element2) || this;
+    }
+    Popup2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "width":
+            setStyleAttribute(this.element, {
+              "width": formatUnit(newProp.width)
+            });
+            break;
+          case "height":
+            setStyleAttribute(this.element, {
+              "height": formatUnit(newProp.height)
+            });
+            break;
+          case "zIndex":
+            setStyleAttribute(this.element, {
+              "zIndex": newProp.zIndex
+            });
+            break;
+          case "enableRtl":
+            this.setEnableRtl();
+            break;
+          case "position":
+          case "relateTo":
+            this.refreshPosition();
+            break;
+          case "offsetX": {
+            var x = newProp.offsetX - oldProp.offsetX;
+            this.element.style.left = (parseInt(this.element.style.left, 10) + x).toString() + "px";
+            break;
+          }
+          case "offsetY": {
+            var y = newProp.offsetY - oldProp.offsetY;
+            this.element.style.top = (parseInt(this.element.style.top, 10) + y).toString() + "px";
+            break;
+          }
+          case "content":
+            this.setContent();
+            break;
+          case "actionOnScroll":
+            if (newProp.actionOnScroll !== "none") {
+              this.wireScrollEvents();
+            } else {
+              this.unwireScrollEvents();
+            }
+            break;
+        }
+      }
+    };
+    Popup2.prototype.getModuleName = function() {
+      return "popup";
+    };
+    Popup2.prototype.resolveCollision = function() {
+      this.checkCollision();
+    };
+    Popup2.prototype.getPersistData = function() {
+      return this.addOnPersist([]);
+    };
+    Popup2.prototype.destroy = function() {
+      if (this.element.classList.contains("e-popup-open")) {
+        this.unwireEvents();
+      }
+      this.element.classList.remove(CLASSNAMES.ROOT, CLASSNAMES.RTL, CLASSNAMES.OPEN, CLASSNAMES.CLOSE);
+      this.content = null;
+      this.relateTo = null;
+      destroy2();
+      _super.prototype.destroy.call(this);
+    };
+    Popup2.prototype.render = function() {
+      this.element.classList.add(CLASSNAMES.ROOT);
+      var styles = {};
+      if (this.zIndex !== 1e3) {
+        styles.zIndex = this.zIndex;
+      }
+      if (this.width !== "auto") {
+        styles.width = formatUnit(this.width);
+      }
+      if (this.height !== "auto") {
+        styles.height = formatUnit(this.height);
+      }
+      setStyleAttribute(this.element, styles);
+      this.fixedParent = false;
+      this.setEnableRtl();
+      this.setContent();
+    };
+    Popup2.prototype.wireEvents = function() {
+      if (Browser.isDevice) {
+        EventHandler.add(window, "orientationchange", this.orientationOnChange, this);
+      }
+      if (this.actionOnScroll !== "none") {
+        this.wireScrollEvents();
+      }
+    };
+    Popup2.prototype.wireScrollEvents = function() {
+      if (this.getRelateToElement()) {
+        for (var _i = 0, _a = this.getScrollableParent(this.getRelateToElement()); _i < _a.length; _i++) {
+          var parent_1 = _a[_i];
+          EventHandler.add(parent_1, "scroll", this.scrollRefresh, this);
+        }
+      }
+    };
+    Popup2.prototype.unwireEvents = function() {
+      if (Browser.isDevice) {
+        EventHandler.remove(window, "orientationchange", this.orientationOnChange);
+      }
+      if (this.actionOnScroll !== "none") {
+        this.unwireScrollEvents();
+      }
+    };
+    Popup2.prototype.unwireScrollEvents = function() {
+      if (this.getRelateToElement()) {
+        for (var _i = 0, _a = this.getScrollableParent(this.getRelateToElement()); _i < _a.length; _i++) {
+          var parent_2 = _a[_i];
+          EventHandler.remove(parent_2, "scroll", this.scrollRefresh);
+        }
+      }
+    };
+    Popup2.prototype.getRelateToElement = function() {
+      var relateToElement = this.relateTo === "" || isNullOrUndefined(this.relateTo) ? document.body : this.relateTo;
+      this.setProperties({
+        relateTo: relateToElement
+      }, true);
+      return typeof this.relateTo === "string" ? document.querySelector(this.relateTo) : this.relateTo;
+    };
+    Popup2.prototype.scrollRefresh = function(e) {
+      if (this.actionOnScroll === "reposition") {
+        if (!isNullOrUndefined(this.element) && !(this.element.offsetParent === e.target || this.element.offsetParent && this.element.offsetParent.tagName === "BODY" && e.target.parentElement == null)) {
+          this.refreshPosition();
+        }
+      } else if (this.actionOnScroll === "hide") {
+        this.hide();
+      }
+      if (this.actionOnScroll !== "none") {
+        if (this.getRelateToElement()) {
+          var targetVisible = this.isElementOnViewport(this.getRelateToElement(), e.target);
+          if (!targetVisible && !this.targetInvisibleStatus) {
+            this.trigger("targetExitViewport");
+            this.targetInvisibleStatus = true;
+          } else if (targetVisible) {
+            this.targetInvisibleStatus = false;
+          }
+        }
+      }
+    };
+    Popup2.prototype.isElementOnViewport = function(relateToElement, scrollElement) {
+      var scrollParents = this.getScrollableParent(relateToElement);
+      for (var parent_3 = 0; parent_3 < scrollParents.length; parent_3++) {
+        if (this.isElementVisible(relateToElement, scrollParents[parent_3])) {
+          continue;
+        } else {
+          return false;
+        }
+      }
+      return true;
+    };
+    Popup2.prototype.isElementVisible = function(relateToElement, scrollElement) {
+      var rect = this.checkGetBoundingClientRect(relateToElement);
+      if (!rect.height || !rect.width) {
+        return false;
+      }
+      if (!isNullOrUndefined(this.checkGetBoundingClientRect(scrollElement))) {
+        var parent_4 = scrollElement.getBoundingClientRect();
+        return !(rect.bottom < parent_4.top) && !(rect.bottom > parent_4.bottom) && !(rect.right > parent_4.right) && !(rect.left < parent_4.left);
+      } else {
+        var win = window;
+        var windowView = {
+          top: win.scrollY,
+          left: win.scrollX,
+          right: win.scrollX + win.outerWidth,
+          bottom: win.scrollY + win.outerHeight
+        };
+        var off = calculatePosition(relateToElement);
+        var ele = {
+          top: off.top,
+          left: off.left,
+          right: off.left + rect.width,
+          bottom: off.top + rect.height
+        };
+        var elementView = {
+          top: windowView.bottom - ele.top,
+          left: windowView.right - ele.left,
+          bottom: ele.bottom - windowView.top,
+          right: ele.right - windowView.left
+        };
+        return elementView.top > 0 && elementView.left > 0 && elementView.right > 0 && elementView.bottom > 0;
+      }
+    };
+    Popup2.prototype.preRender = function() {
+    };
+    Popup2.prototype.setEnableRtl = function() {
+      this.reposition();
+      if (this.enableRtl) {
+        this.element.classList.add(CLASSNAMES.RTL);
+      } else {
+        this.element.classList.remove(CLASSNAMES.RTL);
+      }
+    };
+    Popup2.prototype.setContent = function() {
+      if (!isNullOrUndefined(this.content)) {
+        this.element.innerHTML = "";
+        if (typeof this.content === "string") {
+          this.element.textContent = this.content;
+        } else {
+          var relateToElem = this.getRelateToElement();
+          var props = this.content.props;
+          if (!relateToElem.classList.contains("e-dropdown-btn") || isNullOrUndefined(props)) {
+            this.element.appendChild(this.content);
+          }
+        }
+      }
+    };
+    Popup2.prototype.orientationOnChange = function() {
+      var _this = this;
+      setTimeout(function() {
+        _this.refreshPosition();
+      }, 200);
+    };
+    Popup2.prototype.refreshPosition = function(target, collision) {
+      if (!isNullOrUndefined(target)) {
+        this.checkFixedParent(target);
+      }
+      this.reposition();
+      if (!collision) {
+        this.checkCollision();
+      }
+    };
+    Popup2.prototype.reposition = function() {
+      var pos;
+      var position;
+      var relateToElement = this.getRelateToElement();
+      if (typeof this.position.X === "number" && typeof this.position.Y === "number") {
+        pos = {
+          left: this.position.X,
+          top: this.position.Y
+        };
+      } else if (typeof this.position.X === "string" && typeof this.position.Y === "number" || typeof this.position.X === "number" && typeof this.position.Y === "string") {
+        var parentDisplay = void 0;
+        var display = this.element.style.display;
+        this.element.style.display = "block";
+        if (this.element.classList.contains("e-dlg-modal")) {
+          parentDisplay = this.element.parentElement.style.display;
+          this.element.parentElement.style.display = "block";
+        }
+        position = this.getAnchorPosition(relateToElement, this.element, this.position, this.offsetX, this.offsetY);
+        if (typeof this.position.X === "string") {
+          pos = {
+            left: position.left,
+            top: this.position.Y
+          };
+        } else {
+          pos = {
+            left: this.position.X,
+            top: position.top
+          };
+        }
+        this.element.style.display = display;
+        if (this.element.classList.contains("e-dlg-modal")) {
+          this.element.parentElement.style.display = parentDisplay;
+        }
+      } else if (relateToElement) {
+        var height = this.element.clientHeight;
+        var display = this.element.style.display;
+        this.element.style.display = "block";
+        pos = this.getAnchorPosition(relateToElement, this.element, this.position, this.offsetX, this.offsetY, height);
+        this.element.style.display = display;
+      } else {
+        pos = {
+          left: 0,
+          top: 0
+        };
+      }
+      if (!isNullOrUndefined(pos)) {
+        this.element.style.left = pos.left + "px";
+        this.element.style.top = pos.top + "px";
+      }
+    };
+    Popup2.prototype.checkGetBoundingClientRect = function(ele) {
+      var eleRect;
+      try {
+        eleRect = ele.getBoundingClientRect();
+        return eleRect;
+      } catch (error) {
+        return null;
+      }
+    };
+    Popup2.prototype.getAnchorPosition = function(anchorEle, ele, position, offsetX, offsetY, height) {
+      if (height === void 0) {
+        height = 0;
+      }
+      var eleRect = this.checkGetBoundingClientRect(ele);
+      var anchorRect = this.checkGetBoundingClientRect(anchorEle);
+      if (isNullOrUndefined(eleRect) || isNullOrUndefined(anchorRect)) {
+        return null;
+      }
+      var anchor = anchorEle;
+      var anchorPos = {
+        left: 0,
+        top: 0
+      };
+      if (ele.offsetParent && ele.offsetParent.tagName === "BODY" && anchorEle.tagName === "BODY") {
+        anchorPos = calculatePosition(anchorEle);
+      } else {
+        if (ele.classList.contains("e-dlg-modal") && anchor.tagName !== "BODY") {
+          ele = ele.parentElement;
+        }
+        anchorPos = calculateRelativeBasedPosition(anchor, ele);
+      }
+      switch (position.X) {
+        default:
+        case "left":
+          break;
+        case "center":
+          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
+            anchorPos.left += window.innerWidth / 2 - eleRect.width / 2;
+          } else if (this.targetType === "container") {
+            anchorPos.left += anchorRect.width / 2 - eleRect.width / 2;
+          } else {
+            anchorPos.left += anchorRect.width / 2;
+          }
+          break;
+        case "right":
+          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
+            anchorPos.left += window.innerWidth - eleRect.width;
+          } else if (this.targetType === "container") {
+            var scaleX = 1;
+            var tranformElement = getTransformElement(ele);
+            if (tranformElement) {
+              var transformStyle = getComputedStyle(tranformElement).transform;
+              if (transformStyle !== "none") {
+                var matrix = new DOMMatrix(transformStyle);
+                scaleX = matrix.a;
+              }
+              var zoomStyle = getComputedStyle(tranformElement).zoom;
+              if (zoomStyle !== "none") {
+                var bodyZoom = getZoomValue(document.body);
+                scaleX = bodyZoom * scaleX;
+              }
+            }
+            anchorPos.left += (anchorRect.width - eleRect.width) / scaleX;
+          } else {
+            anchorPos.left += anchorRect.width;
+          }
+          break;
+      }
+      switch (position.Y) {
+        default:
+        case "top":
+          break;
+        case "center":
+          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
+            anchorPos.top += window.innerHeight / 2 - eleRect.height / 2;
+          } else if (this.targetType === "container") {
+            anchorPos.top += anchorRect.height / 2 - eleRect.height / 2;
+          } else {
+            anchorPos.top += anchorRect.height / 2;
+          }
+          break;
+        case "bottom":
+          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
+            anchorPos.top += window.innerHeight - eleRect.height;
+          } else if (this.targetType === "container" && !ele.classList.contains("e-dialog")) {
+            anchorPos.top += anchorRect.height - eleRect.height;
+          } else if (this.targetType === "container" && ele.classList.contains("e-dialog")) {
+            anchorPos.top += anchorRect.height - height;
+          } else {
+            anchorPos.top += anchorRect.height;
+          }
+          break;
+      }
+      anchorPos.left += offsetX;
+      anchorPos.top += offsetY;
+      return anchorPos;
+    };
+    Popup2.prototype.callFlip = function(param) {
+      var relateToElement = this.getRelateToElement();
+      flip(this.element, relateToElement, this.offsetX, this.offsetY, this.position.X, this.position.Y, this.viewPortElement, param, this.fixedParent);
+    };
+    Popup2.prototype.callFit = function(param) {
+      if (isCollide(this.element, this.viewPortElement).length !== 0) {
+        if (isNullOrUndefined(this.viewPortElement)) {
+          var data = fit(this.element, this.viewPortElement, param);
+          if (param.X) {
+            this.element.style.left = data.left + "px";
+          }
+          if (param.Y) {
+            this.element.style.top = data.top + "px";
+          }
+        } else {
+          var elementRect2 = this.checkGetBoundingClientRect(this.element);
+          var viewPortRect = this.checkGetBoundingClientRect(this.viewPortElement);
+          if (isNullOrUndefined(elementRect2) || isNullOrUndefined(viewPortRect)) {
+            return null;
+          }
+          if (param && param.Y === true) {
+            if (viewPortRect.top > elementRect2.top) {
+              this.element.style.top = "0px";
+            } else if (viewPortRect.bottom < elementRect2.bottom) {
+              this.element.style.top = parseInt(this.element.style.top, 10) - (elementRect2.bottom - viewPortRect.bottom) + "px";
+            }
+          }
+          if (param && param.X === true) {
+            if (viewPortRect.right < elementRect2.right) {
+              this.element.style.left = parseInt(this.element.style.left, 10) - (elementRect2.right - viewPortRect.right) + "px";
+            } else if (viewPortRect.left > elementRect2.left) {
+              this.element.style.left = parseInt(this.element.style.left, 10) + (viewPortRect.left - elementRect2.left) + "px";
+            }
+          }
+        }
+      }
+    };
+    Popup2.prototype.checkCollision = function() {
+      var horz = this.collision.X;
+      var vert = this.collision.Y;
+      if (horz === "none" && vert === "none") {
+        return;
+      }
+      if (horz === "flip" && vert === "flip") {
+        this.callFlip({
+          X: true,
+          Y: true
+        });
+      } else if (horz === "fit" && vert === "fit") {
+        this.callFit({
+          X: true,
+          Y: true
+        });
+      } else {
+        if (horz === "flip") {
+          this.callFlip({
+            X: true,
+            Y: false
+          });
+        } else if (vert === "flip") {
+          this.callFlip({
+            Y: true,
+            X: false
+          });
+        }
+        if (horz === "fit") {
+          this.callFit({
+            X: true,
+            Y: false
+          });
+        } else if (vert === "fit") {
+          this.callFit({
+            X: false,
+            Y: true
+          });
+        }
+      }
+    };
+    Popup2.prototype.show = function(animationOptions, relativeElement) {
+      var _this = this;
+      this.wireEvents();
+      this.getRelateToElement();
+      if (this.zIndex === 1e3 || !isNullOrUndefined(relativeElement)) {
+        var zIndexElement = isNullOrUndefined(relativeElement) ? this.element : relativeElement;
+        this.zIndex = getZindexPartial(zIndexElement);
+        setStyleAttribute(this.element, {
+          "zIndex": this.zIndex
+        });
+      }
+      animationOptions = !isNullOrUndefined(animationOptions) && typeof animationOptions === "object" ? animationOptions : this.showAnimation;
+      if (this.collision.X !== "none" || this.collision.Y !== "none") {
+        removeClass([this.element], CLASSNAMES.CLOSE);
+        addClass([this.element], CLASSNAMES.OPEN);
+        this.checkCollision();
+        removeClass([this.element], CLASSNAMES.OPEN);
+        addClass([this.element], CLASSNAMES.CLOSE);
+      }
+      if (!isNullOrUndefined(animationOptions)) {
+        animationOptions.begin = function() {
+          if (!_this.isDestroyed) {
+            removeClass([_this.element], CLASSNAMES.CLOSE);
+            addClass([_this.element], CLASSNAMES.OPEN);
+          }
+        };
+        animationOptions.end = function() {
+          if (!_this.isDestroyed) {
+            _this.trigger("open");
+          }
+        };
+        new Animation(animationOptions).animate(this.element);
+      } else {
+        removeClass([this.element], CLASSNAMES.CLOSE);
+        addClass([this.element], CLASSNAMES.OPEN);
+        this.trigger("open");
+      }
+    };
+    Popup2.prototype.hide = function(animationOptions) {
+      var _this = this;
+      animationOptions = !isNullOrUndefined(animationOptions) && typeof animationOptions === "object" ? animationOptions : this.hideAnimation;
+      if (!isNullOrUndefined(animationOptions)) {
+        animationOptions.end = function() {
+          if (!_this.isDestroyed) {
+            removeClass([_this.element], CLASSNAMES.OPEN);
+            addClass([_this.element], CLASSNAMES.CLOSE);
+            _this.trigger("close");
+          }
+        };
+        new Animation(animationOptions).animate(this.element);
+      } else {
+        removeClass([this.element], CLASSNAMES.OPEN);
+        addClass([this.element], CLASSNAMES.CLOSE);
+        this.trigger("close");
+      }
+      this.unwireEvents();
+    };
+    Popup2.prototype.getScrollableParent = function(element2) {
+      this.checkFixedParent(element2);
+      return getScrollableParent(element2, this.fixedParent);
+    };
+    Popup2.prototype.checkFixedParent = function(element2) {
+      var parent = element2.parentElement;
+      while (parent && parent.tagName !== "HTML") {
+        var parentStyle = getComputedStyle(parent);
+        if ((parentStyle.position === "fixed" || parentStyle.position === "sticky") && !isNullOrUndefined(this.element) && this.element.offsetParent && this.element.offsetParent.tagName === "BODY" && getComputedStyle(this.element.offsetParent).overflow !== "hidden") {
+          this.element.style.top = window.scrollY > parseInt(this.element.style.top, 10) ? formatUnit(window.scrollY - parseInt(this.element.style.top, 10)) : formatUnit(parseInt(this.element.style.top, 10) - window.scrollY);
+          this.element.style.position = "fixed";
+          this.fixedParent = true;
+        }
+        parent = parent.parentElement;
+        if (!isNullOrUndefined(this.element) && isNullOrUndefined(this.element.offsetParent) && parentStyle.position === "fixed" && this.element.style.position === "fixed") {
+          this.fixedParent = true;
+        }
+      }
+    };
+    __decorate9([Property("auto")], Popup2.prototype, "height", void 0);
+    __decorate9([Property("auto")], Popup2.prototype, "width", void 0);
+    __decorate9([Property(null)], Popup2.prototype, "content", void 0);
+    __decorate9([Property("container")], Popup2.prototype, "targetType", void 0);
+    __decorate9([Property(null)], Popup2.prototype, "viewPortElement", void 0);
+    __decorate9([Property({
+      X: "none",
+      Y: "none"
+    })], Popup2.prototype, "collision", void 0);
+    __decorate9([Property("")], Popup2.prototype, "relateTo", void 0);
+    __decorate9([Complex({}, PositionData)], Popup2.prototype, "position", void 0);
+    __decorate9([Property(0)], Popup2.prototype, "offsetX", void 0);
+    __decorate9([Property(0)], Popup2.prototype, "offsetY", void 0);
+    __decorate9([Property(1e3)], Popup2.prototype, "zIndex", void 0);
+    __decorate9([Property(false)], Popup2.prototype, "enableRtl", void 0);
+    __decorate9([Property("reposition")], Popup2.prototype, "actionOnScroll", void 0);
+    __decorate9([Property(null)], Popup2.prototype, "showAnimation", void 0);
+    __decorate9([Property(null)], Popup2.prototype, "hideAnimation", void 0);
+    __decorate9([Event()], Popup2.prototype, "open", void 0);
+    __decorate9([Event()], Popup2.prototype, "close", void 0);
+    __decorate9([Event()], Popup2.prototype, "targetExitViewport", void 0);
+    Popup2 = __decorate9([NotifyPropertyChanges], Popup2);
+    return Popup2;
+  }(Component)
+);
+function getScrollableParent(element2, fixedParent2) {
+  var eleStyle = getComputedStyle(element2);
+  var scrollParents = [];
+  var overflowRegex = /(auto|scroll)/;
+  var parent = element2.parentElement;
+  while (parent && parent.tagName !== "HTML") {
+    var parentStyle = getComputedStyle(parent);
+    if (!(eleStyle.position === "absolute" && parentStyle.position === "static") && overflowRegex.test(parentStyle.overflow + parentStyle.overflowY + parentStyle.overflowX)) {
+      scrollParents.push(parent);
+    }
+    parent = parent.parentElement;
+  }
+  if (!fixedParent2) {
+    scrollParents.push(document);
+  }
+  return scrollParents;
+}
+function getZindexPartial(element2) {
+  var parent = element2.parentElement;
+  var parentZindex = [];
+  while (parent) {
+    if (parent.tagName !== "BODY") {
+      var index = document.defaultView.getComputedStyle(parent, null).getPropertyValue("z-index");
+      var position = document.defaultView.getComputedStyle(parent, null).getPropertyValue("position");
+      if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
+        parentZindex.push(index);
+      }
+      parent = parent.parentElement;
+    } else {
+      break;
+    }
+  }
+  var childrenZindex = [];
+  for (var i = 0; i < document.body.children.length; i++) {
+    if (!element2.isEqualNode(document.body.children[i])) {
+      var index = document.defaultView.getComputedStyle(document.body.children[i], null).getPropertyValue("z-index");
+      var position = document.defaultView.getComputedStyle(document.body.children[i], null).getPropertyValue("position");
+      if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
+        childrenZindex.push(index);
+      }
+    }
+  }
+  childrenZindex.push("999");
+  var siblingsZindex = [];
+  if (!isNullOrUndefined(element2.parentElement) && element2.parentElement.tagName !== "BODY") {
+    var childNodes = [].slice.call(element2.parentElement.children);
+    for (var i = 0; i < childNodes.length; i++) {
+      if (!element2.isEqualNode(childNodes[i])) {
+        var index = document.defaultView.getComputedStyle(childNodes[i], null).getPropertyValue("z-index");
+        var position = document.defaultView.getComputedStyle(childNodes[i], null).getPropertyValue("position");
+        if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
+          siblingsZindex.push(index);
+        }
+      }
+    }
+  }
+  var finalValue = parentZindex.concat(childrenZindex, siblingsZindex);
+  var currentZindexValue = Math.max.apply(Math, finalValue) + 1;
+  return currentZindexValue > 2147483647 ? 2147483647 : currentZindexValue;
+}
+
+// node_modules/@syncfusion/ej2-popups/src/common/resize.js
+var elementClass = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
+var RESIZE_HANDLER = "e-resize-handle";
+var FOCUSED_HANDLER = "e-focused-handle";
+var DIALOG_RESIZABLE = "e-dlg-resizable";
+var RESTRICT_LEFT = ["e-restrict-left"];
+var RESIZE_WITHIN_VIEWPORT = "e-resize-viewport";
+var dialogBorderResize = ["north", "west", "east", "south"];
+var targetElement;
+var selectedHandler;
+var originalWidth = 0;
+var originalHeight = 0;
+var originalX = 0;
+var originalY = 0;
+var originalMouseX = 0;
+var originalMouseY = 0;
+var minHeight;
+var maxHeight;
+var minWidth;
+var maxWidth;
+var containerElement;
+var resizeStart = null;
+var resize = null;
+var resizeEnd = null;
+var resizeWestWidth;
+var resizeCount = 0;
+var setLeft = true;
+var previousWidth = 0;
+var setWidth = true;
+function createResize(args) {
+  resizeStart = args.resizeBegin;
+  resize = args.resizing;
+  resizeEnd = args.resizeComplete;
+  targetElement = getDOMElement(args.element);
+  containerElement = getDOMElement(args.boundary);
+  var directions = args.direction.split(" ");
+  for (var i = 0; i < directions.length; i++) {
+    if (dialogBorderResize.indexOf(directions[i]) >= 0 && directions[i]) {
+      setBorderResizeElm(directions[i]);
+    } else if (directions[i].trim() !== "") {
+      var resizeHandler = createElement("div", {
+        className: "e-icons " + RESIZE_HANDLER + " e-" + directions[i]
+      });
+      targetElement.appendChild(resizeHandler);
+    }
+  }
+  minHeight = args.minHeight;
+  minWidth = args.minWidth;
+  maxWidth = args.maxWidth;
+  maxHeight = args.maxHeight;
+  resizeCount++;
+  if (args.proxy && args.proxy.element && args.proxy.element.classList.contains("e-dialog")) {
+    wireEvents(args.proxy);
+  } else {
+    wireEvents();
+  }
+}
+function setBorderResizeElm(direction) {
+  calculateValues();
+  var borderBottom = createElement("span", {
+    attrs: {
+      "unselectable": "on",
+      "contenteditable": "false"
+    }
+  });
+  borderBottom.setAttribute("class", "e-dialog-border-resize e-" + direction);
+  if (direction === "south") {
+    borderBottom.style.height = "2px";
+    borderBottom.style.width = "100%";
+    borderBottom.style.bottom = "0px";
+    borderBottom.style.left = "0px";
+  }
+  if (direction === "north") {
+    borderBottom.style.height = "2px";
+    borderBottom.style.width = "100%";
+    borderBottom.style.top = "0px";
+    borderBottom.style.left = "0px";
+  }
+  if (direction === "east") {
+    borderBottom.style.height = "100%";
+    borderBottom.style.width = "2px";
+    borderBottom.style.right = "0px";
+    borderBottom.style.top = "0px";
+  }
+  if (direction === "west") {
+    borderBottom.style.height = "100%";
+    borderBottom.style.width = "2px";
+    borderBottom.style.left = "0px";
+    borderBottom.style.top = "0px";
+  }
+  targetElement.appendChild(borderBottom);
+}
+function getDOMElement(element2) {
+  var domElement;
+  if (!isNullOrUndefined(element2)) {
+    if (typeof element2 === "string") {
+      domElement = document.querySelector(element2);
+    } else {
+      domElement = element2;
+    }
+  }
+  return domElement;
+}
+function wireEvents(args) {
+  var context = args || this;
+  var resizers = targetElement.querySelectorAll("." + RESIZE_HANDLER);
+  for (var i = 0; i < resizers.length; i++) {
+    selectedHandler = resizers[i];
+    EventHandler.add(selectedHandler, "mousedown", onMouseDown, context);
+    var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
+    EventHandler.add(selectedHandler, eventName, onTouchStart, context);
+  }
+  var borderResizers = targetElement.querySelectorAll(".e-dialog-border-resize");
+  if (!isNullOrUndefined(borderResizers)) {
+    for (var i = 0; i < borderResizers.length; i++) {
+      selectedHandler = borderResizers[i];
+      EventHandler.add(selectedHandler, "mousedown", onMouseDown, context);
+      var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
+      EventHandler.add(selectedHandler, eventName, onTouchStart, context);
+    }
+  }
+}
+function getEventType(e) {
+  return e.indexOf("mouse") > -1 ? "mouse" : "touch";
+}
+function onMouseDown(e) {
+  e.preventDefault();
+  targetElement = e.target.parentElement;
+  calculateValues();
+  originalMouseX = e.pageX;
+  originalMouseY = e.pageY;
+  e.target.classList.add(FOCUSED_HANDLER);
+  if (!isNullOrUndefined(resizeStart)) {
+    var proxy_1 = this;
+    if (resizeStart(e, proxy_1) === true) {
+      return;
+    }
+  }
+  if (this.targetEle && targetElement && targetElement.querySelector("." + DIALOG_RESIZABLE)) {
+    containerElement = this.target === "body" ? null : this.targetEle;
+    maxWidth = this.targetEle.clientWidth;
+    maxHeight = this.targetEle.clientHeight;
+  }
+  var target = isNullOrUndefined(containerElement) ? document : containerElement;
+  EventHandler.add(target, "mousemove", onMouseMove, this);
+  EventHandler.add(document, "mouseup", onMouseUp, this);
+  for (var i = 0; i < RESTRICT_LEFT.length; i++) {
+    if (targetElement.classList.contains(RESTRICT_LEFT[i])) {
+      setLeft = false;
+    } else {
+      setLeft = true;
+    }
+  }
+}
+function onMouseUp(e) {
+  var touchMoveEvent = Browser.info.name === "msie" ? "pointermove" : "touchmove";
+  var touchEndEvent = Browser.info.name === "msie" ? "pointerup" : "touchend";
+  var target = isNullOrUndefined(containerElement) ? document : containerElement;
+  var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
+  EventHandler.remove(target, "mousemove", onMouseMove);
+  EventHandler.remove(target, touchMoveEvent, onMouseMove);
+  EventHandler.remove(target, eventName, onMouseMove);
+  if (!isNullOrUndefined(document.body.querySelector("." + FOCUSED_HANDLER))) {
+    document.body.querySelector("." + FOCUSED_HANDLER).classList.remove(FOCUSED_HANDLER);
+  }
+  if (!isNullOrUndefined(resizeEnd)) {
+    var proxy_2 = this;
+    resizeEnd(e, proxy_2);
+  }
+  EventHandler.remove(document, "mouseup", onMouseUp);
+  EventHandler.remove(document, touchEndEvent, onMouseUp);
+}
+function calculateValues() {
+  originalWidth = parseFloat(getComputedStyle(targetElement, null).getPropertyValue("width").replace("px", ""));
+  originalHeight = parseFloat(getComputedStyle(targetElement, null).getPropertyValue("height").replace("px", ""));
+  originalX = targetElement.getBoundingClientRect().left;
+  originalY = targetElement.getBoundingClientRect().top;
+}
+function onTouchStart(e) {
+  targetElement = e.target.parentElement;
+  calculateValues();
+  var dialogResizeElement = targetElement.classList.contains("e-dialog");
+  if ((e.target.classList.contains(RESIZE_HANDLER) || e.target.classList.contains("e-dialog-border-resize")) && dialogResizeElement) {
+    e.target.classList.add(FOCUSED_HANDLER);
+  }
+  var coordinates = e.touches ? e.changedTouches[0] : e;
+  originalMouseX = coordinates.pageX;
+  originalMouseY = coordinates.pageY;
+  if (!isNullOrUndefined(resizeStart)) {
+    var proxy_3 = this;
+    if (resizeStart(e, proxy_3) === true) {
+      return;
+    }
+  }
+  var touchMoveEvent = Browser.info.name === "msie" ? "pointermove" : "touchmove";
+  var touchEndEvent = Browser.info.name === "msie" ? "pointerup" : "touchend";
+  var target = isNullOrUndefined(containerElement) ? document : containerElement;
+  EventHandler.add(target, touchMoveEvent, onMouseMove, this);
+  EventHandler.add(document, touchEndEvent, onMouseUp, this);
+}
+function onMouseMove(e) {
+  if (e.target.classList.contains(RESIZE_HANDLER) && e.target.classList.contains(FOCUSED_HANDLER)) {
+    selectedHandler = e.target;
+  } else if (!isNullOrUndefined(document.body.querySelector("." + FOCUSED_HANDLER))) {
+    selectedHandler = document.body.querySelector("." + FOCUSED_HANDLER);
+  }
+  if (!isNullOrUndefined(selectedHandler)) {
+    var resizeTowards = "";
+    for (var i = 0; i < elementClass.length; i++) {
+      if (selectedHandler.classList.contains("e-" + elementClass[i])) {
+        resizeTowards = elementClass[i];
+      }
+    }
+    if (!isNullOrUndefined(resize)) {
+      var proxy_4 = this;
+      resize(e, proxy_4);
+    }
+    switch (resizeTowards) {
+      case "south":
+        resizeSouth(e);
+        break;
+      case "north":
+        resizeNorth(e);
+        break;
+      case "west":
+        resizeWest(e);
+        break;
+      case "east":
+        resizeEast(e);
+        break;
+      case "south-east":
+        resizeSouth(e);
+        resizeEast(e);
+        break;
+      case "south-west":
+        resizeSouth(e);
+        resizeWest(e);
+        break;
+      case "north-east":
+        resizeNorth(e);
+        resizeEast(e);
+        break;
+      case "north-west":
+        resizeNorth(e);
+        resizeWest(e);
+        break;
+      default:
+        break;
+    }
+  }
+}
+function getClientRectValues(element2) {
+  return element2.getBoundingClientRect();
+}
+function resizeSouth(e) {
+  var documentHeight = document.documentElement.clientHeight;
+  var calculateValue = false;
+  var coordinates = e.touches ? e.changedTouches[0] : e;
+  var currentpageY = coordinates.pageY;
+  var targetRectValues = getClientRectValues(targetElement);
+  var containerRectValues;
+  if (!isNullOrUndefined(containerElement)) {
+    containerRectValues = getClientRectValues(containerElement);
+  }
+  if (!isNullOrUndefined(containerElement)) {
+    calculateValue = true;
+  } else if (isNullOrUndefined(containerElement) && (documentHeight - currentpageY >= 0 || targetRectValues.top < 0)) {
+    calculateValue = true;
+  }
+  var calculatedHeight = originalHeight + (currentpageY - originalMouseY);
+  calculatedHeight = calculatedHeight > minHeight ? calculatedHeight : minHeight;
+  var containerTop = 0;
+  if (!isNullOrUndefined(containerElement)) {
+    containerTop = containerRectValues.top;
+  }
+  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetHeight - containerElement.clientHeight;
+  var topWithoutborder = targetRectValues.top - containerTop - borderValue / 2;
+  topWithoutborder = topWithoutborder < 0 ? 0 : topWithoutborder;
+  if (targetRectValues.top > 0 && topWithoutborder + calculatedHeight > maxHeight) {
+    calculateValue = false;
+    if (targetElement.classList.contains(RESIZE_WITHIN_VIEWPORT)) {
+      return;
+    }
+    targetElement.style.height = maxHeight - parseInt(topWithoutborder.toString(), 10) + "px";
+    return;
+  }
+  var targetTop = 0;
+  if (calculateValue) {
+    if (targetRectValues.top < 0 && documentHeight + (targetRectValues.height + targetRectValues.top) > 0) {
+      targetTop = targetRectValues.top;
+      if (calculatedHeight + targetTop <= 30) {
+        calculatedHeight = targetRectValues.height - (targetRectValues.height + targetRectValues.top) + 30;
+      }
+    }
+    if (calculatedHeight + targetRectValues.top >= maxHeight) {
+      targetElement.style.height = targetRectValues.height + (documentHeight - (targetRectValues.height + targetRectValues.top)) + "px";
+    }
+    var calculatedTop = isNullOrUndefined(containerElement) ? targetTop : topWithoutborder;
+    if (calculatedHeight >= minHeight && calculatedHeight + calculatedTop <= maxHeight) {
+      targetElement.style.height = calculatedHeight + "px";
+    }
+  }
+}
+function resizeNorth(e) {
+  var calculateValue = false;
+  var boundaryRectValues;
+  var pageY = getEventType(e.type) === "mouse" ? e.pageY : e.touches[0].pageY;
+  var targetRectValues = getClientRectValues(targetElement);
+  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetHeight - containerElement.clientHeight;
+  if (!isNullOrUndefined(containerElement)) {
+    boundaryRectValues = getClientRectValues(containerElement);
+  }
+  if (!isNullOrUndefined(containerElement) && targetRectValues.top - boundaryRectValues.top > 0) {
+    calculateValue = true;
+  } else if (isNullOrUndefined(containerElement) && pageY > 0) {
+    calculateValue = true;
+  } else if (!isNullOrUndefined(containerElement) && Math.floor(targetRectValues.top - boundaryRectValues.top + targetRectValues.height + (boundaryRectValues.bottom - targetRectValues.bottom)) - borderValue <= maxHeight) {
+    calculateValue = true;
+  }
+  var currentHeight = originalHeight - (pageY - originalMouseY);
+  if (calculateValue) {
+    if (currentHeight >= minHeight && currentHeight <= maxHeight) {
+      var containerTop = 0;
+      if (!isNullOrUndefined(containerElement)) {
+        containerTop = boundaryRectValues.top;
+      }
+      var top_1 = originalY - containerTop + (pageY - originalMouseY);
+      top_1 = top_1 > 0 ? top_1 : 1;
+      targetElement.style.height = currentHeight + "px";
+      targetElement.style.top = top_1 + "px";
+    }
+  }
+}
+function resizeWest(e) {
+  var documentWidth = document.documentElement.clientWidth;
+  var calculateValue = false;
+  var rectValues;
+  if (!isNullOrUndefined(containerElement)) {
+    rectValues = getClientRectValues(containerElement);
+  }
+  var pageX = getEventType(e.type) === "mouse" ? e.pageX : e.touches[0].pageX;
+  var targetRectValues = getClientRectValues(targetElement);
+  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetWidth - containerElement.clientWidth;
+  var left = isNullOrUndefined(containerElement) ? 0 : rectValues.left;
+  var containerWidth = isNullOrUndefined(containerElement) ? 0 : rectValues.width;
+  if (isNullOrUndefined(resizeWestWidth)) {
+    if (!isNullOrUndefined(containerElement)) {
+      resizeWestWidth = targetRectValues.left - left - borderValue / 2 + targetRectValues.width;
+      resizeWestWidth = resizeWestWidth + (containerWidth - borderValue - resizeWestWidth);
+    } else {
+      resizeWestWidth = documentWidth;
+    }
+  }
+  if (!isNullOrUndefined(containerElement) && Math.floor(targetRectValues.left - rectValues.left + targetRectValues.width + (rectValues.right - targetRectValues.right)) - borderValue <= maxWidth) {
+    calculateValue = true;
+  } else if (isNullOrUndefined(containerElement) && pageX >= 0) {
+    calculateValue = true;
+  }
+  var calculatedWidth = originalWidth - (pageX - originalMouseX);
+  if (setLeft) {
+    calculatedWidth = calculatedWidth > resizeWestWidth ? resizeWestWidth : calculatedWidth;
+  }
+  if (calculateValue) {
+    if (calculatedWidth >= minWidth && calculatedWidth <= maxWidth) {
+      var containerLeft = 0;
+      if (!isNullOrUndefined(containerElement)) {
+        containerLeft = rectValues.left;
+      }
+      var left_1 = originalX - containerLeft + (pageX - originalMouseX);
+      left_1 = left_1 > 0 ? left_1 : 1;
+      if (calculatedWidth !== previousWidth && setWidth) {
+        targetElement.style.width = calculatedWidth + "px";
+      }
+      if (setLeft) {
+        targetElement.style.left = left_1 + "px";
+        if (left_1 === 1) {
+          setWidth = false;
+        } else {
+          setWidth = true;
+        }
+      }
+    }
+  }
+  previousWidth = calculatedWidth;
+}
+function resizeEast(e) {
+  var documentWidth = document.documentElement.clientWidth;
+  var calculateValue = false;
+  var containerRectValues;
+  if (!isNullOrUndefined(containerElement)) {
+    containerRectValues = getClientRectValues(containerElement);
+  }
+  var coordinates = e.touches ? e.changedTouches[0] : e;
+  var pageX = coordinates.pageX;
+  var targetRectValues = getClientRectValues(targetElement);
+  if (!isNullOrUndefined(containerElement) && (targetRectValues.left - containerRectValues.left + targetRectValues.width <= maxWidth || targetRectValues.right - containerRectValues.left >= targetRectValues.width)) {
+    calculateValue = true;
+  } else if (isNullOrUndefined(containerElement) && documentWidth - pageX > 0) {
+    calculateValue = true;
+  }
+  var calculatedWidth = originalWidth + (pageX - originalMouseX);
+  var containerLeft = 0;
+  if (!isNullOrUndefined(containerElement)) {
+    containerLeft = containerRectValues.left;
+  }
+  if (targetRectValues.left - containerLeft + calculatedWidth > maxWidth) {
+    calculateValue = false;
+    if (targetElement.classList.contains(RESIZE_WITHIN_VIEWPORT)) {
+      return;
+    }
+    targetElement.style.width = maxWidth - (targetRectValues.left - containerLeft) + "px";
+  }
+  if (calculateValue) {
+    if (calculatedWidth >= minWidth && calculatedWidth <= maxWidth) {
+      targetElement.style.width = calculatedWidth + "px";
+    }
+  }
+}
+function setMinHeight(minimumHeight) {
+  minHeight = minimumHeight;
+}
+function setMaxWidth(value) {
+  maxWidth = value;
+}
+function setMaxHeight(value) {
+  maxHeight = value;
+}
+function removeResize() {
+  var handlers = targetElement.querySelectorAll("." + RESIZE_HANDLER);
+  for (var i = 0; i < handlers.length; i++) {
+    detach(handlers[i]);
+  }
+  var borderResizers = targetElement.querySelectorAll(".e-dialog-border-resize");
+  if (!isNullOrUndefined(borderResizers)) {
+    for (var i = 0; i < borderResizers.length; i++) {
+      detach(borderResizers[i]);
+    }
+  }
+}
+function resizeDestroy() {
+  resizeCount--;
+  if (resizeCount === 0) {
+    targetElement = null;
+    selectedHandler = null;
+    containerElement = null;
+    resizeWestWidth = null;
+    resizeStart = null;
+    resize = null;
+    resizeEnd = null;
+  }
+}
+
+// node_modules/@syncfusion/ej2-popups/src/dialog/dialog.js
+var __extends10 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate10 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var ButtonProps = (
+  /** @class */
+  function(_super) {
+    __extends10(ButtonProps2, _super);
+    function ButtonProps2() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate10([Property(true)], ButtonProps2.prototype, "isFlat", void 0);
+    __decorate10([Property()], ButtonProps2.prototype, "buttonModel", void 0);
+    __decorate10([Property("Button")], ButtonProps2.prototype, "type", void 0);
+    __decorate10([Event()], ButtonProps2.prototype, "click", void 0);
+    return ButtonProps2;
+  }(ChildProperty)
+);
+var AnimationSettings = (
+  /** @class */
+  function(_super) {
+    __extends10(AnimationSettings3, _super);
+    function AnimationSettings3() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate10([Property("Fade")], AnimationSettings3.prototype, "effect", void 0);
+    __decorate10([Property(400)], AnimationSettings3.prototype, "duration", void 0);
+    __decorate10([Property(0)], AnimationSettings3.prototype, "delay", void 0);
+    return AnimationSettings3;
+  }(ChildProperty)
+);
+var ROOT = "e-dialog";
+var RTL4 = "e-rtl";
+var DLG_HEADER_CONTENT = "e-dlg-header-content";
+var DLG_HEADER = "e-dlg-header";
+var DLG_FOOTER_CONTENT = "e-footer-content";
+var MODAL_DLG = "e-dlg-modal";
+var DLG_CONTENT = "e-dlg-content";
+var DLG_CLOSE_ICON = "e-icon-dlg-close";
+var DLG_OVERLAY = "e-dlg-overlay";
+var DLG_TARGET = "e-dlg-target";
+var DLG_CONTAINER = "e-dlg-container";
+var SCROLL_DISABLED = "e-scroll-disabled";
+var DLG_PRIMARY_BUTTON = "e-primary";
+var ICON = "e-icons";
+var POPUP_ROOT = "e-popup";
+var DEVICE = "e-device";
+var FULLSCREEN = "e-dlg-fullscreen";
+var DLG_CLOSE_ICON_BTN = "e-dlg-closeicon-btn";
+var DLG_HIDE = "e-popup-close";
+var DLG_SHOW = "e-popup-open";
+var DLG_UTIL_DEFAULT_TITLE = "Information";
+var DLG_UTIL_ROOT = "e-scroll-disabled";
+var DLG_UTIL_ALERT = "e-alert-dialog";
+var DLG_UTIL_CONFIRM = "e-confirm-dialog";
+var DLG_RESIZABLE = "e-dlg-resizable";
+var DLG_RESTRICT_LEFT_VALUE = "e-restrict-left";
+var DLG_RESTRICT_WIDTH_VALUE = "e-resize-viewport";
+var DLG_REF_ELEMENT = "e-dlg-ref-element";
+var DLG_USER_ACTION_CLOSED = "user action";
+var DLG_CLOSE_ICON_CLOSED = "close icon";
+var DLG_ESCAPE_CLOSED = "escape";
+var DLG_OVERLAYCLICK_CLOSED = "overlayClick";
+var DLG_DRAG = "e-draggable";
+var FOCUSABLE_ELEMENTS_SELECTOR = 'input,select,textarea,button:enabled,a,[contenteditable="true"],[tabindex]';
+var MODAL_COUNT_ATTR = "data-e-dlg-open-count";
+var Dialog = (
+  /** @class */
+  function(_super) {
+    __extends10(Dialog2, _super);
+    function Dialog2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.needsID = true;
+      return _this;
+    }
+    Dialog2.prototype.render = function() {
+      this.initialize();
+      this.initRender();
+      this.wireEvents();
+      if (this.width === "100%") {
+        this.element.style.width = "";
+      }
+      if (this.minHeight !== "") {
+        this.element.style.minHeight = formatUnit(this.minHeight);
+      }
+      if (this.enableResize) {
+        this.setResize();
+        if (this.isModal) {
+          this.isModelResize = true;
+        }
+        if (this.animationSettings.effect === "None") {
+          this.getMinHeight();
+        }
+      }
+      this.renderComplete();
+    };
+    Dialog2.prototype.initializeValue = function() {
+      this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
+    };
+    Dialog2.prototype.preRender = function() {
+      var _this = this;
+      this.initializeValue();
+      this.headerContent = null;
+      this.allowMaxHeight = true;
+      this.preventVisibility = true;
+      this.clonedEle = this.element.cloneNode(true);
+      this.closeIconClickEventHandler = function(event2) {
+        _this.dlgClosedBy = DLG_CLOSE_ICON_CLOSED;
+        _this.hide(event2);
+      };
+      this.dlgOverlayClickEventHandler = function(event2) {
+        _this.dlgClosedBy = DLG_OVERLAYCLICK_CLOSED;
+        event2.preventFocus = false;
+        _this.trigger("overlayClick", event2, function(overlayClickEventArgs) {
+          if (!overlayClickEventArgs.preventFocus) {
+            _this.focusContent();
+          }
+          _this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
+        });
+      };
+      var localeText = {
+        close: "Close"
+      };
+      this.l10n = new L10n("dialog", localeText, this.locale);
+      this.checkPositionData();
+      if (isNullOrUndefined(this.target)) {
+        var prevOnChange = this.isProtectedOnChange;
+        this.isProtectedOnChange = true;
+        this.target = document.body;
+        this.isProtectedOnChange = prevOnChange;
+      }
+    };
+    Dialog2.prototype.incrementModalCount = function(element2) {
+      var targetElement2 = element2 || document.body;
+      var count = parseInt(targetElement2.getAttribute(MODAL_COUNT_ATTR) || "0", 10);
+      count = isNaN(count) ? 1 : count + 1;
+      targetElement2.setAttribute(MODAL_COUNT_ATTR, count.toString());
+      if (count === 1) {
+        addClass([targetElement2], [DLG_TARGET, SCROLL_DISABLED]);
+      }
+    };
+    Dialog2.prototype.decrementModalCount = function(element2) {
+      var targetElement2 = element2 || document.body;
+      var count = parseInt(targetElement2.getAttribute(MODAL_COUNT_ATTR) || "0", 10);
+      count = isNaN(count) ? 0 : Math.max(0, count - 1);
+      if (count === 0) {
+        targetElement2.removeAttribute(MODAL_COUNT_ATTR);
+        removeClass([targetElement2], [DLG_TARGET, SCROLL_DISABLED]);
+      } else {
+        targetElement2.setAttribute(MODAL_COUNT_ATTR, count.toString());
+      }
+    };
+    Dialog2.prototype.updatePersistData = function() {
+      if (this.enablePersistence) {
+        this.setProperties({
+          width: parseFloat(this.element.style.width),
+          height: parseFloat(this.element.style.height),
+          position: {
+            X: parseFloat(this.dragObj.element.style.left),
+            Y: parseFloat(this.dragObj.element.style.top)
+          }
+        }, true);
+      }
+    };
+    Dialog2.prototype.isNumberValue = function(value) {
+      var isNumber = /^[-+]?\d*\.?\d+$/.test(value);
+      return isNumber;
+    };
+    Dialog2.prototype.checkPositionData = function() {
+      if (!isNullOrUndefined(this.position)) {
+        if (!isNullOrUndefined(this.position.X) && typeof this.position.X !== "number") {
+          var isNumber = this.isNumberValue(this.position.X);
+          if (isNumber) {
+            var prevOnChange = this.isProtectedOnChange;
+            this.isProtectedOnChange = true;
+            this.position.X = parseFloat(this.position.X);
+            this.isProtectedOnChange = prevOnChange;
+          }
+        }
+        if (!isNullOrUndefined(this.position.Y) && typeof this.position.Y !== "number") {
+          var isNumber = this.isNumberValue(this.position.Y);
+          if (isNumber) {
+            var prevOnChange = this.isProtectedOnChange;
+            this.isProtectedOnChange = true;
+            this.position.Y = parseFloat(this.position.Y);
+            this.isProtectedOnChange = prevOnChange;
+          }
+        }
+      }
+    };
+    Dialog2.prototype.getEle = function(list, selector) {
+      var element2 = void 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].classList.contains(selector)) {
+          element2 = list[i];
+          break;
+        }
+      }
+      return element2;
+    };
+    Dialog2.prototype.getMinHeight = function() {
+      var computedHeaderHeight = "0px";
+      var computedFooterHeight = "0px";
+      if (!isNullOrUndefined(this.element.querySelector("." + DLG_HEADER_CONTENT))) {
+        computedHeaderHeight = getComputedStyle(this.headerContent).height;
+      }
+      var footerEle = this.getEle(this.element.children, DLG_FOOTER_CONTENT);
+      if (!isNullOrUndefined(footerEle)) {
+        computedFooterHeight = getComputedStyle(footerEle).height;
+      }
+      var headerHeight = parseInt(computedHeaderHeight.slice(0, computedHeaderHeight.indexOf("p")), 10);
+      var footerHeight = parseInt(computedFooterHeight.slice(0, computedFooterHeight.indexOf("p")), 10);
+      setMinHeight(headerHeight + 30 + (isNaN(footerHeight) ? 0 : footerHeight));
+      return headerHeight + 30 + footerHeight;
+    };
+    Dialog2.prototype.onResizeStart = function(args, dialogObj) {
+      dialogObj.trigger("resizeStart", args);
+      if (!args.cancel && this.isModelResize && !isNullOrUndefined(this.dlgContainer) && this.dlgContainer.classList.contains("e-dlg-" + this.position.X + "-" + this.position.Y)) {
+        this.setPopupPosition();
+        this.dlgContainer.classList.remove("e-dlg-" + this.position.X + "-" + this.position.Y);
+        var targetType = this.getTargetContainer(this.target);
+        if (targetType instanceof Element) {
+          var computedStyle = window.getComputedStyle(targetType);
+          if (computedStyle.getPropertyValue("direction") === "rtl") {
+            this.element.style.position = "absolute";
+          } else {
+            this.element.style.position = "relative";
+          }
+        } else {
+          this.element.style.position = "relative";
+        }
+        if (this.element.classList.contains(DLG_RESTRICT_LEFT_VALUE)) {
+          this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
+        }
+        this.isModelResize = false;
+      }
+      return args.cancel;
+    };
+    Dialog2.prototype.onResizing = function(args, dialogObj) {
+      dialogObj.trigger("resizing", args);
+    };
+    Dialog2.prototype.onResizeComplete = function(args, dialogObj) {
+      dialogObj.trigger("resizeStop", args);
+      this.updatePersistData();
+    };
+    Dialog2.prototype.setResize = function() {
+      if (this.enableResize) {
+        this.element.classList.add(DLG_RESIZABLE);
+        var computedHeight = getComputedStyle(this.element).minHeight;
+        var computedWidth = getComputedStyle(this.element).minWidth;
+        var direction = "";
+        for (var i = 0; i < this.resizeHandles.length; i++) {
+          if (this.resizeHandles[i] === "All") {
+            direction = "south north east west north-east north-west south-east south-west";
+            break;
+          } else {
+            var directionValue = "";
+            switch (this.resizeHandles[i].toString()) {
+              case "SouthEast":
+                directionValue = "south-east";
+                break;
+              case "SouthWest":
+                directionValue = "south-west";
+                break;
+              case "NorthEast":
+                directionValue = "north-east";
+                break;
+              case "NorthWest":
+                directionValue = "north-west";
+                break;
+              default:
+                directionValue = this.resizeHandles[i].toString();
+                break;
+            }
+            direction += directionValue.toLocaleLowerCase() + " ";
+          }
+        }
+        if (this.enableRtl && direction.trim() === "south-east") {
+          direction = "south-west";
+        } else if (this.enableRtl && direction.trim() === "south-west") {
+          direction = "south-east";
+        }
+        if (this.isModal && this.enableRtl) {
+          this.element.classList.add(DLG_RESTRICT_LEFT_VALUE);
+        } else if (this.isModal && this.target === document.body) {
+          this.element.classList.add(DLG_RESTRICT_WIDTH_VALUE);
+        }
+        createResize({
+          element: this.element,
+          direction,
+          minHeight: parseInt(computedHeight.slice(0, computedWidth.indexOf("p")), 10),
+          maxHeight: this.targetEle.clientHeight,
+          minWidth: parseInt(computedWidth.slice(0, computedWidth.indexOf("p")), 10),
+          maxWidth: this.targetEle.clientWidth,
+          boundary: this.target === document.body ? null : this.targetEle,
+          resizeBegin: this.onResizeStart.bind(this),
+          resizeComplete: this.onResizeComplete.bind(this),
+          resizing: this.onResizing.bind(this),
+          proxy: this
+        });
+        this.wireWindowResizeEvent();
+      } else {
+        removeResize();
+        this.unWireWindowResizeEvent();
+        if (this.isModal) {
+          this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
+        } else {
+          this.element.classList.remove(DLG_RESTRICT_WIDTH_VALUE);
+        }
+        this.element.classList.remove(DLG_RESIZABLE);
+      }
+    };
+    Dialog2.prototype.isActiveBtn = function(btnArray, isButton) {
+      var buttonObj;
+      if (!isNullOrUndefined(btnArray) && btnArray.length > 0) {
+        for (var i = 0; i < btnArray.length; i++) {
+          var btn = btnArray[i];
+          if (btn) {
+            var isDisabled = isButton ? btn.element.disabled : btn.disabled;
+            var isHidden = isButton ? btn.element.hidden : btn.hidden;
+            if (!isDisabled && !isHidden) {
+              buttonObj = btn;
+            }
+          }
+        }
+      }
+      return buttonObj;
+    };
+    Dialog2.prototype.getFocusElement = function(target) {
+      var items = target.querySelectorAll(FOCUSABLE_ELEMENTS_SELECTOR);
+      return {
+        element: this.isActiveBtn(items, false)
+      };
+    };
+    Dialog2.prototype.keyDown = function(event2) {
+      var _this = this;
+      if (event2.keyCode === 9) {
+        if (this.isModal) {
+          var buttonObj = void 0;
+          if (!isNullOrUndefined(this.btnObj)) {
+            buttonObj = this.isActiveBtn(this.btnObj, true);
+          }
+          if (isNullOrUndefined(this.btnObj) && !isNullOrUndefined(this.ftrTemplateContent)) {
+            buttonObj = this.getFocusElement(this.ftrTemplateContent);
+            if (isNullOrUndefined(this.btnObj) && (!buttonObj || isNullOrUndefined(buttonObj.element))) {
+              var focusableItems = this.element.querySelectorAll(FOCUSABLE_ELEMENTS_SELECTOR);
+              if (focusableItems.length > 0) {
+                var validFocusableItems = [];
+                for (var i = 0; i < focusableItems.length; i++) {
+                  if (!(focusableItems[i].hasAttribute("tabindex") && focusableItems[i].getAttribute("tabindex") === "-1")) {
+                    validFocusableItems.push(focusableItems[i]);
+                  }
+                }
+                if (validFocusableItems.length > 0 && document.activeElement === validFocusableItems[validFocusableItems.length - 1]) {
+                  event2.preventDefault();
+                  this.focusableElements(this.element).focus();
+                }
+              }
+            }
+          }
+          if (isNullOrUndefined(this.btnObj) && isNullOrUndefined(this.ftrTemplateContent) && !isNullOrUndefined(this.contentEle)) {
+            buttonObj = this.getFocusElement(this.contentEle);
+          }
+          if (!event2.shiftKey && (!isNullOrUndefined(this.btnObj) && isNullOrUndefined(buttonObj) || isNullOrUndefined(this.btnObj) && isNullOrUndefined(buttonObj.element) || document.activeElement === buttonObj.element || isNullOrUndefined(buttonObj))) {
+            event2.preventDefault();
+            this.focusableElements(this.element).focus();
+          }
+          if (document.activeElement === this.focusableElements(this.element) && event2.shiftKey) {
+            event2.preventDefault();
+            if (!isNullOrUndefined(buttonObj)) {
+              buttonObj.element.focus();
+            }
+          }
+        }
+      }
+      var element2 = document.activeElement;
+      var isTagName = ["input", "textarea"].indexOf(element2.tagName.toLowerCase()) > -1;
+      var isContentEdit = false;
+      if (!isTagName) {
+        isContentEdit = element2.hasAttribute("contenteditable") && element2.getAttribute("contenteditable") === "true";
+      }
+      if (event2.keyCode === 27 && this.closeOnEscape) {
+        this.dlgClosedBy = DLG_ESCAPE_CLOSED;
+        var query = document.querySelector(".e-popup-open:not(.e-dialog)");
+        if (!(!isNullOrUndefined(query) && !query.classList.contains("e-toolbar-pop") && !query.classList.contains("e-slider-tooltip"))) {
+          this.hide(event2);
+        }
+      }
+      if (event2.keyCode === 13 && !event2.ctrlKey && element2.tagName.toLowerCase() !== "textarea" && isTagName && !isNullOrUndefined(this.primaryButtonEle) || event2.keyCode === 13 && event2.ctrlKey && (element2.tagName.toLowerCase() === "textarea" || isContentEdit) && !isNullOrUndefined(this.primaryButtonEle)) {
+        var buttonIndex_1;
+        var firstPrimary = this.buttons.some(function(data, index) {
+          buttonIndex_1 = index;
+          var buttonModel = data.buttonModel;
+          return !isNullOrUndefined(buttonModel) && buttonModel.isPrimary === true;
+        });
+        if (firstPrimary && typeof this.buttons[buttonIndex_1].click === "function" && !this.primaryButtonEle.disabled) {
+          setTimeout(function() {
+            _this.buttons[buttonIndex_1].click.call(_this, event2);
+          });
+        }
+      }
+    };
+    Dialog2.prototype.initialize = function() {
+      if (!isNullOrUndefined(this.target)) {
+        this.targetEle = typeof this.target === "string" ? document.querySelector(this.target) : this.target;
+      }
+      if (!this.isBlazorServerRender()) {
+        addClass([this.element], ROOT);
+      }
+      if (Browser.isDevice) {
+        addClass([this.element], DEVICE);
+      }
+      if (!this.isBlazorServerRender()) {
+        this.setCSSClass();
+      }
+      this.setMaxHeight();
+    };
+    Dialog2.prototype.initRender = function() {
+      var _this = this;
+      this.initialRender = true;
+      if (!this.isBlazorServerRender()) {
+        attributes(this.element, {
+          role: "dialog"
+        });
+      }
+      if (this.zIndex === 1e3) {
+        this.setzIndex(this.element, false);
+        this.calculatezIndex = true;
+      } else {
+        this.calculatezIndex = false;
+      }
+      this.setTargetContent();
+      if (this.header !== "" && !isNullOrUndefined(this.header)) {
+        this.setHeader();
+      }
+      this.renderCloseIcon();
+      this.setContent();
+      if (this.footerTemplate !== "" && !isNullOrUndefined(this.footerTemplate)) {
+        this.setFooterTemplate();
+      } else if (!isNullOrUndefined(this.buttons[0]) && !isNullOrUndefined(this.buttons[0].buttonModel)) {
+        this.setButton();
+      }
+      if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
+        this.setAllowDragging();
+      }
+      attributes(this.element, {
+        "aria-modal": this.isModal ? "true" : "false"
+      });
+      if (this.isModal) {
+        this.setIsModal();
+      }
+      if (this.element.classList.contains(DLG_UTIL_ALERT) !== true && this.element.classList.contains(DLG_UTIL_CONFIRM) !== true && !isNullOrUndefined(this.element.parentElement)) {
+        var parentEle = this.isModal ? this.dlgContainer.parentElement : this.element.parentElement;
+        this.refElement = this.createElement("div", {
+          className: DLG_REF_ELEMENT
+        });
+        parentEle.insertBefore(this.refElement, this.isModal ? this.dlgContainer : this.element);
+      }
+      if (!isNullOrUndefined(this.targetEle)) {
+        if (this.isModal) {
+          this.targetEle.appendChild(this.dlgContainer);
+        } else {
+          this.targetEle.appendChild(this.element);
+        }
+      }
+      this.popupObj = new Popup(this.element, {
+        height: this.height,
+        width: this.width,
+        zIndex: this.zIndex,
+        relateTo: this.target,
+        actionOnScroll: "none",
+        enableRtl: this.enableRtl,
+        // eslint-disable-next-line
+        open: function(event2) {
+          var eventArgs = {
+            container: _this.isModal ? _this.dlgContainer : _this.element,
+            element: _this.element,
+            target: _this.target,
+            preventFocus: false
+          };
+          if (_this.enableResize) {
+            _this.resetResizeIcon();
+          }
+          _this.trigger("open", eventArgs, function(openEventArgs) {
+            if (!openEventArgs.preventFocus) {
+              _this.focusContent();
+            }
+          });
+        },
+        // eslint-disable-next-line
+        close: function(event2) {
+          if (_this.isModal) {
+            addClass([_this.dlgOverlay], "e-fade");
+          }
+          _this.unBindEvent(_this.element);
+          if (_this.isModal) {
+            _this.dlgContainer.style.display = "none";
+          }
+          var activeEle = document.activeElement;
+          if (!isNullOrUndefined(activeEle) && !isNullOrUndefined(activeEle.blur)) {
+            activeEle.blur();
+          }
+          _this.trigger("close", _this.closeArgs);
+          if (!isNullOrUndefined(_this.storeActiveElement) && !isNullOrUndefined(_this.storeActiveElement.focus) && !_this.closeArgs.preventFocus) {
+            _this.storeActiveElement.focus();
+          }
+        }
+      });
+      this.positionChange();
+      this.setEnableRTL();
+      if (!this.isBlazorServerRender()) {
+        addClass([this.element], DLG_HIDE);
+        if (this.isModal) {
+          this.setOverlayZindex();
+        }
+      }
+      if (this.visible) {
+        this.show();
+        if (this.isModal) {
+          var targetType = this.getTargetContainer(this.target);
+          if (targetType instanceof Element) {
+            var computedStyle = window.getComputedStyle(targetType);
+            if (computedStyle.getPropertyValue("direction") === "rtl") {
+              this.setPopupPosition();
+            }
+          }
+        }
+      } else {
+        if (this.isModal) {
+          this.dlgOverlay.style.display = "none";
+        }
+      }
+      this.initialRender = false;
+    };
+    Dialog2.prototype.getTargetContainer = function(targetValue) {
+      var targetElement2 = null;
+      if (typeof targetValue === "string") {
+        if (targetValue.startsWith("#")) {
+          targetElement2 = document.getElementById(targetValue.substring(1));
+        } else if (targetValue.startsWith(".")) {
+          var elements = document.getElementsByClassName(targetValue.substring(1));
+          targetElement2 = elements.length > 0 ? elements[0] : null;
+        } else {
+          if (!(targetValue instanceof HTMLElement) && targetValue !== document.body) {
+            targetElement2 = document.querySelector(targetValue);
+          }
+        }
+      } else if (targetValue instanceof HTMLElement) {
+        targetElement2 = targetValue;
+      }
+      return targetElement2;
+    };
+    Dialog2.prototype.resetResizeIcon = function() {
+      var dialogConHeight = this.getMinHeight();
+      if (this.targetEle.offsetHeight < dialogConHeight) {
+        var className = this.enableRtl ? "e-south-west" : "e-south-east";
+        var resizeIcon = this.element.querySelector("." + className);
+        if (!isNullOrUndefined(resizeIcon)) {
+          resizeIcon.style.bottom = "-" + dialogConHeight.toString() + "px";
+        }
+      }
+    };
+    Dialog2.prototype.setOverlayZindex = function(zIndexValue) {
+      var zIndex;
+      if (isNullOrUndefined(zIndexValue)) {
+        zIndex = parseInt(this.element.style.zIndex, 10) ? parseInt(this.element.style.zIndex, 10) : this.zIndex;
+      } else {
+        zIndex = zIndexValue;
+      }
+      this.dlgOverlay.style.zIndex = (zIndex - 1).toString();
+      this.dlgContainer.style.zIndex = zIndex.toString();
+    };
+    Dialog2.prototype.positionChange = function() {
+      if (this.isModal) {
+        if (!isNaN(parseFloat(this.position.X)) && !isNaN(parseFloat(this.position.Y))) {
+          this.setPopupPosition();
+        } else if (!isNaN(parseFloat(this.position.X)) && isNaN(parseFloat(this.position.Y)) || isNaN(parseFloat(this.position.X)) && !isNaN(parseFloat(this.position.Y))) {
+          this.setPopupPosition();
+        } else {
+          this.element.style.top = "0px";
+          this.element.style.left = "0px";
+          this.dlgContainer.classList.add("e-dlg-" + this.position.X + "-" + this.position.Y);
+        }
+      } else {
+        this.setPopupPosition();
+      }
+    };
+    Dialog2.prototype.setPopupPosition = function() {
+      this.popupObj.setProperties({
+        position: {
+          X: this.position.X,
+          Y: this.position.Y
+        }
+      });
+    };
+    Dialog2.prototype.setAllowDragging = function() {
+      var _this = this;
+      var handleContent = "." + DLG_HEADER_CONTENT;
+      if (!this.element.classList.contains(DLG_DRAG)) {
+        this.dragObj = new Draggable(this.element, {
+          clone: false,
+          isDragScroll: true,
+          abort: ".e-dlg-closeicon-btn",
+          handle: handleContent,
+          dragStart: function(event2) {
+            _this.trigger("dragStart", event2, function(dragEventArgs) {
+              if (isBlazor()) {
+                dragEventArgs.bindEvents(event2.dragElement);
+              }
+            });
+          },
+          dragStop: function(event2) {
+            if (_this.isModal) {
+              _this.IsDragStop = true;
+              if (!isNullOrUndefined(_this.position)) {
+                _this.dlgContainer.classList.remove("e-dlg-" + _this.position.X + "-" + _this.position.Y);
+              }
+              var targetType = _this.getTargetContainer(_this.target);
+              if (targetType instanceof Element) {
+                var computedStyle = window.getComputedStyle(targetType);
+                if (computedStyle.getPropertyValue("direction") === "rtl") {
+                  _this.element.style.position = "absolute";
+                } else {
+                  _this.element.style.position = "relative";
+                }
+              } else {
+                _this.element.style.position = "relative";
+              }
+            }
+            _this.trigger("dragStop", event2);
+            _this.isModelResize = false;
+            _this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
+            _this.updatePersistData();
+          },
+          drag: function(event2) {
+            _this.trigger("drag", event2);
+          }
+        });
+        if (!isNullOrUndefined(this.targetEle)) {
+          this.dragObj.dragArea = this.targetEle;
+        }
+      }
+    };
+    Dialog2.prototype.setButton = function() {
+      if (!this.isBlazorServerRender()) {
+        this.buttonContent = [];
+        this.btnObj = [];
+        for (var i = 0; i < this.buttons.length; i++) {
+          if (isNullOrUndefined(this.buttons[i].buttonModel)) {
+            continue;
+          }
+          var buttonType = !isNullOrUndefined(this.buttons[i].type) ? this.buttons[i].type.toLowerCase() : "button";
+          var btn = this.createElement("button", {
+            className: this.cssClass,
+            attrs: {
+              type: buttonType,
+              tabindex: "0"
+            }
+          });
+          this.buttonContent.push(btn.outerHTML);
+        }
+        this.setFooterTemplate();
+      }
+      var footerBtn;
+      for (var i = 0, childNodes = this.element.children; i < childNodes.length; i++) {
+        if (childNodes[i].classList.contains(DLG_FOOTER_CONTENT)) {
+          footerBtn = childNodes[i].querySelectorAll("button");
+        }
+      }
+      for (var i = 0; i < this.buttons.length; i++) {
+        if (isNullOrUndefined(this.buttons[i].buttonModel)) {
+          continue;
+        }
+        if (!this.isBlazorServerRender()) {
+          this.btnObj[i] = new Button(this.buttons[i].buttonModel);
+        }
+        if (!isNullOrUndefined(this.ftrTemplateContent) && footerBtn.length > 0) {
+          if (typeof this.buttons[i].click === "function") {
+            EventHandler.add(footerBtn[i], "click", this.buttons[i].click, this);
+          }
+          if (typeof this.buttons[i].click === "object") {
+            EventHandler.add(footerBtn[i], "click", this.buttonClickHandler.bind(this, i), this);
+          }
+        }
+        if (!this.isBlazorServerRender() && !isNullOrUndefined(this.ftrTemplateContent)) {
+          this.btnObj[i].appendTo(this.ftrTemplateContent.children[i]);
+          if (this.buttons[i].isFlat) {
+            this.btnObj[i].element.classList.add("e-flat");
+          }
+          this.primaryButtonEle = this.element.getElementsByClassName("e-primary")[0];
+        }
+      }
+    };
+    Dialog2.prototype.buttonClickHandler = function(index) {
+      this.trigger("buttons[" + index + "].click", {});
+    };
+    Dialog2.prototype.setContent = function() {
+      this.contentEle = this.createElement("div", {
+        className: DLG_CONTENT,
+        id: this.element.id + "_dialog-content"
+      });
+      if (this.headerEle) {
+        attributes(this.element, {
+          "aria-describedby": this.element.id + "_title " + this.element.id + "_dialog-content"
+        });
+      } else {
+        attributes(this.element, {
+          "aria-describedby": this.element.id + "_dialog-content"
+        });
+      }
+      if (this.innerContentElement) {
+        this.contentEle.appendChild(this.innerContentElement);
+      } else if (!isNullOrUndefined(this.content) && this.content !== "" || !this.initialRender) {
+        if (typeof this.content === "string" && !isBlazor()) {
+          this.setTemplate(this.content, this.contentEle, "content");
+        } else if (this.content instanceof HTMLElement) {
+          this.contentEle.appendChild(this.content);
+        } else {
+          this.setTemplate(this.content, this.contentEle, "content");
+        }
+      }
+      if (!isNullOrUndefined(this.headerContent)) {
+        this.element.insertBefore(this.contentEle, this.element.children[1]);
+      } else {
+        this.element.insertBefore(this.contentEle, this.element.children[0]);
+      }
+      if (this.height === "auto") {
+        if (!this.isBlazorServerRender() && Browser.isIE && this.element.style.width === "" && !isNullOrUndefined(this.width)) {
+          this.element.style.width = formatUnit(this.width);
+        }
+        this.setMaxHeight();
+      }
+    };
+    Dialog2.prototype.setTemplate = function(template, toElement, prop) {
+      var templateFn;
+      var templateProps;
+      if (toElement.classList.contains(DLG_HEADER)) {
+        templateProps = this.element.id + "header";
+      } else if (toElement.classList.contains(DLG_FOOTER_CONTENT)) {
+        templateProps = this.element.id + "footerTemplate";
+      } else {
+        templateProps = this.element.id + "content";
+      }
+      var templateValue;
+      if (!isNullOrUndefined(template.outerHTML)) {
+        toElement.appendChild(template);
+      } else if (typeof template === "string" || typeof template !== "string" || isBlazor() && !this.isStringTemplate) {
+        if (typeof template === "string") {
+          template = this.sanitizeHelper(template);
+        }
+        if (this.isVue || typeof template !== "string") {
+          templateFn = compile(template);
+          templateValue = template;
+        } else {
+          toElement.innerHTML = template;
+        }
+      }
+      var fromElements = [];
+      if (!isNullOrUndefined(templateFn)) {
+        var isString = isBlazor() && !this.isStringTemplate && templateValue.indexOf("<div>Blazor") === 0 ? this.isStringTemplate : true;
+        for (var _i = 0, _a = templateFn({}, this, prop, templateProps, isString); _i < _a.length; _i++) {
+          var item = _a[_i];
+          fromElements.push(item);
+        }
+        append([].slice.call(fromElements), toElement);
+      }
+    };
+    Dialog2.prototype.sanitizeHelper = function(value) {
+      if (this.enableHtmlSanitizer) {
+        var dialogItem = SanitizeHtmlHelper.beforeSanitize();
+        var beforeEvent = {
+          cancel: false,
+          helper: null
+        };
+        extend(dialogItem, dialogItem, beforeEvent);
+        this.trigger("beforeSanitizeHtml", dialogItem);
+        if (dialogItem.cancel && !isNullOrUndefined(dialogItem.helper)) {
+          value = dialogItem.helper(value);
+        } else if (!dialogItem.cancel) {
+          value = SanitizeHtmlHelper.serializeValue(dialogItem, value);
+        }
+      }
+      return value;
+    };
+    Dialog2.prototype.setMaxHeight = function() {
+      if (!this.allowMaxHeight) {
+        return;
+      }
+      var display = this.element.style.display;
+      this.element.style.display = "none";
+      this.element.style.maxHeight = !isNullOrUndefined(this.target) && this.targetEle.offsetHeight < window.innerHeight ? this.targetEle.offsetHeight - 20 + "px" : window.innerHeight - 20 + "px";
+      this.element.style.display = display;
+      if (Browser.isIE && this.height === "auto" && !isNullOrUndefined(this.contentEle) && this.element.offsetHeight < this.contentEle.offsetHeight) {
+        this.element.style.height = "inherit";
+      }
+    };
+    Dialog2.prototype.setEnableRTL = function() {
+      if (!this.isBlazorServerRender()) {
+        if (this.enableRtl) {
+          addClass([this.element], RTL4);
+        } else {
+          removeClass([this.element], RTL4);
+        }
+      }
+      if (!isNullOrUndefined(this.element.querySelector(".e-resize-handle"))) {
+        removeResize();
+        this.setResize();
+      }
+    };
+    Dialog2.prototype.setTargetContent = function() {
+      var _this = this;
+      if (isNullOrUndefined(this.content) || this.content === "") {
+        var isContent = this.element.innerHTML.replace(/\s|<(\/?|\/?)(!--!--)>/g, "") !== "";
+        if (this.element.children.length > 0 || isContent) {
+          this.innerContentElement = document.createDocumentFragment();
+          [].slice.call(this.element.childNodes).forEach(function(el) {
+            if (el.nodeType !== 8) {
+              _this.innerContentElement.appendChild(el);
+            }
+          });
+        }
+      }
+    };
+    Dialog2.prototype.setHeader = function() {
+      if (this.headerEle) {
+        this.headerEle.innerHTML = "";
+      } else {
+        this.headerEle = this.createElement("div", {
+          id: this.element.id + "_title",
+          className: DLG_HEADER
+        });
+      }
+      this.createHeaderContent();
+      this.headerContent.appendChild(this.headerEle);
+      this.setTemplate(this.header, this.headerEle, "header");
+      attributes(this.element, {
+        "aria-describedby": this.element.id + "_title"
+      });
+      attributes(this.element, {
+        "aria-labelledby": this.element.id + "_dialog-header"
+      });
+      this.element.insertBefore(this.headerContent, this.element.children[0]);
+      if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
+        this.setAllowDragging();
+      }
+    };
+    Dialog2.prototype.setFooterTemplate = function() {
+      if (this.ftrTemplateContent) {
+        this.ftrTemplateContent.innerHTML = "";
+      } else {
+        this.ftrTemplateContent = this.createElement("div", {
+          className: DLG_FOOTER_CONTENT
+        });
+      }
+      if (this.footerTemplate !== "" && !isNullOrUndefined(this.footerTemplate)) {
+        this.setTemplate(this.footerTemplate, this.ftrTemplateContent, "footerTemplate");
+      } else {
+        this.ftrTemplateContent.innerHTML = this.buttonContent.join("");
+      }
+      this.element.appendChild(this.ftrTemplateContent);
+    };
+    Dialog2.prototype.createHeaderContent = function() {
+      if (isNullOrUndefined(this.headerContent)) {
+        this.headerContent = this.createElement("div", {
+          id: this.element.id + "_dialog-header",
+          className: DLG_HEADER_CONTENT
+        });
+      }
+    };
+    Dialog2.prototype.renderCloseIcon = function() {
+      if (this.showCloseIcon) {
+        this.closeIcon = this.createElement("button", {
+          className: DLG_CLOSE_ICON_BTN,
+          attrs: {
+            type: "button"
+          }
+        });
+        this.closeIconBtnObj = new Button({
+          cssClass: "e-flat",
+          iconCss: DLG_CLOSE_ICON + " " + ICON
+        });
+        this.closeIconTitle();
+        if (!isNullOrUndefined(this.headerContent)) {
+          prepend([this.closeIcon], this.headerContent);
+        } else {
+          this.createHeaderContent();
+          prepend([this.closeIcon], this.headerContent);
+          this.element.insertBefore(this.headerContent, this.element.children[0]);
+        }
+        this.closeIconBtnObj.appendTo(this.closeIcon);
+      }
+    };
+    Dialog2.prototype.closeIconTitle = function() {
+      this.l10n.setLocale(this.locale);
+      var closeIconTitle = this.l10n.getConstant("close");
+      this.closeIcon.setAttribute("title", closeIconTitle);
+      this.closeIcon.setAttribute("aria-label", closeIconTitle);
+    };
+    Dialog2.prototype.setCSSClass = function(oldCSSClass) {
+      if (oldCSSClass) {
+        removeClass([this.element], oldCSSClass.split(" "));
+        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
+          removeClass([this.dlgContainer], oldCSSClass.split(" "));
+        }
+      }
+      if (this.cssClass) {
+        addClass([this.element], this.cssClass.split(" "));
+        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
+          addClass([this.dlgContainer], this.cssClass.split(" "));
+        }
+      }
+    };
+    Dialog2.prototype.setIsModal = function() {
+      this.dlgContainer = this.createElement("div", {
+        className: DLG_CONTAINER
+      });
+      this.setCSSClass();
+      this.element.classList.remove(DLG_SHOW);
+      this.element.parentNode.insertBefore(this.dlgContainer, this.element);
+      this.dlgContainer.appendChild(this.element);
+      addClass([this.element], MODAL_DLG);
+      this.dlgOverlay = this.createElement("div", {
+        className: DLG_OVERLAY
+      });
+      this.dlgOverlay.style.zIndex = (this.zIndex - 1).toString();
+      this.dlgContainer.appendChild(this.dlgOverlay);
+    };
+    Dialog2.prototype.getValidFocusNode = function(items) {
+      var node;
+      for (var u = 0; u < items.length; u++) {
+        node = items[u];
+        if ((node.clientHeight > 0 || node.tagName.toLowerCase() === "a" && node.hasAttribute("href")) && node.tabIndex > -1 && !node.disabled && !this.disableElement(node, '[disabled],[aria-disabled="true"],[type="hidden"]')) {
+          return node;
+        } else {
+          node = null;
+        }
+      }
+      return node;
+    };
+    Dialog2.prototype.focusableElements = function(content) {
+      if (!isNullOrUndefined(content)) {
+        var value = 'input,select,textarea,button,a,[contenteditable="true"],[tabindex]';
+        var items = content.querySelectorAll(value);
+        return this.getValidFocusNode(items);
+      }
+      return null;
+    };
+    Dialog2.prototype.getAutoFocusNode = function(container) {
+      var node = container.querySelector("." + DLG_CLOSE_ICON_BTN);
+      var value = "[autofocus]";
+      var items = container.querySelectorAll(value);
+      var validNode = this.getValidFocusNode(items);
+      if (isBlazor()) {
+        this.primaryButtonEle = this.element.getElementsByClassName("e-primary")[0];
+      }
+      if (!isNullOrUndefined(validNode)) {
+        node = validNode;
+      } else {
+        validNode = this.focusableElements(this.contentEle);
+        if (!isNullOrUndefined(validNode)) {
+          return node = validNode;
+        } else if (!isNullOrUndefined(this.primaryButtonEle)) {
+          return this.element.querySelector("." + DLG_PRIMARY_BUTTON);
+        }
+      }
+      return node;
+    };
+    Dialog2.prototype.disableElement = function(element2, t) {
+      var elementMatch = element2 ? element2.matches : null;
+      if (elementMatch) {
+        for (; element2; element2 = element2.parentNode) {
+          if (element2 instanceof Element && elementMatch.call(element2, t)) {
+            return element2;
+          }
+        }
+      }
+      return null;
+    };
+    Dialog2.prototype.focusContent = function() {
+      var element2 = this.getAutoFocusNode(this.element);
+      var node = !isNullOrUndefined(element2) ? element2 : this.element;
+      var userAgent = Browser.userAgent;
+      if (userAgent.indexOf("MSIE ") > 0 || userAgent.indexOf("Trident/") > 0) {
+        this.element.focus();
+      }
+      node.focus();
+      this.unBindEvent(this.element);
+      this.bindEvent(this.element);
+    };
+    Dialog2.prototype.bindEvent = function(element2) {
+      EventHandler.add(element2, "keydown", this.keyDown, this);
+    };
+    Dialog2.prototype.unBindEvent = function(element2) {
+      EventHandler.remove(element2, "keydown", this.keyDown);
+    };
+    Dialog2.prototype.updateSanitizeContent = function() {
+      if (!this.isBlazorServerRender()) {
+        this.contentEle.innerHTML = this.sanitizeHelper(this.content);
+      }
+    };
+    Dialog2.prototype.isBlazorServerRender = function() {
+      return isBlazor() && this.isServerRendered;
+    };
+    Dialog2.prototype.getModuleName = function() {
+      return "dialog";
+    };
+    Dialog2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      if (!this.element.classList.contains(ROOT)) {
+        return;
+      }
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "content":
+            if (!isNullOrUndefined(this.content) && this.content !== "") {
+              if (this.isBlazorServerRender()) {
+                this.contentEle = this.element.querySelector(".e-dlg-content");
+              }
+              if (!isNullOrUndefined(this.contentEle) && this.contentEle.getAttribute("role") !== "dialog") {
+                if (!this.isBlazorServerRender()) {
+                  this.contentEle.innerHTML = "";
+                }
+                if (typeof this.content === "function") {
+                  this.clearTemplate(["content"]);
+                  detach(this.contentEle);
+                  this.contentEle = null;
+                  this.setContent();
+                } else {
+                  if (typeof this.content === "string") {
+                    this.updateSanitizeContent();
+                  } else {
+                    this.contentEle.appendChild(this.content);
+                  }
+                }
+                this.setMaxHeight();
+              } else {
+                this.setContent();
+              }
+            } else if (!isNullOrUndefined(this.contentEle)) {
+              detach(this.contentEle);
+              this.contentEle = null;
+            }
+            break;
+          case "header":
+            if (this.header === "" || isNullOrUndefined(this.header)) {
+              if (this.headerEle) {
+                detach(this.headerEle);
+                this.headerEle = null;
+              }
+            } else {
+              this.setHeader();
+            }
+            break;
+          case "footerTemplate":
+            if (this.footerTemplate === "" || isNullOrUndefined(this.footerTemplate)) {
+              if (!this.ftrTemplateContent) {
+                return;
+              }
+              detach(this.ftrTemplateContent);
+              this.ftrTemplateContent = null;
+              this.buttons = [{}];
+            } else {
+              this.setFooterTemplate();
+              this.buttons = [{}];
+            }
+            break;
+          case "showCloseIcon":
+            if (this.element.getElementsByClassName(DLG_CLOSE_ICON).length > 0) {
+              if (!this.showCloseIcon && (this.header === "" || isNullOrUndefined(this.header))) {
+                detach(this.headerContent);
+                this.headerContent = null;
+              } else if (!this.showCloseIcon) {
+                detach(this.closeIcon);
+              }
+            } else {
+              this.renderCloseIcon();
+              this.wireEvents();
+            }
+            break;
+          case "locale":
+            if (this.showCloseIcon) {
+              this.closeIconTitle();
+            }
+            break;
+          case "visible":
+            if (this.visible) {
+              this.show();
+            } else {
+              this.hide();
+            }
+            break;
+          case "isModal":
+            this.updateIsModal();
+            break;
+          case "height":
+            setStyleAttribute(this.element, {
+              "height": formatUnit(newProp.height)
+            });
+            this.updatePersistData();
+            break;
+          case "width":
+            setStyleAttribute(this.element, {
+              "width": formatUnit(newProp.width)
+            });
+            this.updatePersistData();
+            break;
+          case "zIndex":
+            this.popupObj.zIndex = this.zIndex;
+            if (this.isModal) {
+              this.setOverlayZindex(this.zIndex);
+            }
+            if (this.element.style.zIndex !== this.zIndex.toString()) {
+              this.calculatezIndex = false;
+            }
+            break;
+          case "cssClass":
+            this.setCSSClass(oldProp.cssClass);
+            break;
+          case "buttons": {
+            this.unWireButtonEvents();
+            this.destroyButtons();
+            if (!isNullOrUndefined(this.ftrTemplateContent)) {
+              detach(this.ftrTemplateContent);
+              this.ftrTemplateContent = null;
+            }
+            this.footerTemplate = "";
+            this.setButton();
+            break;
+          }
+          case "allowDragging":
+            if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
+              this.setAllowDragging();
+            } else {
+              this.dragObj.destroy();
+            }
+            break;
+          case "target":
+            this.setTarget(newProp.target);
+            break;
+          case "position":
+            this.checkPositionData();
+            if (this.isModal) {
+              var positionX = this.position.X;
+              var positionY = this.position.Y;
+              if (!isNullOrUndefined(oldProp.position)) {
+                if (!isNullOrUndefined(oldProp.position.X)) {
+                  positionX = oldProp.position.X;
+                }
+                if (!isNullOrUndefined(oldProp.position.Y)) {
+                  positionY = oldProp.position.Y;
+                }
+              }
+              if (this.dlgContainer.classList.contains("e-dlg-" + positionX + "-" + positionY)) {
+                this.dlgContainer.classList.remove("e-dlg-" + positionX + "-" + positionY);
+              }
+            }
+            this.positionChange();
+            this.updatePersistData();
+            break;
+          case "enableRtl":
+            this.setEnableRTL();
+            break;
+          case "enableResize":
+            this.setResize();
+            this.isModelResize = this.enableResize && this.isModal;
+            if (this.enableResize && this.dialogOpen) {
+              this.resetResizeIcon();
+            }
+            break;
+          case "minHeight":
+            if (this.minHeight !== "") {
+              this.element.style.minHeight = formatUnit(this.minHeight);
+            }
+            break;
+        }
+      }
+    };
+    Dialog2.prototype.setTarget = function(target) {
+      this.popupObj.relateTo = target;
+      this.target = target;
+      this.targetEle = typeof this.target === "string" ? document.querySelector(this.target) : this.target;
+      if (this.dragObj) {
+        this.dragObj.dragArea = this.targetEle;
+      }
+      this.setMaxHeight();
+      if (this.isModal) {
+        this.updateIsModal();
+      }
+      if (this.enableResize) {
+        this.setResize();
+      }
+      if (!isNullOrUndefined(this.targetEle)) {
+        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
+          this.targetEle.appendChild(this.dlgContainer);
+        } else if (!isNullOrUndefined(this.element)) {
+          this.targetEle.appendChild(this.element);
+        }
+      }
+    };
+    Dialog2.prototype.updateIsModal = function() {
+      this.element.setAttribute("aria-modal", this.isModal ? "true" : "false");
+      if (this.isModal) {
+        if (isNullOrUndefined(this.dlgOverlay)) {
+          this.setIsModal();
+          this.element.style.top = "0px";
+          this.element.style.left = "0px";
+          if (!isNullOrUndefined(this.targetEle)) {
+            this.targetEle.appendChild(this.dlgContainer);
+          }
+        }
+      } else {
+        removeClass([this.element], MODAL_DLG);
+        this.decrementModalCount(document.body);
+        detach(this.dlgOverlay);
+        while (this.dlgContainer.firstChild) {
+          this.dlgContainer.parentElement.insertBefore(this.dlgContainer.firstChild, this.dlgContainer);
+        }
+        this.dlgContainer.parentElement.removeChild(this.dlgContainer);
+      }
+      if (this.visible) {
+        this.show();
+      }
+      this.positionChange();
+      if (this.isModal && this.dlgOverlay) {
+        EventHandler.add(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler, this);
+      }
+    };
+    Dialog2.prototype.setzIndex = function(zIndexElement, setPopupZindex) {
+      var prevOnChange = this.isProtectedOnChange;
+      this.isProtectedOnChange = true;
+      var currentzIndex = getZindexPartial(zIndexElement);
+      this.zIndex = currentzIndex > this.zIndex ? currentzIndex : this.zIndex;
+      this.isProtectedOnChange = prevOnChange;
+      if (setPopupZindex) {
+        this.popupObj.zIndex = this.zIndex;
+      }
+    };
+    Dialog2.prototype.windowResizeHandler = function() {
+      setMaxWidth(this.targetEle.clientWidth);
+      setMaxHeight(this.targetEle.clientHeight);
+      this.setMaxHeight();
+    };
+    Dialog2.prototype.getPersistData = function() {
+      return this.addOnPersist(["width", "height", "position"]);
+    };
+    Dialog2.prototype.removeAllChildren = function(element2) {
+      while (element2.children[0]) {
+        this.removeAllChildren(element2.children[0]);
+        element2.removeChild(element2.children[0]);
+      }
+    };
+    Dialog2.prototype.destroy = function() {
+      if (this.isDestroyed) {
+        return;
+      }
+      var classArray = [RTL4, MODAL_DLG, DLG_RESIZABLE, DLG_RESTRICT_LEFT_VALUE, FULLSCREEN, DEVICE];
+      var attrs = ["role", "aria-modal", "aria-labelledby", "aria-describedby", "aria-grabbed", "tabindex", "style"];
+      this.decrementModalCount(this.targetEle);
+      if (!isNullOrUndefined(this.element) && this.element.classList.contains(FULLSCREEN)) {
+        this.decrementModalCount(document.body);
+      }
+      if (this.isModal) {
+        this.decrementModalCount(!isNullOrUndefined(this.targetEle) ? this.targetEle : document.body);
+      }
+      this.unWireEvents();
+      this.unWireButtonEvents();
+      this.destroyButtons();
+      if (!isNullOrUndefined(this.closeIconBtnObj)) {
+        this.closeIconBtnObj.destroy();
+      }
+      if (!isNullOrUndefined(this.dragObj)) {
+        this.dragObj.destroy();
+      }
+      if (!isNullOrUndefined(this.popupObj.element) && this.popupObj.element.classList.contains(POPUP_ROOT)) {
+        this.popupObj.destroy();
+      }
+      removeClass([this.element], classArray);
+      if (!isNullOrUndefined(this.cssClass) && this.cssClass !== "") {
+        removeClass([this.element], this.cssClass.split(" "));
+      }
+      if (!isNullOrUndefined(this.refElement) && !isNullOrUndefined(this.refElement.parentElement)) {
+        this.refElement.parentElement.insertBefore(this.isModal ? this.dlgContainer : this.element, this.refElement);
+        detach(this.refElement);
+        this.refElement = void 0;
+      }
+      if (this.isModal) {
+        detach(this.dlgOverlay);
+        this.dlgContainer.parentNode.insertBefore(this.element, this.dlgContainer);
+        detach(this.dlgContainer);
+      }
+      this.element.innerHTML = this.clonedEle.innerHTML;
+      for (var i = 0; i < attrs.length; i++) {
+        this.element.removeAttribute(attrs[i]);
+      }
+      this.ftrTemplateContent = null;
+      this.headerContent = null;
+      if (!this.isReact && !this.isVue && !isNullOrUndefined(this.contentEle)) {
+        this.removeAllChildren(this.contentEle);
+      }
+      this.contentEle = null;
+      if (this.enableResize) {
+        resizeDestroy();
+      }
+      _super.prototype.destroy.call(this);
+      if (this.isReact) {
+        this.clearTemplate();
+      }
+    };
+    Dialog2.prototype.wireWindowResizeEvent = function() {
+      this.boundWindowResizeHandler = this.windowResizeHandler.bind(this);
+      window.addEventListener("resize", this.boundWindowResizeHandler);
+    };
+    Dialog2.prototype.unWireWindowResizeEvent = function() {
+      window.removeEventListener("resize", this.boundWindowResizeHandler);
+      this.boundWindowResizeHandler = null;
+    };
+    Dialog2.prototype.wireEvents = function() {
+      if (this.showCloseIcon) {
+        EventHandler.add(this.closeIcon, "click", this.closeIconClickEventHandler, this);
+      }
+      if (this.isModal && this.dlgOverlay) {
+        EventHandler.add(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler, this);
+      }
+    };
+    Dialog2.prototype.unWireEvents = function() {
+      if (this.showCloseIcon) {
+        EventHandler.remove(this.closeIcon, "click", this.closeIconClickEventHandler);
+      }
+      if (this.isModal) {
+        EventHandler.remove(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler);
+      }
+    };
+    Dialog2.prototype.refreshPosition = function() {
+      this.popupObj.refreshPosition();
+      if (this.element.classList.contains(MODAL_DLG)) {
+        this.positionChange();
+      }
+    };
+    Dialog2.prototype.getDimension = function() {
+      var dialogWidth = this.element.offsetWidth;
+      var dialogHeight = this.element.offsetHeight;
+      return {
+        width: dialogWidth,
+        height: dialogHeight
+      };
+    };
+    Dialog2.prototype.show = function(isFullScreen) {
+      var _this = this;
+      if (!this.element.classList.contains(ROOT)) {
+        return;
+      }
+      if (this.enableResize && this.isModal) {
+        this.isModelResize = true;
+      }
+      if (!this.element.classList.contains(DLG_SHOW) || !isNullOrUndefined(isFullScreen)) {
+        if (!isNullOrUndefined(isFullScreen)) {
+          this.fullScreen(isFullScreen);
+        }
+        var eventArgs_1 = isBlazor() ? {
+          cancel: false,
+          element: this.element,
+          container: this.isModal ? this.dlgContainer : this.element,
+          maxHeight: this.element.style.maxHeight
+        } : {
+          cancel: false,
+          element: this.element,
+          container: this.isModal ? this.dlgContainer : this.element,
+          target: this.target,
+          maxHeight: this.element.style.maxHeight
+        };
+        this.trigger("beforeOpen", eventArgs_1, function(beforeOpenArgs) {
+          if (!beforeOpenArgs.cancel) {
+            if (_this.element.style.maxHeight !== eventArgs_1.maxHeight) {
+              _this.allowMaxHeight = false;
+              _this.element.style.maxHeight = eventArgs_1.maxHeight;
+            }
+            if (_this.enableResize && _this.boundWindowResizeHandler == null && !_this.initialRender) {
+              _this.wireWindowResizeEvent();
+            }
+            if (_this.allowDragging && !isNullOrUndefined(_this.headerContent)) {
+              _this.refreshPosition();
+            }
+            _this.storeActiveElement = document.activeElement;
+            _this.element.tabIndex = -1;
+            if (_this.isModal && !isNullOrUndefined(_this.dlgOverlay)) {
+              _this.dlgOverlay.style.display = "block";
+              _this.dlgContainer.style.display = "flex";
+              removeClass([_this.dlgOverlay], "e-fade");
+              if (!isNullOrUndefined(_this.targetEle)) {
+                if (_this.targetEle === document.body) {
+                  _this.dlgContainer.style.position = "fixed";
+                } else {
+                  _this.dlgContainer.style.position = "absolute";
+                }
+                _this.dlgOverlay.style.position = "absolute";
+                var targetType = _this.getTargetContainer(_this.target);
+                if (targetType instanceof Element) {
+                  var computedStyle = window.getComputedStyle(targetType);
+                  if (computedStyle.getPropertyValue("direction") === "rtl") {
+                    _this.element.style.position = "absolute";
+                  } else {
+                    _this.element.style.position = "relative";
+                  }
+                } else {
+                  _this.element.style.position = "relative";
+                }
+                _this.incrementModalCount(_this.targetEle);
+              } else {
+                _this.incrementModalCount(document.body);
+              }
+            }
+            var openAnimation = {
+              name: _this.animationSettings.effect === "None" && animationMode === "Enable" ? "ZoomIn" : _this.animationSettings.effect + "In",
+              duration: _this.animationSettings.duration,
+              delay: _this.animationSettings.delay
+            };
+            var zIndexElement = _this.isModal ? _this.element.parentElement : _this.element;
+            if (_this.calculatezIndex) {
+              _this.setzIndex(zIndexElement, true);
+              setStyleAttribute(_this.element, {
+                "zIndex": _this.zIndex
+              });
+              if (_this.isModal) {
+                _this.setOverlayZindex(_this.zIndex);
+              }
+            }
+            _this.animationSettings.effect === "None" && animationMode === "Enable" ? _this.popupObj.show(openAnimation) : _this.animationSettings.effect === "None" ? _this.popupObj.show() : _this.popupObj.show(openAnimation);
+            if (_this.isModal) {
+              var targetType = _this.getTargetContainer(_this.target);
+              if (targetType instanceof Element) {
+                var computedStyle = window.getComputedStyle(targetType);
+                if (computedStyle.getPropertyValue("direction") === "rtl" && !_this.IsDragStop) {
+                  _this.setPopupPosition();
+                }
+              }
+            }
+            _this.dialogOpen = true;
+            var prevOnChange = _this.isProtectedOnChange;
+            _this.isProtectedOnChange = true;
+            _this.visible = true;
+            _this.preventVisibility = true;
+            _this.isProtectedOnChange = prevOnChange;
+            if (_this.isModelResize && !isNullOrUndefined(_this.dlgContainer) && _this.dlgContainer.classList.contains("e-dlg-" + _this.position.X + "-" + _this.position.Y)) {
+              _this.setPopupPosition();
+              _this.dlgContainer.classList.remove("e-dlg-" + _this.position.X + "-" + _this.position.Y);
+            }
+          }
+        });
+      }
+      if (this.isReact) {
+        this.renderReactTemplates();
+      }
+    };
+    Dialog2.prototype.hide = function(event2) {
+      var _this = this;
+      if (!this.element.classList.contains(ROOT)) {
+        return;
+      }
+      if (this.preventVisibility) {
+        var eventArgs = isBlazor() ? {
+          cancel: false,
+          isInteracted: event2 ? true : false,
+          element: this.element,
+          container: this.isModal ? this.dlgContainer : this.element,
+          event: event2,
+          preventFocus: false
+        } : {
+          cancel: false,
+          isInteracted: event2 ? true : false,
+          element: this.element,
+          target: this.target,
+          container: this.isModal ? this.dlgContainer : this.element,
+          event: event2,
+          preventFocus: false,
+          closedBy: this.dlgClosedBy
+        };
+        this.closeArgs = eventArgs;
+        this.trigger("beforeClose", eventArgs, function(beforeCloseArgs) {
+          if (!beforeCloseArgs.cancel) {
+            if (_this.enableResize) {
+              _this.unWireWindowResizeEvent();
+            }
+            var closeAnimation = {
+              name: _this.animationSettings.effect === "None" && animationMode === "Enable" ? "ZoomOut" : _this.animationSettings.effect + "Out",
+              duration: _this.animationSettings.duration,
+              delay: _this.animationSettings.delay
+            };
+            if (_this.animationSettings.effect === "None" && animationMode === "Enable") {
+              _this.popupObj.hide(closeAnimation);
+            } else if (_this.animationSettings.effect === "None") {
+              _this.popupObj.hide();
+            } else {
+              _this.popupObj.hide(closeAnimation);
+            }
+            setTimeout(function() {
+              if (_this.isModal) {
+                if (!isNullOrUndefined(_this.targetEle) && _this.targetEle.classList.contains(DLG_TARGET) && _this.targetEle.classList.contains(SCROLL_DISABLED)) {
+                  _this.decrementModalCount(_this.targetEle);
+                }
+              }
+              if (document.body.classList.contains(DLG_TARGET) && document.body.classList.contains(SCROLL_DISABLED)) {
+                _this.decrementModalCount(document.body);
+              }
+            }, _this.animationSettings.duration + _this.animationSettings.delay);
+            _this.dialogOpen = false;
+            var prevOnChange = _this.isProtectedOnChange;
+            _this.isProtectedOnChange = true;
+            _this.visible = false;
+            _this.preventVisibility = false;
+            _this.isProtectedOnChange = prevOnChange;
+          }
+          _this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
+        });
+      }
+    };
+    Dialog2.prototype.fullScreen = function(args) {
+      var top = this.element.offsetTop;
+      var left = this.element.offsetLeft;
+      if (args) {
+        if (!this.isModal) {
+          this.element.style.top = document.scrollingElement.scrollTop + "px";
+        }
+        addClass([this.element], FULLSCREEN);
+        var display = this.element.style.display;
+        this.element.style.display = "none";
+        this.element.style.maxHeight = !isNullOrUndefined(this.target) ? this.targetEle.offsetHeight + "px" : window.innerHeight + "px";
+        this.element.style.display = display;
+        this.incrementModalCount(document.body);
+        if (this.allowDragging && !isNullOrUndefined(this.dragObj)) {
+          this.dragObj.destroy();
+        }
+      } else {
+        removeClass([this.element], FULLSCREEN);
+        this.decrementModalCount(document.body);
+        if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
+          this.setAllowDragging();
+        }
+      }
+      return args;
+    };
+    Dialog2.prototype.getButtons = function(index) {
+      if (!isNullOrUndefined(index)) {
+        return this.btnObj[index];
+      }
+      return this.btnObj;
+    };
+    Dialog2.prototype.unWireButtonEvents = function() {
+      if (this.buttons.length > 0 && this.footerTemplate === "" && this.ftrTemplateContent) {
+        for (var i = 0; i < this.buttons.length; i++) {
+          if (this.buttons[i].click && typeof this.buttons[i].click === "function" && this.ftrTemplateContent.children[i]) {
+            EventHandler.remove(this.ftrTemplateContent.children[i], "click", this.buttons[i].click);
+          }
+        }
+      }
+    };
+    Dialog2.prototype.destroyButtons = function() {
+      if (!isNullOrUndefined(this.btnObj)) {
+        for (var i = 0; i < this.btnObj.length; i++) {
+          if (this.btnObj[i] && !this.btnObj[i].isDestroyed) {
+            this.btnObj[i].destroy();
+          }
+        }
+      }
+    };
+    __decorate10([Property("")], Dialog2.prototype, "content", void 0);
+    __decorate10([Property(true)], Dialog2.prototype, "enableHtmlSanitizer", void 0);
+    __decorate10([Property(false)], Dialog2.prototype, "enablePersistence", void 0);
+    __decorate10([Property(false)], Dialog2.prototype, "showCloseIcon", void 0);
+    __decorate10([Property(false)], Dialog2.prototype, "isModal", void 0);
+    __decorate10([Property("")], Dialog2.prototype, "header", void 0);
+    __decorate10([Property(true)], Dialog2.prototype, "visible", void 0);
+    __decorate10([Property(false)], Dialog2.prototype, "enableResize", void 0);
+    __decorate10([Property(["South-East"])], Dialog2.prototype, "resizeHandles", void 0);
+    __decorate10([Property("auto")], Dialog2.prototype, "height", void 0);
+    __decorate10([Property("")], Dialog2.prototype, "minHeight", void 0);
+    __decorate10([Property("100%")], Dialog2.prototype, "width", void 0);
+    __decorate10([Property("")], Dialog2.prototype, "cssClass", void 0);
+    __decorate10([Property(1e3)], Dialog2.prototype, "zIndex", void 0);
+    __decorate10([Property(null)], Dialog2.prototype, "target", void 0);
+    __decorate10([Property("")], Dialog2.prototype, "footerTemplate", void 0);
+    __decorate10([Property(false)], Dialog2.prototype, "allowDragging", void 0);
+    __decorate10([Collection([{}], ButtonProps)], Dialog2.prototype, "buttons", void 0);
+    __decorate10([Property(true)], Dialog2.prototype, "closeOnEscape", void 0);
+    __decorate10([Complex({}, AnimationSettings)], Dialog2.prototype, "animationSettings", void 0);
+    __decorate10([Complex({
+      X: "center",
+      Y: "center"
+    }, PositionData)], Dialog2.prototype, "position", void 0);
+    __decorate10([Event()], Dialog2.prototype, "created", void 0);
+    __decorate10([Event()], Dialog2.prototype, "open", void 0);
+    __decorate10([Event()], Dialog2.prototype, "beforeSanitizeHtml", void 0);
+    __decorate10([Event()], Dialog2.prototype, "beforeOpen", void 0);
+    __decorate10([Event()], Dialog2.prototype, "close", void 0);
+    __decorate10([Event()], Dialog2.prototype, "beforeClose", void 0);
+    __decorate10([Event()], Dialog2.prototype, "dragStart", void 0);
+    __decorate10([Event()], Dialog2.prototype, "dragStop", void 0);
+    __decorate10([Event()], Dialog2.prototype, "drag", void 0);
+    __decorate10([Event()], Dialog2.prototype, "overlayClick", void 0);
+    __decorate10([Event()], Dialog2.prototype, "resizeStart", void 0);
+    __decorate10([Event()], Dialog2.prototype, "resizing", void 0);
+    __decorate10([Event()], Dialog2.prototype, "resizeStop", void 0);
+    __decorate10([Event()], Dialog2.prototype, "destroyed", void 0);
+    Dialog2 = __decorate10([NotifyPropertyChanges], Dialog2);
+    return Dialog2;
+  }(Component)
+);
+var DialogUtility;
+(function(DialogUtility2) {
+  function alert(args) {
+    var dialogElement = createElement("div", {
+      "className": DLG_UTIL_ALERT
+    });
+    document.body.appendChild(dialogElement);
+    var alertDialogObj;
+    var okButtonModel = [{
+      buttonModel: {
+        isPrimary: true,
+        content: "OK"
+      },
+      click: function() {
+        this.hide();
+      }
+    }];
+    if (typeof args === "string") {
+      alertDialogObj = createDialog({
+        content: args,
+        position: {
+          X: "center",
+          Y: "top"
+        },
+        isModal: true,
+        header: DLG_UTIL_DEFAULT_TITLE,
+        buttons: okButtonModel
+      }, dialogElement);
+    } else {
+      alertDialogObj = createDialog(alertOptions(args), dialogElement);
+    }
+    alertDialogObj.close = function() {
+      if (args && args.close) {
+        args.close.apply(alertDialogObj);
+      }
+      alertDialogObj.destroy();
+      if (alertDialogObj.element.classList.contains("e-dlg-modal")) {
+        alertDialogObj.element.parentElement.remove();
+        alertDialogObj.target.classList.remove(DLG_UTIL_ROOT);
+      } else {
+        alertDialogObj.element.remove();
+      }
+    };
+    return alertDialogObj;
+  }
+  DialogUtility2.alert = alert;
+  function confirm(args) {
+    var dialogElement = createElement("div", {
+      "className": DLG_UTIL_CONFIRM
+    });
+    document.body.appendChild(dialogElement);
+    var confirmDialogObj;
+    var okCancelButtonModel = [{
+      buttonModel: {
+        isPrimary: true,
+        content: "OK"
+      },
+      click: function() {
+        this.hide();
+      }
+    }, {
+      buttonModel: {
+        content: "Cancel"
+      },
+      click: function() {
+        this.hide();
+      }
+    }];
+    if (typeof args === "string") {
+      confirmDialogObj = createDialog({
+        position: {
+          X: "center",
+          Y: "top"
+        },
+        content: args,
+        isModal: true,
+        header: DLG_UTIL_DEFAULT_TITLE,
+        buttons: okCancelButtonModel
+      }, dialogElement);
+    } else {
+      confirmDialogObj = createDialog(confirmOptions(args), dialogElement);
+    }
+    confirmDialogObj.close = function() {
+      if (args && args.close) {
+        args.close.apply(confirmDialogObj);
+      }
+      confirmDialogObj.destroy();
+      if (confirmDialogObj.element.classList.contains("e-dlg-modal")) {
+        confirmDialogObj.element.parentElement.remove();
+        confirmDialogObj.target.classList.remove(DLG_UTIL_ROOT);
+      } else {
+        confirmDialogObj.element.remove();
+      }
+    };
+    return confirmDialogObj;
+  }
+  DialogUtility2.confirm = confirm;
+  function createDialog(options, element2) {
+    var dialogObject = new Dialog(options);
+    dialogObject.appendTo(element2);
+    return dialogObject;
+  }
+  function alertOptions(option) {
+    var options = {};
+    options.buttons = [];
+    options = formOptions(options, option);
+    options = setAlertButtonModel(options, option);
+    return options;
+  }
+  function confirmOptions(option) {
+    var options = {};
+    options.buttons = [];
+    options = formOptions(options, option);
+    options = setConfirmButtonModel(options, option);
+    return options;
+  }
+  function formOptions(options, option) {
+    options.header = !isNullOrUndefined(option.title) ? option.title : null;
+    options.content = !isNullOrUndefined(option.content) ? option.content : "";
+    options.isModal = !isNullOrUndefined(option.isModal) ? option.isModal : true;
+    options.showCloseIcon = !isNullOrUndefined(option.showCloseIcon) ? option.showCloseIcon : false;
+    options.allowDragging = !isNullOrUndefined(option.isDraggable) ? option.isDraggable : false;
+    options.closeOnEscape = !isNullOrUndefined(option.closeOnEscape) ? option.closeOnEscape : false;
+    options.position = !isNullOrUndefined(option.position) ? option.position : {
+      X: "center",
+      Y: "top"
+    };
+    options.animationSettings = !isNullOrUndefined(option.animationSettings) ? option.animationSettings : {
+      effect: "Fade",
+      duration: 400,
+      delay: 0
+    };
+    options.cssClass = !isNullOrUndefined(option.cssClass) ? option.cssClass : "";
+    options.zIndex = !isNullOrUndefined(option.zIndex) ? option.zIndex : 1e3;
+    options.open = !isNullOrUndefined(option.open) ? option.open : null;
+    options.width = !isNullOrUndefined(option.width) ? option.width : "auto";
+    options.height = !isNullOrUndefined(option.height) ? option.height : "auto";
+    return options;
+  }
+  function setAlertButtonModel(options, option) {
+    var alertButtonModel = [{
+      buttonModel: {
+        isPrimary: true,
+        content: "OK"
+      },
+      click: function() {
+        this.hide();
+      }
+    }];
+    if (!isNullOrUndefined(option.okButton)) {
+      options.buttons[0] = formButtonModel(options.buttons[0], option.okButton, alertButtonModel[0]);
+    } else {
+      options.buttons = alertButtonModel;
+    }
+    return options;
+  }
+  function setConfirmButtonModel(options, option) {
+    var okButtonModel = {
+      buttonModel: {
+        isPrimary: true,
+        content: "OK"
+      },
+      click: function() {
+        this.hide();
+      }
+    };
+    var cancelButtonModel = {
+      buttonModel: {
+        content: "Cancel"
+      },
+      click: function() {
+        this.hide();
+      }
+    };
+    if (!isNullOrUndefined(option.okButton)) {
+      options.buttons[0] = formButtonModel(options.buttons[0], option.okButton, okButtonModel);
+    } else {
+      options.buttons[0] = okButtonModel;
+    }
+    if (!isNullOrUndefined(option.cancelButton)) {
+      options.buttons[1] = formButtonModel(options.buttons[1], option.cancelButton, cancelButtonModel);
+    } else {
+      options.buttons[1] = cancelButtonModel;
+    }
+    return options;
+  }
+  function formButtonModel(buttonModel, option, buttonPropModel) {
+    var buttonProps = buttonPropModel;
+    if (!isNullOrUndefined(option.text)) {
+      buttonProps.buttonModel.content = option.text;
+    }
+    if (!isNullOrUndefined(option.icon)) {
+      buttonProps.buttonModel.iconCss = option.icon;
+    }
+    if (!isNullOrUndefined(option.cssClass)) {
+      buttonProps.buttonModel.cssClass = option.cssClass;
+    }
+    if (!isNullOrUndefined(option.click)) {
+      buttonProps.click = option.click;
+    }
+    if (!isNullOrUndefined(option.isFlat)) {
+      buttonProps.isFlat = option.isFlat;
+    }
+    return buttonProps;
+  }
+})(DialogUtility || (DialogUtility = {}));
+
+// node_modules/@syncfusion/ej2-popups/src/tooltip/tooltip.js
+var __extends11 = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || {
+      __proto__: []
+    } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var __decorate11 = function(decorators, target, key, desc) {
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var TOUCHEND_HIDE_DELAY = 1500;
+var TAPHOLD_THRESHOLD = 500;
+var SHOW_POINTER_TIP_GAP = 0;
+var HIDE_POINTER_TIP_GAP = 8;
+var MOUSE_TRAIL_GAP = 2;
+var POINTER_ADJUST = 2;
+var ROOT2 = "e-tooltip";
+var RTL5 = "e-rtl";
+var DEVICE2 = "e-bigger";
+var ICON2 = "e-icons";
+var CLOSE = "e-tooltip-close";
+var TOOLTIP_WRAP = "e-tooltip-wrap";
+var CONTENT = "e-tip-content";
+var ARROW_TIP = "e-arrow-tip";
+var ARROW_TIP_OUTER = "e-arrow-tip-outer";
+var ARROW_TIP_INNER = "e-arrow-tip-inner";
+var TIP_BOTTOM = "e-tip-bottom";
+var TIP_TOP = "e-tip-top";
+var TIP_LEFT = "e-tip-left";
+var TIP_RIGHT = "e-tip-right";
+var POPUP_ROOT2 = "e-popup";
+var POPUP_OPEN = "e-popup-open";
+var POPUP_CLOSE = "e-popup-close";
+var POPUP_LIB = "e-lib";
+var HIDE_POPUP = "e-hidden";
+var POPUP_CONTAINER = "e-tooltip-popup-container";
+var Animation2 = (
+  /** @class */
+  function(_super) {
+    __extends11(Animation3, _super);
+    function Animation3() {
+      return _super !== null && _super.apply(this, arguments) || this;
+    }
+    __decorate11([Property({
+      effect: "FadeIn",
+      duration: 150,
+      delay: 0
+    })], Animation3.prototype, "open", void 0);
+    __decorate11([Property({
+      effect: "FadeOut",
+      duration: 150,
+      delay: 0
+    })], Animation3.prototype, "close", void 0);
+    return Animation3;
+  }(ChildProperty)
+);
+var Tooltip = (
+  /** @class */
+  function(_super) {
+    __extends11(Tooltip2, _super);
+    function Tooltip2(options, element2) {
+      var _this = _super.call(this, options, element2) || this;
+      _this.mouseMoveEvent = null;
+      _this.mouseMoveTarget = null;
+      _this.containerElement = null;
+      _this.isBodyContainer = true;
+      return _this;
+    }
+    Tooltip2.prototype.initialize = function() {
+      this.formatPosition();
+      addClass([this.element], ROOT2);
+    };
+    Tooltip2.prototype.formatPosition = function() {
+      var _a, _b;
+      if (!this.position) {
+        return;
+      }
+      if (this.position.indexOf("Top") === 0 || this.position.indexOf("Bottom") === 0) {
+        _a = this.position.split(/(?=[A-Z])/), this.tooltipPositionY = _a[0], this.tooltipPositionX = _a[1];
+      } else {
+        _b = this.position.split(/(?=[A-Z])/), this.tooltipPositionX = _b[0], this.tooltipPositionY = _b[1];
+      }
+    };
+    Tooltip2.prototype.renderArrow = function() {
+      this.setTipClass(this.position);
+      var tip = this.createElement("div", {
+        className: ARROW_TIP + " " + this.tipClass
+      });
+      tip.appendChild(this.createElement("div", {
+        className: ARROW_TIP_OUTER + " " + this.tipClass
+      }));
+      tip.appendChild(this.createElement("div", {
+        className: ARROW_TIP_INNER + " " + this.tipClass
+      }));
+      this.tooltipEle.appendChild(tip);
+    };
+    Tooltip2.prototype.setTipClass = function(position) {
+      if (position.indexOf("Right") === 0) {
+        this.tipClass = TIP_LEFT;
+      } else if (position.indexOf("Bottom") === 0) {
+        this.tipClass = TIP_TOP;
+      } else if (position.indexOf("Left") === 0) {
+        this.tipClass = TIP_RIGHT;
+      } else {
+        this.tipClass = TIP_BOTTOM;
+      }
+    };
+    Tooltip2.prototype.renderPopup = function(target) {
+      var elePos = this.mouseTrail ? {
+        top: 0,
+        left: 0
+      } : this.getTooltipPosition(target);
+      this.tooltipEle.classList.remove(POPUP_LIB);
+      this.popupObj = new Popup(this.tooltipEle, {
+        height: this.height,
+        width: this.width,
+        position: {
+          X: elePos.left,
+          Y: elePos.top
+        },
+        enableRtl: this.enableRtl,
+        open: this.openPopupHandler.bind(this),
+        close: this.closePopupHandler.bind(this)
+      });
+    };
+    Tooltip2.prototype.getScalingFactor = function(target) {
+      if (!target) {
+        return {
+          x: 1,
+          y: 1
+        };
+      }
+      var scalingFactors = {
+        x: 1,
+        y: 1
+      };
+      var elementsWithTransform = target.closest('[style*="transform: scale"]');
+      if (elementsWithTransform && elementsWithTransform !== this.tooltipEle && elementsWithTransform.contains(this.tooltipEle)) {
+        var computedStyle = window.getComputedStyle(elementsWithTransform);
+        var transformValue = computedStyle.getPropertyValue("transform");
+        var matrixValues = transformValue.match(/matrix\(([^)]+)\)/)[1].split(",").map(parseFloat);
+        scalingFactors.x = matrixValues[0];
+        scalingFactors.y = matrixValues[3];
+      }
+      return scalingFactors;
+    };
+    Tooltip2.prototype.getTooltipPosition = function(target) {
+      this.tooltipEle.style.display = "block";
+      var parentWithZoomStyle = this.element.closest('[style*="zoom"]');
+      if (parentWithZoomStyle) {
+        if (!parentWithZoomStyle.contains(this.tooltipEle)) {
+          this.tooltipEle.style.zoom = getComputedStyle(parentWithZoomStyle).zoom;
+        }
+      }
+      var pos = calculatePosition(target, this.tooltipPositionX, this.tooltipPositionY, !this.isBodyContainer, this.isBodyContainer ? null : this.containerElement.getBoundingClientRect());
+      var scalingFactors = this.getScalingFactor(target);
+      var offsetPos = this.calculateTooltipOffset(this.position, scalingFactors.x, scalingFactors.y);
+      var collisionPosition = this.calculateElementPosition(pos, offsetPos);
+      var collisionLeft = collisionPosition[0];
+      var collisionTop = collisionPosition[1];
+      var elePos = this.collisionFlipFit(target, collisionLeft, collisionTop);
+      elePos.left = elePos.left / scalingFactors.x;
+      elePos.top = elePos.top / scalingFactors.y;
+      this.tooltipEle.style.display = "";
+      return elePos;
+    };
+    Tooltip2.prototype.windowResize = function() {
+      this.reposition(this.findTarget());
+    };
+    Tooltip2.prototype.reposition = function(target) {
+      if (this.popupObj && target) {
+        var elePos = this.getTooltipPosition(target);
+        this.popupObj.position = {
+          X: elePos.left,
+          Y: elePos.top
+        };
+        this.popupObj.dataBind();
+      }
+    };
+    Tooltip2.prototype.openPopupHandler = function() {
+      if (!this.mouseTrail && this.needTemplateReposition()) {
+        this.reposition(this.findTarget());
+      }
+      this.trigger("afterOpen", this.tooltipEventArgs);
+      this.tooltipEventArgs = null;
+    };
+    Tooltip2.prototype.closePopupHandler = function() {
+      if (this.isReact && !(this.opensOn === "Click" || typeof this.content === "function")) {
+        this.clearTemplate(["content"]);
+      }
+      this.clear();
+      var tooltipAfterCloseEventArgs = {
+        type: this.tooltipEventArgs.event ? this.tooltipEventArgs.event.type : null,
+        cancel: false,
+        target: this.tooltipEventArgs.target,
+        event: this.tooltipEventArgs.event ? this.tooltipEventArgs.event : null,
+        element: this.tooltipEle,
+        isInteracted: !isNullOrUndefined(this.tooltipEventArgs.event)
+      };
+      this.trigger("afterClose", tooltipAfterCloseEventArgs);
+      tooltipAfterCloseEventArgs = null;
+    };
+    Tooltip2.prototype.calculateTooltipOffset = function(position, xScalingFactor, yScalingFactor) {
+      if (xScalingFactor === void 0) {
+        xScalingFactor = 1;
+      }
+      if (yScalingFactor === void 0) {
+        yScalingFactor = 1;
+      }
+      var pos = {
+        top: 0,
+        left: 0
+      };
+      var tipWidth;
+      var tipHeight;
+      var tooltipEleWidth;
+      var tooltipEleHeight;
+      var arrowEle;
+      var tipAdjust;
+      var tipHeightAdjust;
+      var tipWidthAdjust;
+      if (xScalingFactor !== 1 || yScalingFactor !== 1) {
+        var tooltipEleRect = this.tooltipEle.getBoundingClientRect();
+        var arrowEleRect = void 0;
+        tooltipEleWidth = Math.round(tooltipEleRect.width);
+        tooltipEleHeight = Math.round(tooltipEleRect.height);
+        arrowEle = select("." + ARROW_TIP, this.tooltipEle);
+        if (arrowEle) {
+          arrowEleRect = arrowEle.getBoundingClientRect();
+        }
+        tipWidth = arrowEle ? Math.round(arrowEleRect.width) : 0;
+        tipHeight = arrowEle ? Math.round(arrowEleRect.height) : 0;
+        tipAdjust = this.showTipPointer ? SHOW_POINTER_TIP_GAP : HIDE_POINTER_TIP_GAP;
+        tipHeightAdjust = tipHeight / 2 + POINTER_ADJUST + (tooltipEleHeight - this.tooltipEle.clientHeight * yScalingFactor);
+        tipWidthAdjust = tipWidth / 2 + POINTER_ADJUST + (tooltipEleWidth - this.tooltipEle.clientWidth * xScalingFactor);
+      } else {
+        tooltipEleWidth = this.tooltipEle.offsetWidth;
+        tooltipEleHeight = this.tooltipEle.offsetHeight;
+        arrowEle = select("." + ARROW_TIP, this.tooltipEle);
+        tipWidth = arrowEle ? arrowEle.offsetWidth : 0;
+        tipHeight = arrowEle ? arrowEle.offsetHeight : 0;
+        tipAdjust = this.showTipPointer ? SHOW_POINTER_TIP_GAP : HIDE_POINTER_TIP_GAP;
+        tipHeightAdjust = tipHeight / 2 + POINTER_ADJUST + (this.tooltipEle.offsetHeight - this.tooltipEle.clientHeight);
+        tipWidthAdjust = tipWidth / 2 + POINTER_ADJUST + (this.tooltipEle.offsetWidth - this.tooltipEle.clientWidth);
+      }
+      if (this.mouseTrail) {
+        tipAdjust += MOUSE_TRAIL_GAP;
+      }
+      switch (position) {
+        case "RightTop":
+          pos.left += tipWidth + tipAdjust;
+          pos.top -= tooltipEleHeight - tipHeightAdjust;
+          break;
+        case "RightCenter":
+          pos.left += tipWidth + tipAdjust;
+          pos.top -= tooltipEleHeight / 2;
+          break;
+        case "RightBottom":
+          pos.left += tipWidth + tipAdjust;
+          pos.top -= tipHeightAdjust;
+          break;
+        case "BottomRight":
+          pos.top += tipHeight + tipAdjust;
+          pos.left -= tipWidthAdjust;
+          break;
+        case "BottomCenter":
+          pos.top += tipHeight + tipAdjust;
+          pos.left -= tooltipEleWidth / 2;
+          break;
+        case "BottomLeft":
+          pos.top += tipHeight + tipAdjust;
+          pos.left -= tooltipEleWidth - tipWidthAdjust;
+          break;
+        case "LeftBottom":
+          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
+          pos.top -= tipHeightAdjust;
+          break;
+        case "LeftCenter":
+          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
+          pos.top -= tooltipEleHeight / 2;
+          break;
+        case "LeftTop":
+          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
+          pos.top -= tooltipEleHeight - tipHeightAdjust;
+          break;
+        case "TopLeft":
+          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
+          pos.left -= tooltipEleWidth - tipWidthAdjust;
+          break;
+        case "TopRight":
+          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
+          pos.left -= tipWidthAdjust;
+          break;
+        default:
+          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
+          pos.left -= tooltipEleWidth / 2;
+          break;
+      }
+      pos.left += this.offsetX;
+      pos.top += this.offsetY;
+      return pos;
+    };
+    Tooltip2.prototype.updateTipPosition = function(position) {
+      var selEle = selectAll("." + ARROW_TIP + ",." + ARROW_TIP_OUTER + ",." + ARROW_TIP_INNER, this.tooltipEle);
+      var removeList = [TIP_BOTTOM, TIP_TOP, TIP_LEFT, TIP_RIGHT];
+      removeClass(selEle, removeList);
+      this.setTipClass(position);
+      addClass(selEle, this.tipClass);
+    };
+    Tooltip2.prototype.adjustArrow = function(target, position, tooltipPositionX, tooltipPositionY) {
+      var arrowEle = select("." + ARROW_TIP, this.tooltipEle);
+      if (this.showTipPointer === false || arrowEle === null) {
+        return;
+      }
+      this.updateTipPosition(position);
+      var leftValue;
+      var topValue;
+      this.tooltipEle.style.display = "block";
+      var tooltipWidth = this.tooltipEle.clientWidth;
+      var tooltipHeight = this.tooltipEle.clientHeight;
+      var arrowInnerELe = select("." + ARROW_TIP_INNER, this.tooltipEle);
+      var tipWidth = arrowEle.offsetWidth;
+      var tipHeight = arrowEle.offsetHeight;
+      this.tooltipEle.style.display = "";
+      if (this.tipClass === TIP_BOTTOM || this.tipClass === TIP_TOP) {
+        if (this.tipClass === TIP_BOTTOM) {
+          topValue = "99.9%";
+          arrowInnerELe.style.top = "-" + (tipHeight - 2) + "px";
+        } else {
+          topValue = -(tipHeight - 1) + "px";
+          arrowInnerELe.style.top = "-" + (tipHeight - 6) + "px";
+        }
+        if (target) {
+          var tipPosExclude = tooltipPositionX !== "Center" || tooltipWidth > target.offsetWidth || this.mouseTrail;
+          if (tipPosExclude && tooltipPositionX === "Left" || !tipPosExclude && this.tipPointerPosition === "End") {
+            leftValue = tooltipWidth - tipWidth - POINTER_ADJUST + "px";
+          } else if (tipPosExclude && tooltipPositionX === "Right" || !tipPosExclude && this.tipPointerPosition === "Start") {
+            leftValue = POINTER_ADJUST + "px";
+          } else if (tipPosExclude && (this.tipPointerPosition === "End" || this.tipPointerPosition === "Start")) {
+            leftValue = this.tipPointerPosition === "End" ? target.offsetWidth + (this.tooltipEle.offsetWidth - target.offsetWidth) / 2 - tipWidth / 2 - POINTER_ADJUST + "px" : (this.tooltipEle.offsetWidth - target.offsetWidth) / 2 - tipWidth / 2 + POINTER_ADJUST + "px";
+          } else {
+            leftValue = tooltipWidth / 2 - tipWidth / 2 + "px";
+          }
+        }
+      } else {
+        if (this.tipClass === TIP_RIGHT) {
+          leftValue = "99.9%";
+          arrowInnerELe.style.left = "-" + (tipWidth - 2) + "px";
+        } else {
+          leftValue = -(tipWidth - 1) + "px";
+          arrowInnerELe.style.left = -tipWidth + (tipWidth - 2) + "px";
+        }
+        var tipPosExclude = tooltipPositionY !== "Center" || tooltipHeight > target.offsetHeight || this.mouseTrail;
+        if (tipPosExclude && tooltipPositionY === "Top" || !tipPosExclude && this.tipPointerPosition === "End") {
+          topValue = tooltipHeight - tipHeight - POINTER_ADJUST + "px";
+        } else if (tipPosExclude && tooltipPositionY === "Bottom" || !tipPosExclude && this.tipPointerPosition === "Start") {
+          topValue = POINTER_ADJUST + "px";
+        } else {
+          topValue = tooltipHeight / 2 - tipHeight / 2 + "px";
+        }
+      }
+      arrowEle.style.top = topValue;
+      arrowEle.style.left = leftValue;
+    };
+    Tooltip2.prototype.renderContent = function(target) {
+      var _this = this;
+      var tooltipContent = select("." + CONTENT, this.tooltipEle);
+      if (this.cssClass) {
+        addClass([this.tooltipEle], this.cssClass.split(" "));
+      }
+      if (target && !isNullOrUndefined(target.getAttribute("title"))) {
+        target.setAttribute("data-content", target.getAttribute("title"));
+        target.removeAttribute("title");
+      }
+      if (!isNullOrUndefined(this.content)) {
+        tooltipContent.innerHTML = "";
+        if (this.content instanceof HTMLElement) {
+          tooltipContent.appendChild(this.content);
+        } else if (typeof this.content === "string") {
+          if (this.isAngular) {
+            this.setProperties({
+              content: this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content
+            }, true);
+          } else {
+            this.content = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content;
+          }
+          if (this.enableHtmlParse) {
+            var tempFunction = compile(this.content);
+            var tempArr = tempFunction({}, this, "content", this.element.id + "content", void 0, void 0, tooltipContent, this.root);
+            if (tempArr) {
+              append(tempArr, tooltipContent);
+            }
+          } else {
+            tooltipContent["textContent"] = this.content;
+          }
+        } else {
+          var templateFunction = compile(this.content);
+          var tempArr = templateFunction({}, this, "content", this.element.id + "content", void 0, void 0, tooltipContent);
+          if (tempArr) {
+            if (this.isAngular && this.animation.open.effect === "ZoomIn") {
+              setTimeout(function() {
+                _this.reposition(target);
+              }, 1);
+            }
+            append(tempArr, tooltipContent);
+          }
+          this.renderReactTemplates();
+        }
+      } else {
+        if (target && !isNullOrUndefined(target.getAttribute("data-content"))) {
+          tooltipContent.innerHTML = target.getAttribute("data-content");
+        }
+      }
+    };
+    Tooltip2.prototype.renderCloseIcon = function() {
+      if (!this.isSticky) {
+        var existingCloseIcon = this.tooltipEle.querySelector("." + ICON2 + "." + CLOSE);
+        if (existingCloseIcon) {
+          remove(existingCloseIcon);
+        }
+        return;
+      }
+      var tipClose = this.createElement("div", {
+        className: ICON2 + " " + CLOSE,
+        attrs: {
+          role: "button",
+          "aria-label": "Press escape to close the Tooltip"
+        }
+      });
+      this.tooltipEle.appendChild(tipClose);
+      EventHandler.add(tipClose, Browser.touchStartEvent, this.onStickyClose, this);
+    };
+    Tooltip2.prototype.addDescribedBy = function(target, id) {
+      var describedby = (target.getAttribute("aria-describedby") || "").split(/\s+/);
+      if (describedby.indexOf(id) < 0) {
+        describedby.push(id);
+      }
+      attributes(target, {
+        "aria-describedby": describedby.join(" ").trim(),
+        "data-tooltip-id": id
+      });
+    };
+    Tooltip2.prototype.removeDescribedBy = function(target) {
+      var id = target.getAttribute("data-tooltip-id");
+      var describedby = (target.getAttribute("aria-describedby") || "").split(/\s+/);
+      var index = describedby.indexOf(id);
+      if (index !== -1) {
+        describedby.splice(index, 1);
+      }
+      target.removeAttribute("data-tooltip-id");
+      var orgdescribedby = describedby.join(" ").trim();
+      if (orgdescribedby) {
+        target.setAttribute("aria-describedby", orgdescribedby);
+      } else {
+        target.removeAttribute("aria-describedby");
+      }
+    };
+    Tooltip2.prototype.tapHoldHandler = function(evt) {
+      clearTimeout(this.autoCloseTimer);
+      this.targetHover(evt.originalEvent);
+    };
+    Tooltip2.prototype.touchEndHandler = function() {
+      var _this = this;
+      if (this.isSticky) {
+        return;
+      }
+      var close = function() {
+        _this.close();
+      };
+      this.autoCloseTimer = setTimeout(close, TOUCHEND_HIDE_DELAY);
+    };
+    Tooltip2.prototype.targetClick = function(e) {
+      var target;
+      if (this.target) {
+        target = closest(e.target, this.target);
+      } else {
+        target = this.element;
+      }
+      if (isNullOrUndefined(target)) {
+        return;
+      }
+      var mouseEvent = e;
+      if (target.getAttribute("data-tooltip-id") === null) {
+        if (!(mouseEvent.type === "mousedown" && mouseEvent.button === 2)) {
+          this.targetHover(e);
+        }
+      } else if (!this.isSticky) {
+        this.hideTooltip(this.animation.close, e, target);
+      }
+    };
+    Tooltip2.prototype.targetHover = function(e) {
+      var target;
+      if (this.target) {
+        target = closest(e.target, this.target);
+      } else {
+        target = this.element;
+      }
+      if (isNullOrUndefined(target) || target.getAttribute("data-tooltip-id") !== null && this.closeDelay === 0) {
+        return;
+      }
+      if (!isNullOrUndefined(this.tooltipEle) && this.tooltipEle.getAttribute("e-animation-id")) {
+        Animation.stop(this.tooltipEle);
+        this.clear();
+      }
+      var targetList = [].slice.call(selectAll('[data-tooltip-id= "' + this.ctrlId + '_content"]', document));
+      for (var _i = 0, targetList_1 = targetList; _i < targetList_1.length; _i++) {
+        var target_1 = targetList_1[_i];
+        this.restoreElement(target_1);
+      }
+      this.showTooltip(target, this.animation.open, e);
+    };
+    Tooltip2.prototype.mouseMoveBeforeOpen = function(e) {
+      this.mouseMoveEvent = e;
+    };
+    Tooltip2.prototype.mouseMoveBeforeRemove = function() {
+      if (this.mouseMoveTarget) {
+        EventHandler.remove(this.mouseMoveTarget, "mousemove touchstart", this.mouseMoveBeforeOpen);
+      }
+    };
+    Tooltip2.prototype.showTooltip = function(target, showAnimation, e) {
+      var _this = this;
+      clearTimeout(this.showTimer);
+      clearTimeout(this.hideTimer);
+      if (this.openDelay && this.mouseTrail) {
+        this.mouseMoveBeforeRemove();
+        this.mouseMoveTarget = target;
+        EventHandler.add(this.mouseMoveTarget, "mousemove touchstart", this.mouseMoveBeforeOpen, this);
+      }
+      this.tooltipEventArgs = {
+        type: e ? e.type : null,
+        cancel: false,
+        target,
+        event: e ? e : null,
+        element: this.tooltipEle,
+        isInteracted: !isNullOrUndefined(e)
+      };
+      var observeCallback = function(beforeRenderArgs) {
+        _this.beforeRenderCallback(beforeRenderArgs, target, e, showAnimation);
+      };
+      this.trigger("beforeRender", this.tooltipEventArgs, observeCallback.bind(this));
+    };
+    Tooltip2.prototype.beforeRenderCallback = function(beforeRenderArgs, target, e, showAnimation) {
+      if (beforeRenderArgs.cancel) {
+        this.isHidden = true;
+        this.clear();
+        this.mouseMoveBeforeRemove();
+      } else {
+        this.isHidden = false;
+        if (isNullOrUndefined(this.tooltipEle)) {
+          this.ctrlId = this.element.getAttribute("id") ? getUniqueID(this.element.getAttribute("id")) : getUniqueID("tooltip");
+          this.tooltipEle = this.createElement("div", {
+            className: TOOLTIP_WRAP + " " + POPUP_ROOT2 + " " + POPUP_LIB,
+            attrs: {
+              role: "tooltip",
+              "aria-hidden": "false",
+              "id": this.ctrlId + "_content"
+            }
+          });
+          this.tooltipEle.style.width = formatUnit(this.width);
+          this.tooltipEle.style.height = formatUnit(this.height);
+          this.tooltipEle.style.position = "absolute";
+          this.tooltipBeforeRender(target, this);
+          this.tooltipAfterRender(target, e, showAnimation, this);
+        } else {
+          if (target) {
+            this.adjustArrow(target, this.position, this.tooltipPositionX, this.tooltipPositionY);
+            this.addDescribedBy(target, this.ctrlId + "_content");
+            this.renderContent(target);
+            Animation.stop(this.tooltipEle);
+            this.reposition(target);
+            this.tooltipAfterRender(target, e, showAnimation, this);
+          }
+        }
+      }
+    };
+    Tooltip2.prototype.appendContainer = function(ctrlObj) {
+      if (typeof this.container == "string") {
+        if (this.container === "body") {
+          this.containerElement = document.body;
+        } else {
+          this.isBodyContainer = false;
+          this.containerElement = select(this.container, document);
+        }
+      } else if (this.container instanceof HTMLElement) {
+        this.containerElement = this.container;
+        this.isBodyContainer = this.containerElement.tagName === "BODY";
+      }
+      if (!this.isBodyContainer) {
+        addClass([this.containerElement], POPUP_CONTAINER);
+      }
+      this.containerElement.appendChild(ctrlObj.tooltipEle);
+    };
+    Tooltip2.prototype.tooltipBeforeRender = function(target, ctrlObj) {
+      if (target) {
+        if (Browser.isDevice) {
+          addClass([ctrlObj.tooltipEle], DEVICE2);
+        }
+        if (ctrlObj.width !== "auto") {
+          ctrlObj.tooltipEle.style.maxWidth = formatUnit(ctrlObj.width);
+        }
+        ctrlObj.tooltipEle.appendChild(ctrlObj.createElement("div", {
+          className: CONTENT
+        }));
+        this.appendContainer(ctrlObj);
+        removeClass([ctrlObj.tooltipEle], HIDE_POPUP);
+        ctrlObj.addDescribedBy(target, ctrlObj.ctrlId + "_content");
+        ctrlObj.renderContent(target);
+        addClass([ctrlObj.tooltipEle], POPUP_OPEN);
+        if (ctrlObj.showTipPointer) {
+          ctrlObj.renderArrow();
+        }
+        ctrlObj.renderCloseIcon();
+        ctrlObj.renderPopup(target);
+        ctrlObj.adjustArrow(target, ctrlObj.position, ctrlObj.tooltipPositionX, ctrlObj.tooltipPositionY);
+        Animation.stop(ctrlObj.tooltipEle);
+        ctrlObj.reposition(target);
+      }
+    };
+    Tooltip2.prototype.tooltipAfterRender = function(target, e, showAnimation, ctrlObj) {
+      if (target) {
+        removeClass([ctrlObj.tooltipEle], POPUP_OPEN);
+        addClass([ctrlObj.tooltipEle], POPUP_CLOSE);
+        ctrlObj.tooltipEventArgs = {
+          type: e ? e.type : null,
+          cancel: false,
+          target,
+          event: e ? e : null,
+          element: ctrlObj.tooltipEle,
+          isInteracted: !isNullOrUndefined(e)
+        };
+        if (ctrlObj.needTemplateReposition() && !ctrlObj.mouseTrail && (showAnimation.effect === "None" || showAnimation.effect === "FadeIn" || // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        this.isReact && typeof ctrlObj.content != "string")) {
+          ctrlObj.tooltipEle.style.display = "none";
+        }
+        var observeCallback = function(observedArgs) {
+          ctrlObj.beforeOpenCallback(observedArgs, target, showAnimation, e);
+        };
+        ctrlObj.trigger("beforeOpen", ctrlObj.tooltipEventArgs, observeCallback.bind(ctrlObj));
+      }
+    };
+    Tooltip2.prototype.beforeOpenCallback = function(observedArgs, target, showAnimation, e) {
+      var _this = this;
+      if (observedArgs.cancel) {
+        this.isHidden = true;
+        this.clear();
+        this.mouseMoveBeforeRemove();
+        this.restoreElement(target);
+      } else {
+        var openAnimation_1 = {
+          name: showAnimation.effect === "None" && animationMode === "Enable" ? "FadeIn" : this.animation.open.effect,
+          duration: showAnimation.duration,
+          delay: showAnimation.delay,
+          timingFunction: "easeOut"
+        };
+        if (showAnimation.effect === "None") {
+          openAnimation_1 = void 0;
+        }
+        if (this.openDelay > 0) {
+          var show = function() {
+            if (_this.mouseTrail) {
+              EventHandler.add(target, "mousemove touchstart mouseenter", _this.onMouseMove, _this);
+            }
+            if (_this.popupObj) {
+              _this.popupObj.show(openAnimation_1, target);
+              if (_this.mouseMoveEvent && _this.mouseTrail) {
+                _this.onMouseMove(_this.mouseMoveEvent);
+              }
+            }
+          };
+          this.showTimer = setTimeout(show, this.openDelay);
+        } else {
+          if (this.popupObj) {
+            this.popupObj.show(openAnimation_1, target);
+          }
+        }
+      }
+      if (e) {
+        this.wireMouseEvents(e, target);
+      }
+    };
+    Tooltip2.prototype.needTemplateReposition = function() {
+      var tooltip = this;
+      return !isNullOrUndefined(tooltip.viewContainerRef) && typeof tooltip.viewContainerRef !== "string" || this.isReact;
+    };
+    Tooltip2.prototype.checkCollision = function(target, x, y) {
+      var elePos = {
+        left: x,
+        top: y,
+        position: this.position,
+        horizontal: this.tooltipPositionX,
+        vertical: this.tooltipPositionY
+      };
+      var affectedPos = isCollide(this.tooltipEle, this.checkCollideTarget(), x, y);
+      if (affectedPos.length > 0) {
+        elePos.horizontal = affectedPos.indexOf("left") >= 0 ? "Right" : affectedPos.indexOf("right") >= 0 ? "Left" : this.tooltipPositionX;
+        elePos.vertical = affectedPos.indexOf("top") >= 0 ? "Bottom" : affectedPos.indexOf("bottom") >= 0 ? "Top" : this.tooltipPositionY;
+      }
+      return elePos;
+    };
+    Tooltip2.prototype.calculateElementPosition = function(pos, offsetPos) {
+      return [this.isBodyContainer ? pos.left + offsetPos.left : pos.left - this.containerElement.getBoundingClientRect().left + offsetPos.left + window.pageXOffset + this.containerElement.scrollLeft, this.isBodyContainer ? pos.top + offsetPos.top : pos.top - this.containerElement.getBoundingClientRect().top + offsetPos.top + window.pageYOffset + this.containerElement.scrollTop];
+    };
+    Tooltip2.prototype.collisionFlipFit = function(target, x, y) {
+      var elePos = this.checkCollision(target, x, y);
+      var newpos = elePos.position;
+      if (this.tooltipPositionY !== elePos.vertical) {
+        newpos = this.position.indexOf("Bottom") === 0 || this.position.indexOf("Top") === 0 ? elePos.vertical + this.tooltipPositionX : this.tooltipPositionX + elePos.vertical;
+      }
+      if (this.tooltipPositionX !== elePos.horizontal) {
+        if (newpos.indexOf("Left") === 0) {
+          elePos.vertical = newpos === "LeftTop" || newpos === "LeftCenter" ? "Top" : "Bottom";
+          newpos = elePos.vertical + "Left";
+        }
+        if (newpos.indexOf("Right") === 0) {
+          elePos.vertical = newpos === "RightTop" || newpos === "RightCenter" ? "Top" : "Bottom";
+          newpos = elePos.vertical + "Right";
+        }
+        elePos.horizontal = this.tooltipPositionX;
+      }
+      this.tooltipEventArgs = {
+        type: null,
+        cancel: false,
+        target,
+        event: null,
+        element: this.tooltipEle,
+        collidedPosition: newpos
+      };
+      this.trigger("beforeCollision", this.tooltipEventArgs);
+      if (this.tooltipEventArgs.cancel) {
+        newpos = this.position;
+      } else {
+        var elePosVertical = elePos.vertical;
+        var elePosHorizontal = elePos.horizontal;
+        if (elePos.position !== newpos) {
+          var pos = calculatePosition(target, elePosHorizontal, elePosVertical, !this.isBodyContainer, this.isBodyContainer ? null : this.containerElement.getBoundingClientRect());
+          this.adjustArrow(target, newpos, elePosHorizontal, elePosVertical);
+          var scalingFactors = this.getScalingFactor(target);
+          var offsetPos = this.calculateTooltipOffset(newpos, scalingFactors.x, scalingFactors.y);
+          offsetPos.top -= this.getOffSetPosition("TopBottom", newpos, this.offsetY);
+          offsetPos.left -= this.getOffSetPosition("RightLeft", newpos, this.offsetX);
+          elePos.position = newpos;
+          var elePosition = this.calculateElementPosition(pos, offsetPos);
+          elePos.left = elePosition[0];
+          elePos.top = elePosition[1];
+        } else {
+          this.adjustArrow(target, newpos, elePosHorizontal, elePosVertical);
+        }
+      }
+      var eleOffset = {
+        left: elePos.left,
+        top: elePos.top
+      };
+      var position = this.isBodyContainer ? fit(this.tooltipEle, this.checkCollideTarget(), {
+        X: true,
+        Y: this.windowCollision
+      }, eleOffset) : eleOffset;
+      this.tooltipEle.style.display = "block";
+      var arrowEle = select("." + ARROW_TIP, this.tooltipEle);
+      if (this.showTipPointer && arrowEle != null && (newpos.indexOf("Bottom") === 0 || newpos.indexOf("Top") === 0)) {
+        var arrowleft = parseInt(arrowEle.style.left, 10) - (position.left - elePos.left);
+        if (arrowleft < 0) {
+          arrowleft = 0;
+        } else if (arrowleft + arrowEle.offsetWidth > this.tooltipEle.clientWidth) {
+          arrowleft = this.tooltipEle.clientWidth - arrowEle.offsetWidth;
+        }
+        arrowEle.style.left = arrowleft.toString() + "px";
+      }
+      this.tooltipEle.style.display = "";
+      eleOffset.left = position.left;
+      eleOffset.top = position.top;
+      return eleOffset;
+    };
+    Tooltip2.prototype.getOffSetPosition = function(positionString, newPos, offsetType) {
+      return positionString.indexOf(this.position.split(/(?=[A-Z])/)[0]) !== -1 && positionString.indexOf(newPos.split(/(?=[A-Z])/)[0]) !== -1 ? 2 * offsetType : 0;
+    };
+    Tooltip2.prototype.checkCollideTarget = function() {
+      return !this.windowCollision && this.target ? this.element : null;
+    };
+    Tooltip2.prototype.hideTooltip = function(hideAnimation, e, targetElement2) {
+      var _this = this;
+      if (this.closeDelay > 0) {
+        clearTimeout(this.hideTimer);
+        clearTimeout(this.showTimer);
+        var hide = function() {
+          if (_this.closeDelay && _this.tooltipEle && _this.isTooltipOpen) {
+            return;
+          }
+          _this.tooltipHide(hideAnimation, e, targetElement2);
+        };
+        this.hideTimer = setTimeout(hide, this.closeDelay);
+      } else {
+        this.tooltipHide(hideAnimation, e, targetElement2);
+      }
+    };
+    Tooltip2.prototype.tooltipHide = function(hideAnimation, e, targetElement2) {
+      var _this = this;
+      var target;
+      if (e) {
+        target = this.target ? targetElement2 || e.target : this.element;
+      } else {
+        target = select('[data-tooltip-id= "' + this.ctrlId + '_content"]', document);
+      }
+      this.tooltipEventArgs = {
+        type: e ? e.type : null,
+        cancel: false,
+        target,
+        event: e ? e : null,
+        element: this.tooltipEle,
+        isInteracted: !isNullOrUndefined(e)
+      };
+      this.trigger("beforeClose", this.tooltipEventArgs, function(observedArgs) {
+        if (!observedArgs.cancel) {
+          _this.mouseMoveBeforeRemove();
+          _this.popupHide(hideAnimation, target, e);
+        } else {
+          _this.isHidden = false;
+        }
+      });
+    };
+    Tooltip2.prototype.popupHide = function(hideAnimation, target, e) {
+      if (target && e) {
+        this.restoreElement(target);
+      }
+      this.isHidden = true;
+      var closeAnimation = {
+        name: hideAnimation.effect === "None" && animationMode === "Enable" ? "FadeOut" : this.animation.close.effect,
+        duration: hideAnimation.duration,
+        delay: hideAnimation.delay,
+        timingFunction: "easeIn"
+      };
+      if (hideAnimation.effect === "None") {
+        closeAnimation = void 0;
+      }
+      if (this.popupObj) {
+        this.popupObj.hide(closeAnimation);
+      }
+    };
+    Tooltip2.prototype.restoreElement = function(target) {
+      this.unwireMouseEvents(target);
+      if (!isNullOrUndefined(target.getAttribute("data-content"))) {
+        target.setAttribute("title", target.getAttribute("data-content"));
+        target.removeAttribute("data-content");
+      }
+      this.removeDescribedBy(target);
+    };
+    Tooltip2.prototype.clear = function() {
+      var target = this.findTarget();
+      if (target) {
+        this.restoreElement(target);
+      }
+      if (this.tooltipEle) {
+        removeClass([this.tooltipEle], POPUP_CLOSE);
+        addClass([this.tooltipEle], POPUP_OPEN);
+      }
+      if (this.isHidden) {
+        if (this.popupObj) {
+          this.popupObj.destroy();
+        }
+        if (this.tooltipEle) {
+          remove(this.tooltipEle);
+        }
+        this.tooltipEle = null;
+        this.popupObj = null;
+      }
+    };
+    Tooltip2.prototype.tooltipHover = function() {
+      if (this.tooltipEle) {
+        this.isTooltipOpen = true;
+      }
+    };
+    Tooltip2.prototype.tooltipMouseOut = function(e) {
+      this.isTooltipOpen = false;
+      this.hideTooltip(this.animation.close, e, this.findTarget());
+    };
+    Tooltip2.prototype.onMouseOut = function(e) {
+      var enteredElement = e.relatedTarget;
+      if (enteredElement && !this.mouseTrail) {
+        var checkForTooltipElement = closest(enteredElement, "." + TOOLTIP_WRAP + "." + POPUP_LIB + "." + POPUP_ROOT2);
+        if (checkForTooltipElement) {
+          EventHandler.add(checkForTooltipElement, "mouseleave", this.tooltipElementMouseOut, this);
+        } else {
+          this.hideTooltip(this.animation.close, e, this.findTarget());
+          if (this.closeDelay === 0 && (this.animation.close.effect === "None" || this.isReact && typeof this.content != "string")) {
+            this.clear();
+          }
+        }
+      } else {
+        this.hideTooltip(this.animation.close, e, this.findTarget());
+        this.clear();
+      }
+      if (this.popupObj && !this.popupObj.element.classList.contains(POPUP_OPEN)) {
+        this.clear();
+      }
+    };
+    Tooltip2.prototype.tooltipElementMouseOut = function(e) {
+      this.hideTooltip(this.animation.close, e, this.findTarget());
+      EventHandler.remove(this.element, "mouseleave", this.tooltipElementMouseOut);
+      this.clear();
+    };
+    Tooltip2.prototype.onStickyClose = function() {
+      this.close();
+    };
+    Tooltip2.prototype.onMouseMove = function(event2) {
+      var eventPageX = 0;
+      var eventPageY = 0;
+      if (event2.type.indexOf("touch") > -1) {
+        event2.preventDefault();
+        eventPageX = event2.touches[0].pageX;
+        eventPageY = event2.touches[0].pageY;
+      } else {
+        eventPageX = event2.pageX;
+        eventPageY = event2.pageY;
+      }
+      if (isNullOrUndefined(this.tooltipEle)) {
+        return;
+      }
+      Animation.stop(this.tooltipEle);
+      removeClass([this.tooltipEle], POPUP_CLOSE);
+      addClass([this.tooltipEle], POPUP_OPEN);
+      this.adjustArrow(event2.target, this.position, this.tooltipPositionX, this.tooltipPositionY);
+      var scalingFactors = this.getScalingFactor(event2.target);
+      var pos = this.calculateTooltipOffset(this.position, scalingFactors.x, scalingFactors.y);
+      var x = eventPageX + pos.left + this.offsetX;
+      var y = eventPageY + pos.top + this.offsetY;
+      var elePos = this.checkCollision(event2.target, x, y);
+      if (this.tooltipPositionX !== elePos.horizontal || this.tooltipPositionY !== elePos.vertical) {
+        var newpos = this.position.indexOf("Bottom") === 0 || this.position.indexOf("Top") === 0 ? elePos.vertical + elePos.horizontal : elePos.horizontal + elePos.vertical;
+        elePos.position = newpos;
+        this.adjustArrow(event2.target, elePos.position, elePos.horizontal, elePos.vertical);
+        var colpos = this.calculateTooltipOffset(elePos.position, scalingFactors.x, scalingFactors.y);
+        elePos.left = eventPageX + colpos.left - this.offsetX;
+        elePos.top = eventPageY + colpos.top - this.offsetY;
+      }
+      this.tooltipEle.style.left = elePos.left + "px";
+      this.tooltipEle.style.top = elePos.top + "px";
+    };
+    Tooltip2.prototype.keyDown = function(event2) {
+      if (this.tooltipEle && event2.keyCode === 27) {
+        this.close();
+      }
+    };
+    Tooltip2.prototype.touchEnd = function(e) {
+      if (this.tooltipEle && closest(e.target, "." + ROOT2) === null && !this.isSticky) {
+        this.close();
+      }
+    };
+    Tooltip2.prototype.scrollHandler = function(e) {
+      if (this.tooltipEle && !this.isSticky) {
+        if (!closest(e.target, "." + TOOLTIP_WRAP + "." + POPUP_LIB + "." + POPUP_ROOT2) && !this.isSticky) {
+          this.close();
+        }
+      }
+    };
+    Tooltip2.prototype.render = function() {
+      this.initialize();
+      this.wireEvents(this.opensOn);
+      this.renderComplete();
+    };
+    Tooltip2.prototype.preRender = function() {
+      this.tipClass = TIP_BOTTOM;
+      this.tooltipPositionX = "Center";
+      this.tooltipPositionY = "Top";
+      this.isHidden = true;
+    };
+    Tooltip2.prototype.wireEvents = function(trigger) {
+      var triggerList = this.getTriggerList(trigger);
+      for (var _i = 0, triggerList_1 = triggerList; _i < triggerList_1.length; _i++) {
+        var opensOn = triggerList_1[_i];
+        if (opensOn === "Custom") {
+          return;
+        }
+        if (opensOn === "Focus") {
+          this.wireFocusEvents();
+        }
+        if (opensOn === "Click" && (Browser.isIos7 || Browser.isIos)) {
+          EventHandler.add(this.element, "mousedown", this.targetClick, this);
+        }
+        if (opensOn === "Click" && !(Browser.isIos7 || Browser.isIos)) {
+          EventHandler.add(this.element, Browser.touchStartEvent, this.targetClick, this);
+        }
+        if (opensOn === "Hover") {
+          if (Browser.isDevice) {
+            this.touchModule = new Touch(this.element, {
+              tapHoldThreshold: TAPHOLD_THRESHOLD,
+              tapHold: this.tapHoldHandler.bind(this)
+            });
+            EventHandler.add(this.element, Browser.touchEndEvent, this.touchEndHandler, this);
+          } else {
+            EventHandler.add(this.element, "mouseover", this.targetHover, this);
+          }
+        }
+      }
+      this.windowResizeBound = this.windowResize.bind(this);
+      this.keyDownBound = this.keyDown.bind(this);
+      this.touchEndBound = this.touchEnd.bind(this);
+      this.scrollWheelBound = this.scrollHandler.bind(this);
+      document.addEventListener("wheel", this.scrollWheelBound);
+      document.addEventListener("scroll", this.scrollWheelBound);
+      document.addEventListener("touchend", this.touchEndBound);
+      document.addEventListener("keydown", this.keyDownBound);
+      window.addEventListener("resize", this.windowResizeBound);
+    };
+    Tooltip2.prototype.getTriggerList = function(trigger) {
+      if (!trigger) {
+        return [];
+      }
+      if (trigger === "Auto") {
+        trigger = Browser.isDevice ? "Hover" : "Hover Focus";
+      }
+      return trigger.split(" ");
+    };
+    Tooltip2.prototype.wireFocusEvents = function() {
+      if (!isNullOrUndefined(this.target)) {
+        var targetList = [].slice.call(selectAll(this.target, this.element));
+        this.targetsList = targetList;
+        if (!isNullOrUndefined(this.targetsList) && this.targetsList.length > 0) {
+          for (var _i = 0, targetList_2 = targetList; _i < targetList_2.length; _i++) {
+            var target = targetList_2[_i];
+            EventHandler.add(target, "focus", this.targetHover, this);
+          }
+        } else {
+          EventHandler.add(this.element, "focusin", this.targetHover, this);
+        }
+      } else {
+        EventHandler.add(this.element, "focusin", this.targetHover, this);
+      }
+    };
+    Tooltip2.prototype.wireMouseEvents = function(e, target) {
+      if (this.tooltipEle) {
+        if (!this.isSticky) {
+          if (e.type === "focus") {
+            EventHandler.add(target, "blur", this.onMouseOut, this);
+          }
+          if (e.type === "focusin") {
+            EventHandler.add(target, "focusout", this.onMouseOut, this);
+          }
+          if (e.type === "mouseover") {
+            EventHandler.add(target, "mouseleave", this.onMouseOut, this);
+          }
+          if (this.closeDelay) {
+            EventHandler.add(this.tooltipEle, "mouseenter", this.tooltipHover, this);
+            EventHandler.add(this.tooltipEle, "mouseleave", this.tooltipMouseOut, this);
+          }
+        }
+        if (this.mouseTrail && this.openDelay === 0) {
+          EventHandler.add(target, "mousemove touchstart mouseenter", this.onMouseMove, this);
+        }
+      }
+    };
+    Tooltip2.prototype.unwireEvents = function(trigger) {
+      var triggerList = this.getTriggerList(trigger);
+      for (var _i = 0, triggerList_2 = triggerList; _i < triggerList_2.length; _i++) {
+        var opensOn = triggerList_2[_i];
+        if (opensOn === "Custom") {
+          return;
+        }
+        if (opensOn === "Focus") {
+          this.unwireFocusEvents();
+        }
+        if (opensOn === "Click") {
+          EventHandler.remove(this.element, Browser.touchStartEvent, this.targetClick);
+        }
+        if (opensOn === "Hover") {
+          if (Browser.isDevice) {
+            if (this.touchModule) {
+              this.touchModule.destroy();
+            }
+            EventHandler.remove(this.element, Browser.touchEndEvent, this.touchEndHandler);
+          } else {
+            EventHandler.remove(this.element, "mouseover", this.targetHover);
+          }
+        }
+      }
+      document.removeEventListener("touchend", this.touchEndBound);
+      this.touchEndBound = null;
+      document.removeEventListener("wheel", this.scrollWheelBound);
+      document.removeEventListener("scroll", this.scrollWheelBound);
+      this.scrollWheelBound = null;
+      window.removeEventListener("resize", this.windowResizeBound);
+      this.windowResizeBound = null;
+      document.removeEventListener("keydown", this.keyDownBound);
+      this.keyDownBound = null;
+    };
+    Tooltip2.prototype.unwireFocusEvents = function() {
+      if (!isNullOrUndefined(this.target)) {
+        var targetList = [].slice.call(selectAll(this.target, this.element));
+        if (!isNullOrUndefined(this.targetsList) && this.targetsList.length > 0) {
+          for (var _i = 0, targetList_3 = targetList; _i < targetList_3.length; _i++) {
+            var target = targetList_3[_i];
+            EventHandler.remove(target, "focus", this.targetHover);
+          }
+        } else {
+          EventHandler.remove(this.element, "focusin", this.targetHover);
+        }
+      } else {
+        EventHandler.remove(this.element, "focusin", this.targetHover);
+      }
+    };
+    Tooltip2.prototype.unwireMouseEvents = function(target) {
+      if (!this.isSticky) {
+        var triggerList = this.getTriggerList(this.opensOn);
+        for (var _i = 0, triggerList_3 = triggerList; _i < triggerList_3.length; _i++) {
+          var opensOn = triggerList_3[_i];
+          if (opensOn === "Focus") {
+            EventHandler.remove(target, "blur", this.onMouseOut);
+            EventHandler.remove(target, "focusout", this.onMouseOut);
+          }
+          if (opensOn === "Hover" && !Browser.isDevice) {
+            EventHandler.remove(target, "mouseleave", this.onMouseOut);
+          }
+        }
+        if (this.closeDelay) {
+          EventHandler.remove(target, "mouseenter", this.tooltipHover);
+          EventHandler.remove(target, "mouseleave", this.tooltipMouseOut);
+        }
+      }
+      if (this.mouseTrail) {
+        EventHandler.remove(target, "mousemove touchstart mouseenter", this.onMouseMove);
+      }
+    };
+    Tooltip2.prototype.findTarget = function() {
+      var target = select('[data-tooltip-id= "' + this.ctrlId + '_content"]', document);
+      return target;
+    };
+    Tooltip2.prototype.getModuleName = function() {
+      return "tooltip";
+    };
+    Tooltip2.prototype.getPersistData = function() {
+      return this.addOnPersist([]);
+    };
+    Tooltip2.prototype.onPropertyChanged = function(newProp, oldProp) {
+      var targetElement2 = this.findTarget();
+      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
+        var prop = _a[_i];
+        switch (prop) {
+          case "width":
+            if (this.tooltipEle && targetElement2) {
+              this.tooltipEle.style.width = this.tooltipEle.style.maxWidth = formatUnit(newProp.width);
+              this.reposition(targetElement2);
+            }
+            break;
+          case "height":
+            if (this.tooltipEle && targetElement2) {
+              this.tooltipEle.style.height = formatUnit(newProp.height);
+              this.reposition(targetElement2);
+            }
+            break;
+          case "content":
+            if (this.tooltipEle) {
+              this.renderContent();
+            }
+            break;
+          case "opensOn":
+            this.unwireEvents(oldProp.opensOn);
+            this.wireEvents(newProp.opensOn);
+            break;
+          case "position":
+            this.formatPosition();
+            if (this.tooltipEle && targetElement2) {
+              var arrowInnerELe = select("." + ARROW_TIP_INNER, this.tooltipEle);
+              if (arrowInnerELe) {
+                arrowInnerELe.style.top = arrowInnerELe.style.left = null;
+              }
+              this.reposition(targetElement2);
+            }
+            break;
+          case "tipPointerPosition":
+            if (this.tooltipEle && targetElement2) {
+              this.reposition(targetElement2);
+            }
+            break;
+          case "offsetX":
+            if (this.tooltipEle) {
+              var x = newProp.offsetX - oldProp.offsetX;
+              this.tooltipEle.style.left = (parseInt(this.tooltipEle.style.left, 10) + x).toString() + "px";
+            }
+            break;
+          case "offsetY":
+            if (this.tooltipEle) {
+              var y = newProp.offsetY - oldProp.offsetY;
+              this.tooltipEle.style.top = (parseInt(this.tooltipEle.style.top, 10) + y).toString() + "px";
+            }
+            break;
+          case "cssClass":
+            if (this.tooltipEle) {
+              if (oldProp.cssClass) {
+                removeClass([this.tooltipEle], oldProp.cssClass.split(" "));
+              }
+              if (newProp.cssClass) {
+                addClass([this.tooltipEle], newProp.cssClass.split(" "));
+              }
+            }
+            break;
+          case "enableRtl":
+            if (this.tooltipEle) {
+              if (this.enableRtl) {
+                addClass([this.tooltipEle], RTL5);
+              } else {
+                removeClass([this.tooltipEle], RTL5);
+              }
+            }
+            break;
+          case "isSticky":
+            if (this.tooltipEle && targetElement2) {
+              this.renderCloseIcon();
+              this.reposition(targetElement2);
+            }
+            break;
+          case "container":
+            if (!isNullOrUndefined(this.containerElement)) {
+              removeClass([this.containerElement], POPUP_CONTAINER);
+            }
+            this.container = newProp.container;
+            if (this.tooltipEle && targetElement2) {
+              this.appendContainer(this);
+              this.reposition(targetElement2);
+            }
+        }
+      }
+    };
+    Tooltip2.prototype.open = function(element2, animation) {
+      if (isNullOrUndefined(animation)) {
+        animation = this.animation.open;
+      }
+      if (isNullOrUndefined(element2)) {
+        element2 = this.element;
+      }
+      if (element2.style.display === "none") {
+        return;
+      }
+      this.showTooltip(element2, animation);
+    };
+    Tooltip2.prototype.close = function(animation) {
+      if (!animation) {
+        animation = this.animation.close;
+      }
+      this.hideTooltip(animation);
+    };
+    Tooltip2.prototype.refresh = function(target) {
+      if (this.tooltipEle) {
+        this.renderContent(target);
+      }
+      if (this.popupObj && target) {
+        this.reposition(target);
+      }
+      if (!isNullOrUndefined(this.targetsList) && !isNullOrUndefined(this.target)) {
+        var target_2 = selectAll(this.target, this.element);
+        if (target_2.length !== this.targetsList.length) {
+          this.unwireEvents(this.opensOn);
+          this.wireEvents(this.opensOn);
+        }
+      }
+    };
+    Tooltip2.prototype.destroy = function() {
+      _super.prototype.destroy.call(this);
+      if (this.tooltipEle) {
+        remove(this.tooltipEle);
+      }
+      if (this.popupObj) {
+        this.popupObj.destroy();
+      }
+      destroy2();
+      removeClass([this.element], ROOT2);
+      this.unwireEvents(this.opensOn);
+      this.unwireMouseEvents(this.element);
+      this.tooltipEle = null;
+      this.popupObj = null;
+      var currentTarget = selectAll('[data-tooltip-id= "' + this.ctrlId + '_content"]', this.element);
+      for (var _i = 0, currentTarget_1 = currentTarget; _i < currentTarget_1.length; _i++) {
+        var target = currentTarget_1[_i];
+        this.restoreElement(target);
+      }
+      this.containerElement = null;
+      this.tipClass = null;
+      this.tooltipPositionX = null;
+      this.tooltipPositionY = null;
+      this.ctrlId = null;
+      this.tooltipEventArgs = null;
+      this.touchModule = null;
+      this.mouseMoveEvent = null;
+      this.mouseMoveTarget = null;
+      this.containerElement = null;
+      this.targetsList = null;
+    };
+    __decorate11([Property("auto")], Tooltip2.prototype, "width", void 0);
+    __decorate11([Property("auto")], Tooltip2.prototype, "height", void 0);
+    __decorate11([Property()], Tooltip2.prototype, "content", void 0);
+    __decorate11([Property("body")], Tooltip2.prototype, "container", void 0);
+    __decorate11([Property()], Tooltip2.prototype, "target", void 0);
+    __decorate11([Property("TopCenter")], Tooltip2.prototype, "position", void 0);
+    __decorate11([Property(0)], Tooltip2.prototype, "offsetX", void 0);
+    __decorate11([Property(0)], Tooltip2.prototype, "offsetY", void 0);
+    __decorate11([Property(true)], Tooltip2.prototype, "showTipPointer", void 0);
+    __decorate11([Property(true)], Tooltip2.prototype, "enableHtmlParse", void 0);
+    __decorate11([Property(false)], Tooltip2.prototype, "windowCollision", void 0);
+    __decorate11([Property("Auto")], Tooltip2.prototype, "tipPointerPosition", void 0);
+    __decorate11([Property("Auto")], Tooltip2.prototype, "opensOn", void 0);
+    __decorate11([Property(false)], Tooltip2.prototype, "mouseTrail", void 0);
+    __decorate11([Property(false)], Tooltip2.prototype, "isSticky", void 0);
+    __decorate11([Complex({}, Animation2)], Tooltip2.prototype, "animation", void 0);
+    __decorate11([Property(0)], Tooltip2.prototype, "openDelay", void 0);
+    __decorate11([Property(0)], Tooltip2.prototype, "closeDelay", void 0);
+    __decorate11([Property()], Tooltip2.prototype, "cssClass", void 0);
+    __decorate11([Property(true)], Tooltip2.prototype, "enableHtmlSanitizer", void 0);
+    __decorate11([Property("")], Tooltip2.prototype, "htmlAttributes", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "beforeRender", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "beforeOpen", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "afterOpen", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "beforeClose", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "afterClose", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "beforeCollision", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "created", void 0);
+    __decorate11([Event()], Tooltip2.prototype, "destroyed", void 0);
+    Tooltip2 = __decorate11([NotifyPropertyChanges], Tooltip2);
+    return Tooltip2;
+  }(Component)
+);
+
+// node_modules/@syncfusion/ej2-popups/src/spinner/spinner.js
+var globalTimeOut = {};
+var DEFT_MAT_WIDTH = 30;
+var DEFT_MAT3_WIDTH = 30;
+var DEFT_FAB_WIDTH = 30;
+var DEFT_FLUENT_WIDTH = 30;
+var DEFT_FLUENT2_WIDTH = 30;
+var DEFT_BOOT_WIDTH = 30;
+var DEFT_BOOT4_WIDTH = 36;
+var DEFT_BOOT5_WIDTH = 36;
+var CLS_SHOWSPIN = "e-spin-show";
+var CLS_HIDESPIN = "e-spin-hide";
+var CLS_MATERIALSPIN = "e-spin-material";
+var CLS_MATERIAL3SPIN = "e-spin-material3";
+var CLS_TAILWIND3SPIN = "e-spin-tailwind3";
+var CLS_FABRICSPIN = "e-spin-fabric";
+var CLS_FLUENTSPIN = "e-spin-fluent";
+var CLS_FLUENT2SPIN = "e-spin-fluent2";
+var CLS_TAILWINDSPIN = "e-spin-tailwind";
+var CLS_BOOTSPIN = "e-spin-bootstrap";
+var CLS_BOOT4SPIN = "e-spin-bootstrap4";
+var CLS_BOOT5SPIN = "e-spin-bootstrap5";
+var CLS_HIGHCONTRASTSPIN = "e-spin-high-contrast";
+var CLS_SPINWRAP = "e-spinner-pane";
+var CLS_SPININWRAP = "e-spinner-inner";
+var CLS_SPINCIRCLE = "e-path-circle";
+var CLS_SPINARC = "e-path-arc";
+var CLS_SPINLABEL = "e-spin-label";
+var CLS_SPINTEMPLATE = "e-spin-template";
+var spinTemplate = null;
+var spinCSSClass = null;
+function createSpinner(args, internalCreateElement) {
+  var _a;
+  if (!args.target) {
+    return;
+  }
+  var radius;
+  var makeElement = !isNullOrUndefined(internalCreateElement) ? internalCreateElement : createElement;
+  var container = create_spinner_container(args.target, makeElement);
+  if (!isNullOrUndefined(args.cssClass)) {
+    var classNames5 = args.cssClass.split(" ").filter(function(className) {
+      return className.trim() !== "";
+    });
+    (_a = container.wrap.classList).add.apply(_a, classNames5);
+  }
+  if (!isNullOrUndefined(args.template) || !isNullOrUndefined(spinTemplate)) {
+    var template = !isNullOrUndefined(args.template) ? args.template : spinTemplate;
+    container.wrap.classList.add(CLS_SPINTEMPLATE);
+    replaceContent(container.wrap, template, spinCSSClass);
+  } else {
+    var theme = !isNullOrUndefined(args.type) ? args.type : getTheme(container.wrap);
+    var width = !isNullOrUndefined(args.width) ? args.width : void 0;
+    radius = calculateRadius(width, theme);
+    setTheme(theme, container.wrap, radius, makeElement);
+    if (!isNullOrUndefined(args.label)) {
+      createLabel(container.inner_wrap, args.label, makeElement);
+    }
+  }
+  container.wrap.classList.add(CLS_HIDESPIN);
+  container = null;
+}
+function createLabel(container, label, makeElement) {
+  var labelEle = makeElement("div", {});
+  labelEle.classList.add(CLS_SPINLABEL);
+  labelEle.innerHTML = label;
+  container.appendChild(labelEle);
+  return labelEle;
+}
+function createMaterialSpinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Material",
+    radius
+  };
+  create_material_element(container, uniqueID, makeElement, CLS_MATERIALSPIN);
+  mat_calculate_attributes(radius, container, "Material", CLS_MATERIALSPIN);
+}
+function createTailwind3Spinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Tailwind3",
+    radius
+  };
+  create_material_element(container, uniqueID, makeElement, CLS_TAILWIND3SPIN);
+  mat_calculate_attributes(radius, container, "Tailwind3", CLS_TAILWIND3SPIN);
+}
+function createMaterial3Spinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Material3",
+    radius
+  };
+  create_material_element(container, uniqueID, makeElement, CLS_MATERIAL3SPIN);
+  mat_calculate_attributes(radius, container, "Material3", CLS_MATERIAL3SPIN);
+}
+function createBootstrap4Spinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Bootstrap4",
+    radius
+  };
+  create_material_element(container, uniqueID, makeElement, CLS_BOOT4SPIN);
+  mat_calculate_attributes(radius, container, "Bootstrap4", CLS_BOOT4SPIN);
+}
+function createBootstrap5Spinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Bootstrap5",
+    radius
+  };
+  create_material_element(container, uniqueID, makeElement, CLS_BOOT5SPIN);
+  mat_calculate_attributes(radius, container, "Bootstrap5", CLS_BOOT5SPIN);
+}
+function startMatAnimate(container, uniqueID, radius) {
+  var globalObject = {};
+  var timeOutVar = 0;
+  globalTimeOut["" + uniqueID].timeOut = 0;
+  globalObject["" + uniqueID] = globalVariables(uniqueID, radius, 0, 0);
+  var spinnerInfo = {
+    uniqueID,
+    container,
+    globalInfo: globalObject,
+    timeOutVar
+  };
+  animateMaterial(spinnerInfo);
+}
+function createFabricSpinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Fabric",
+    radius
+  };
+  create_fabric_element(container, uniqueID, CLS_FABRICSPIN, makeElement);
+  fb_calculate_attributes(radius, container, CLS_FABRICSPIN);
+}
+function createFluentSpinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Fluent",
+    radius
+  };
+  create_fabric_element(container, uniqueID, CLS_FLUENTSPIN, makeElement);
+  fb_calculate_attributes(radius, container, CLS_FLUENTSPIN);
+}
+function createFluent2Spinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Fluent2",
+    radius
+  };
+  create_fabric_element(container, uniqueID, CLS_FLUENT2SPIN, makeElement);
+  fb_calculate_attributes(radius, container, CLS_FLUENT2SPIN);
+}
+function createTailwindSpinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Tailwind",
+    radius
+  };
+  create_fabric_element(container, uniqueID, CLS_TAILWINDSPIN, makeElement);
+  fb_calculate_attributes(radius, container, CLS_TAILWINDSPIN);
+}
+function createHighContrastSpinner(container, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "HighContrast",
+    radius
+  };
+  create_fabric_element(container, uniqueID, CLS_HIGHCONTRASTSPIN, makeElement);
+  fb_calculate_attributes(radius, container, CLS_HIGHCONTRASTSPIN);
+}
+function getTheme(container) {
+  var theme = window.getComputedStyle(container, ":after").getPropertyValue("content");
+  return theme.replace(/['"]+/g, "");
+}
+function setTheme(theme, container, radius, makeElement) {
+  var innerContainer = container.querySelector("." + CLS_SPININWRAP);
+  var svg = innerContainer.querySelector("svg");
+  if (!isNullOrUndefined(svg)) {
+    innerContainer.removeChild(svg);
+  }
+  switch (theme) {
+    case "Material":
+      createMaterialSpinner(innerContainer, radius, makeElement);
+      break;
+    case "Material3":
+      createMaterial3Spinner(innerContainer, radius, makeElement);
+      break;
+    case "Fabric":
+      createFabricSpinner(innerContainer, radius, makeElement);
+      break;
+    case "Fluent":
+      createFluentSpinner(innerContainer, radius, makeElement);
+      break;
+    case "Fluent2":
+      createFluent2Spinner(innerContainer, radius, makeElement);
+      break;
+    case "Bootstrap":
+      createBootstrapSpinner(innerContainer, radius, makeElement);
+      break;
+    case "HighContrast":
+      createHighContrastSpinner(innerContainer, radius, makeElement);
+      break;
+    case "Bootstrap4":
+      createBootstrap4Spinner(innerContainer, radius, makeElement);
+      break;
+    case "Bootstrap5":
+      createBootstrap5Spinner(innerContainer, radius, makeElement);
+      break;
+    case "Tailwind":
+    case "Tailwind-dark":
+      createTailwindSpinner(innerContainer, radius, makeElement);
+      break;
+    case "Tailwind3":
+      createTailwind3Spinner(innerContainer, radius, makeElement);
+      break;
+  }
+}
+function createBootstrapSpinner(innerContainer, radius, makeElement) {
+  var uniqueID = random_generator();
+  globalTimeOut["" + uniqueID] = {
+    timeOut: 0,
+    type: "Bootstrap",
+    radius
+  };
+  create_bootstrap_element(innerContainer, uniqueID, makeElement);
+  boot_calculate_attributes(innerContainer, radius);
+}
+function create_bootstrap_element(innerContainer, uniqueID, makeElement) {
+  var svgBoot = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  var viewBoxValue = 64;
+  var trans = 32;
+  var defaultRadius = 2;
+  svgBoot.setAttribute("id", uniqueID);
+  svgBoot.setAttribute("class", CLS_BOOTSPIN);
+  svgBoot.setAttribute("viewBox", "0 0 " + viewBoxValue + " " + viewBoxValue);
+  innerContainer.insertBefore(svgBoot, innerContainer.firstChild);
+  for (var item = 0; item <= 7; item++) {
+    var bootCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    bootCircle.setAttribute("class", CLS_SPINCIRCLE + "_" + item);
+    bootCircle.setAttribute("r", defaultRadius + "");
+    bootCircle.setAttribute("transform", "translate(" + trans + "," + trans + ")");
+    svgBoot.appendChild(bootCircle);
+  }
+}
+function boot_calculate_attributes(innerContainer, radius) {
+  var svg = innerContainer.querySelector("svg.e-spin-bootstrap");
+  var x = 0;
+  var y = 0;
+  var rad = 24;
+  svg.style.width = svg.style.height = radius + "px";
+  var startArc = 90;
+  for (var item = 0; item <= 7; item++) {
+    var start = defineArcPoints(x, y, rad, startArc);
+    var circleEle = svg.querySelector("." + CLS_SPINCIRCLE + "_" + item);
+    circleEle.setAttribute("cx", start.x + "");
+    circleEle.setAttribute("cy", start.y + "");
+    startArc = startArc >= 360 ? 0 : startArc;
+    startArc = startArc + 45;
+  }
+}
+function generateSeries(begin, stop) {
+  var series = [];
+  var start = begin;
+  var end = stop;
+  var increment = false;
+  var count = 1;
+  formSeries(start);
+  function formSeries(i) {
+    series.push(i);
+    if (i !== end || count === 1) {
+      if (i <= start && i > 1 && !increment) {
+        i = parseFloat((i - 0.2).toFixed(2));
+      } else if (i === 1) {
+        i = 7;
+        i = parseFloat((i + 0.2).toFixed(2));
+        increment = true;
+      } else if (i < 8 && increment) {
+        i = parseFloat((i + 0.2).toFixed(2));
+        if (i === 8) {
+          increment = false;
+        }
+      } else if (i <= 8 && !increment) {
+        i = parseFloat((i - 0.2).toFixed(2));
+      }
+      ++count;
+      formSeries(i);
+    }
+  }
+  return series;
+}
+function animateBootstrap(innerContainer) {
+  var svg = innerContainer.querySelector("svg.e-spin-bootstrap");
+  var id = svg.getAttribute("id");
+  for (var i = 1; i <= 8; i++) {
+    var circleEle = innerContainer.getElementsByClassName("e-path-circle_" + (i === 8 ? 0 : i))[0];
+    rotation(circleEle, i, i, generateSeries(i, i), id);
+  }
+  function rotation(circle, start, end, series, id2) {
+    var count = 0;
+    boot_animate(start);
+    function boot_animate(radius) {
+      if (globalTimeOut["" + id2].isAnimate) {
+        ++count;
+        circle.setAttribute("r", radius + "");
+        if (count >= series.length) {
+          count = 0;
+        }
+        globalTimeOut[id2].timeOut = setTimeout(boot_animate.bind(null, series[count]), 18);
+      }
+    }
+  }
+}
+function replaceContent(container, template, cssClass2) {
+  if (!isNullOrUndefined(cssClass2)) {
+    container.classList.add(cssClass2);
+  }
+  var inner = container.querySelector(".e-spinner-inner");
+  inner.innerHTML = template;
+}
+function calculateRadius(width, theme) {
+  var defaultSize;
+  switch (theme) {
+    case "Material":
+      defaultSize = DEFT_MAT_WIDTH;
+      break;
+    case "Material3":
+      defaultSize = DEFT_MAT3_WIDTH;
+      break;
+    case "Fabric":
+      defaultSize = DEFT_FAB_WIDTH;
+      break;
+    case "Tailwind":
+    case "Tailwind-dark":
+    case "Tailwind3":
+      defaultSize = DEFT_FAB_WIDTH;
+      break;
+    case "Fluent":
+      defaultSize = DEFT_FLUENT_WIDTH;
+      break;
+    case "Fluent2":
+      defaultSize = DEFT_FLUENT2_WIDTH;
+      break;
+    case "Bootstrap4":
+      defaultSize = DEFT_BOOT4_WIDTH;
+      break;
+    case "Bootstrap5":
+      defaultSize = DEFT_BOOT5_WIDTH;
+      break;
+    default:
+      defaultSize = DEFT_BOOT_WIDTH;
+  }
+  width = width ? parseFloat(width + "") : defaultSize;
+  return theme === "Bootstrap" ? width : width / 2;
+}
+function globalVariables(id, radius, count, previousId) {
+  return {
+    radius,
+    count,
+    previousId
+  };
+}
+function secureRandom() {
+  var array = new Uint32Array(1);
+  window.crypto.getRandomValues(array);
+  return array[0] / (4294967295 + 1);
+}
+function random_generator() {
+  var random = "";
+  var combine = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  for (var i = 0; i < 5; i++) {
+    random += combine.charAt(Math.floor(secureRandom() * combine.length));
+  }
+  return random;
+}
+function create_fabric_element(innerCon, uniqueID, themeClass, makeElement) {
+  var svgFabric = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svgFabric.setAttribute("id", uniqueID);
+  svgFabric.setAttribute("class", themeClass);
+  var fabricCirclePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  fabricCirclePath.setAttribute("class", CLS_SPINCIRCLE);
+  var fabricCircleArc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  fabricCircleArc.setAttribute("class", CLS_SPINARC);
+  innerCon.insertBefore(svgFabric, innerCon.firstChild);
+  svgFabric.appendChild(fabricCirclePath);
+  svgFabric.appendChild(fabricCircleArc);
+}
+function create_material_element(innerContainer, uniqueID, makeElement, cls) {
+  var svgMaterial = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  var matCirclePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svgMaterial.setAttribute("class", cls);
+  svgMaterial.setAttribute("id", uniqueID);
+  matCirclePath.setAttribute("class", CLS_SPINCIRCLE);
+  innerContainer.insertBefore(svgMaterial, innerContainer.firstChild);
+  svgMaterial.appendChild(matCirclePath);
+}
+function create_spinner_container(target, makeElement) {
+  var spinnerContainer = makeElement("div", {});
+  var spinnerInnerContainer = makeElement("div", {});
+  spinnerContainer.classList.add(CLS_SPINWRAP);
+  spinnerInnerContainer.classList.add(CLS_SPININWRAP);
+  spinnerInnerContainer.setAttribute("aria-disabled", "true");
+  target.appendChild(spinnerContainer);
+  spinnerContainer.appendChild(spinnerInnerContainer);
+  return {
+    wrap: spinnerContainer,
+    inner_wrap: spinnerInnerContainer
+  };
+}
+function animateMaterial(spinnerInfo) {
+  var start = 1;
+  var end = 149;
+  var duration = 1333;
+  var max = 75;
+  createCircle(start, end, easeAnimation, duration, spinnerInfo.globalInfo[spinnerInfo.uniqueID].count, max, spinnerInfo);
+  spinnerInfo.globalInfo[spinnerInfo.uniqueID].count = ++spinnerInfo.globalInfo[spinnerInfo.uniqueID].count % 4;
+}
+function createCircle(start, end, easing, duration, count, max, spinnerInfo) {
+  var id = ++spinnerInfo.globalInfo[spinnerInfo.uniqueID].previousId;
+  var startTime = (/* @__PURE__ */ new Date()).getTime();
+  var change = end - start;
+  var diameter = getSize(spinnerInfo.globalInfo[spinnerInfo.uniqueID].radius * 2 + "");
+  var strokeSize = getStrokeSize(diameter);
+  var rotate = -90 * (spinnerInfo.globalInfo[spinnerInfo.uniqueID].count || 0);
+  mat_animation(spinnerInfo);
+  function mat_animation(spinnerInfo2) {
+    var currentTime = Math.max(0, Math.min((/* @__PURE__ */ new Date()).getTime() - startTime, duration));
+    updatePath(easing(currentTime, start, change, duration), spinnerInfo2.container);
+    if (id === spinnerInfo2.globalInfo[spinnerInfo2.uniqueID].previousId && currentTime < duration) {
+      globalTimeOut[spinnerInfo2.uniqueID].timeOut = setTimeout(mat_animation.bind(null, spinnerInfo2), 1);
+    } else {
+      animateMaterial(spinnerInfo2);
+    }
+  }
+  function updatePath(value, container) {
+    if (!isNullOrUndefined(container.querySelector("svg.e-spin-material")) || !isNullOrUndefined(container.querySelector("svg.e-spin-material3")) || !isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3"))) {
+      var svg = void 0;
+      if (!isNullOrUndefined(container.querySelector("svg.e-spin-material")) && !isNullOrUndefined(container.querySelector("svg.e-spin-material").querySelector("path.e-path-circle"))) {
+        svg = container.querySelector("svg.e-spin-material");
+      } else if (!isNullOrUndefined(container.querySelector("svg.e-spin-material3")) && !isNullOrUndefined(container.querySelector("svg.e-spin-material3").querySelector("path.e-path-circle"))) {
+        svg = container.querySelector("svg.e-spin-material3");
+      } else if (!isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3")) && !isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3").querySelector("path.e-path-circle"))) {
+        svg = container.querySelector("svg.e-spin-tailwind3");
+      }
+      if (!isNullOrUndefined(svg)) {
+        var path = svg.querySelector("path.e-path-circle");
+        path.setAttribute("stroke-dashoffset", getDashOffset(diameter, strokeSize, value, max) + "");
+        path.setAttribute("transform", "rotate(" + rotate + " " + diameter / 2 + " " + diameter / 2 + ")");
+      }
+    }
+  }
+}
+function mat_calculate_attributes(radius, container, type, cls) {
+  var diameter = radius * 2;
+  var svg = container.querySelector("svg." + cls);
+  var path = svg.querySelector("path.e-path-circle");
+  var strokeSize = getStrokeSize(diameter);
+  var transformOrigin = diameter / 2 + "px";
+  svg.setAttribute("viewBox", "0 0 " + diameter + " " + diameter);
+  svg.style.width = svg.style.height = diameter + "px";
+  svg.style.transformOrigin = transformOrigin + " " + transformOrigin + " " + transformOrigin;
+  path.setAttribute("d", drawArc(diameter, strokeSize));
+  if (type === "Material" || type === "Material3" || type === "Fluent2" || type === "Tailwind3") {
+    path.setAttribute("stroke-width", strokeSize + "");
+    path.setAttribute("stroke-dasharray", (diameter - strokeSize) * Math.PI * 0.75 + "");
+    path.setAttribute("stroke-dashoffset", getDashOffset(diameter, strokeSize, 1, 75) + "");
+  }
+}
+function getSize(value) {
+  var parsed = parseFloat(value);
+  return parsed;
+}
+function drawArc(diameter, strokeSize) {
+  var radius = diameter / 2;
+  var offset = strokeSize / 2;
+  return "M" + radius + "," + offset + "A" + (radius - offset) + "," + (radius - offset) + " 0 1 1 " + offset + "," + radius;
+}
+function getStrokeSize(diameter) {
+  return 10 / 100 * diameter;
+}
+function getDashOffset(diameter, strokeSize, value, max) {
+  return (diameter - strokeSize) * Math.PI * (3 * max / 100 - value / 100);
+}
+function easeAnimation(current, start, change, duration) {
+  var timestamp = (current /= duration) * current;
+  var timecount = timestamp * current;
+  return start + change * (6 * timecount * timestamp + -15 * timestamp * timestamp + 10 * timecount);
+}
+function fb_calculate_attributes(radius, innerConainer, trgClass) {
+  var centerX = radius;
+  var centerY = radius;
+  var diameter = radius * 2;
+  var startArc = 315;
+  var endArc = 45;
+  var svg = innerConainer.querySelector("." + trgClass);
+  var circle = svg.querySelector(".e-path-circle");
+  var path = svg.querySelector(".e-path-arc");
+  var transformOrigin = diameter / 2 + "px";
+  circle.setAttribute("d", defineCircle(centerX, centerY, radius));
+  path.setAttribute("d", defineArc(centerX, centerY, radius, startArc, endArc));
+  svg.setAttribute("viewBox", "0 0 " + diameter + " " + diameter);
+  svg.style.transformOrigin = transformOrigin + " " + transformOrigin + " " + transformOrigin;
+  svg.style.width = svg.style.height = diameter + "px";
+}
+function defineArcPoints(centerX, centerY, radius, angle) {
+  var radians = (angle - 90) * Math.PI / 180;
+  return {
+    x: centerX + radius * Math.cos(radians),
+    y: centerY + radius * Math.sin(radians)
+  };
+}
+function defineArc(x, y, radius, startArc, endArc) {
+  var start = defineArcPoints(x, y, radius, endArc);
+  var end = defineArcPoints(x, y, radius, startArc);
+  var d = ["M", start.x, start.y, "A", radius, radius, 0, 0, 0, end.x, end.y].join(" ");
+  return d;
+}
+function defineCircle(x, y, radius) {
+  var d = ["M", x, y, "m", -radius, 0, "a", radius, radius, 0, 1, 0, radius * 2, 0, "a", radius, radius, 0, 1, 0, -radius * 2, 0].join(" ");
+  return d;
+}
+function showSpinner(container) {
+  showHideSpinner(container, false);
+  container = null;
+}
+function showHideSpinner(container, isHide) {
+  var spinnerWrap;
+  if (container) {
+    if (container.classList.contains(CLS_SPINWRAP)) {
+      spinnerWrap = container;
+    } else {
+      var spinWrapCollection = container.querySelectorAll("." + CLS_SPINWRAP);
+      if (Browser.isIE) {
+        for (var i = 0; i < spinWrapCollection.length; i++) {
+          if (spinWrapCollection[i].parentElement && spinWrapCollection[i].parentElement === container) {
+            spinnerWrap = spinWrapCollection[i];
+            break;
+          }
+        }
+      } else {
+        spinnerWrap = Array.from(spinWrapCollection).find(function(wrap) {
+          return wrap.parentElement === container;
+        }) || null;
+      }
+    }
+  }
+  if (container && spinnerWrap) {
+    var inner = spinnerWrap.querySelector("." + CLS_SPININWRAP);
+    var spinCheck = isHide ? !spinnerWrap.classList.contains(CLS_SPINTEMPLATE) && !spinnerWrap.classList.contains(CLS_HIDESPIN) : !spinnerWrap.classList.contains(CLS_SPINTEMPLATE) && !spinnerWrap.classList.contains(CLS_SHOWSPIN);
+    if (spinCheck) {
+      var svgEle = spinnerWrap.querySelector("svg");
+      if (isNullOrUndefined(svgEle)) {
+        return;
+      }
+      var id = svgEle.getAttribute("id");
+      globalTimeOut["" + id].isAnimate = !isHide;
+      switch (globalTimeOut["" + id].type) {
+        case "Material":
+        case "Material3":
+        case "Tailwind3":
+          if (isHide) {
+            clearTimeout(globalTimeOut[id].timeOut);
+          } else {
+            startMatAnimate(inner, id, globalTimeOut[id].radius);
+          }
+          break;
+        case "Bootstrap":
+          if (isHide) {
+            clearTimeout(globalTimeOut[id].timeOut);
+          } else {
+            animateBootstrap(inner);
+          }
+          break;
+      }
+    }
+    if (isHide) {
+      classList(spinnerWrap, [CLS_HIDESPIN], [CLS_SHOWSPIN]);
+    } else {
+      classList(spinnerWrap, [CLS_SHOWSPIN], [CLS_HIDESPIN]);
+    }
+    container = null;
+  }
+}
+function hideSpinner(container) {
+  showHideSpinner(container, true);
+  container = null;
+}
+
+// node_modules/@syncfusion/ej2-data/src/adaptors.js
+var __extends12 = /* @__PURE__ */ function() {
   var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf || {
       __proto__: []
@@ -1013,7 +11315,7 @@ var Adaptor = (
 var JsonAdaptor = (
   /** @class */
   function(_super) {
-    __extends(JsonAdaptor2, _super);
+    __extends12(JsonAdaptor2, _super);
     function JsonAdaptor2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
@@ -1321,7 +11623,7 @@ var JsonAdaptor = (
 var UrlAdaptor = (
   /** @class */
   function(_super) {
-    __extends(UrlAdaptor2, _super);
+    __extends12(UrlAdaptor2, _super);
     function UrlAdaptor2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
@@ -1724,7 +12026,7 @@ var UrlAdaptor = (
 var ODataAdaptor = (
   /** @class */
   function(_super) {
-    __extends(ODataAdaptor2, _super);
+    __extends12(ODataAdaptor2, _super);
     function ODataAdaptor2(props) {
       var _this = _super.call(this) || this;
       _this.options = extend({}, _this.options, {
@@ -2305,7 +12607,7 @@ var ODataAdaptor = (
 var ODataV4Adaptor = (
   /** @class */
   function(_super) {
-    __extends(ODataV4Adaptor2, _super);
+    __extends12(ODataV4Adaptor2, _super);
     function ODataV4Adaptor2(props) {
       var _this = _super.call(this, props) || this;
       _this.options = extend({}, _this.options, {
@@ -2489,7 +12791,7 @@ var ODataV4Adaptor = (
 var WebApiAdaptor = (
   /** @class */
   function(_super) {
-    __extends(WebApiAdaptor2, _super);
+    __extends12(WebApiAdaptor2, _super);
     function WebApiAdaptor2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
@@ -2641,7 +12943,7 @@ var WebApiAdaptor = (
 var WebMethodAdaptor = (
   /** @class */
   function(_super) {
-    __extends(WebMethodAdaptor2, _super);
+    __extends12(WebMethodAdaptor2, _super);
     function WebMethodAdaptor2() {
       return _super !== null && _super.apply(this, arguments) || this;
     }
@@ -2675,7 +12977,7 @@ var WebMethodAdaptor = (
 var RemoteSaveAdaptor = (
   /** @class */
   function(_super) {
-    __extends(RemoteSaveAdaptor2, _super);
+    __extends12(RemoteSaveAdaptor2, _super);
     function RemoteSaveAdaptor2() {
       return _super.call(this) || this;
     }
@@ -2778,7 +13080,7 @@ var RemoteSaveAdaptor = (
 var CustomDataAdaptor = (
   /** @class */
   function(_super) {
-    __extends(CustomDataAdaptor2, _super);
+    __extends12(CustomDataAdaptor2, _super);
     function CustomDataAdaptor2(props) {
       var _this = _super.call(this) || this;
       _this.options = extend({}, _this.options, {
@@ -2805,7 +13107,7 @@ var CustomDataAdaptor = (
 var GraphQLAdaptor = (
   /** @class */
   function(_super) {
-    __extends(GraphQLAdaptor2, _super);
+    __extends12(GraphQLAdaptor2, _super);
     function GraphQLAdaptor2(options) {
       var _this = _super.call(this) || this;
       _this.opt = options;
@@ -2899,7 +13201,7 @@ var GraphQLAdaptor = (
 var CacheAdaptor = (
   /** @class */
   function(_super) {
-    __extends(CacheAdaptor2, _super);
+    __extends12(CacheAdaptor2, _super);
     function CacheAdaptor2(adaptor, timeStamp, pageSize) {
       var _this = _super.call(this) || this;
       _this.isCrudAction = false;
@@ -3038,7 +13340,7 @@ var CacheAdaptor = (
 );
 
 // node_modules/@syncfusion/ej2-data/src/manager.js
-var __awaiter = function(thisArg, _arguments, P, generator) {
+var __awaiter2 = function(thisArg, _arguments, P, generator) {
   return new (P || (P = Promise))(function(resolve, reject) {
     function fulfilled(value) {
       try {
@@ -3062,7 +13364,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
 };
-var __generator = function(thisArg, body) {
+var __generator2 = function(thisArg, body) {
   var _ = {
     label: 0,
     sent: function() {
@@ -3653,9 +13955,9 @@ var DataManager = (
       deffered.reject(args);
     };
     DataManager2.prototype.afterReponseRequest = function(data) {
-      return __awaiter(this, void 0, void 0, function() {
+      return __awaiter2(this, void 0, void 0, function() {
         var reponse, deffered;
-        return __generator(this, function(_a) {
+        return __generator2(this, function(_a) {
           switch (_a.label) {
             case 0:
               return [4, this.applyPostRequestMiddlewares(data)];
@@ -3669,16 +13971,16 @@ var DataManager = (
       });
     };
     DataManager2.prototype.applyPostRequestMiddlewares = function(response) {
-      return __awaiter(this, void 0, void 0, function() {
-        return __generator(this, function(_a) {
+      return __awaiter2(this, void 0, void 0, function() {
+        return __generator2(this, function(_a) {
           return [2, response];
         });
       });
     };
     DataManager2.prototype.useMiddleware = function(request) {
-      return __awaiter(this, void 0, void 0, function() {
+      return __awaiter2(this, void 0, void 0, function() {
         var reponse, deffered;
-        return __generator(this, function(_a) {
+        return __generator2(this, function(_a) {
           switch (_a.label) {
             case 0:
               return [4, this.applyPreRequestMiddlewares(request)];
@@ -3692,8 +13994,8 @@ var DataManager = (
       });
     };
     DataManager2.prototype.applyPreRequestMiddlewares = function(request) {
-      return __awaiter(this, void 0, void 0, function() {
-        return __generator(this, function(_a) {
+      return __awaiter2(this, void 0, void 0, function() {
+        return __generator2(this, function(_a) {
           return [2, request];
         });
       });
@@ -6608,10308 +16910,6 @@ var Predicate = (
     return Predicate2;
   }()
 );
-
-// node_modules/@syncfusion/ej2-popups/src/common/position.js
-var elementRect;
-var popupRect;
-var element;
-var parentDocument;
-var fixedParent = false;
-function calculateRelativeBasedPosition(anchor, element2) {
-  var fixedElement = false;
-  var anchorPos = {
-    left: 0,
-    top: 0
-  };
-  var tempAnchor = anchor;
-  if (!anchor || !element2) {
-    return anchorPos;
-  }
-  if (isNullOrUndefined(element2.offsetParent) && element2.style.position === "fixed") {
-    fixedElement = true;
-  }
-  while ((element2.offsetParent || fixedElement) && anchor && element2.offsetParent !== anchor) {
-    anchorPos.left += anchor.offsetLeft;
-    anchorPos.top += anchor.offsetTop;
-    anchor = anchor.offsetParent;
-  }
-  anchor = tempAnchor;
-  while ((element2.offsetParent || fixedElement) && anchor && element2.offsetParent !== anchor) {
-    anchorPos.left -= anchor.scrollLeft;
-    anchorPos.top -= anchor.scrollTop;
-    anchor = anchor.parentElement;
-  }
-  return anchorPos;
-}
-function calculatePosition(currentElement, positionX, positionY, parentElement, targetValues) {
-  popupRect = void 0;
-  popupRect = targetValues;
-  fixedParent = parentElement ? true : false;
-  if (!currentElement) {
-    return {
-      left: 0,
-      top: 0
-    };
-  }
-  if (!positionX) {
-    positionX = "left";
-  }
-  if (!positionY) {
-    positionY = "top";
-  }
-  parentDocument = currentElement.ownerDocument;
-  element = currentElement;
-  var pos = {
-    left: 0,
-    top: 0
-  };
-  return updatePosition(positionX.toLowerCase(), positionY.toLowerCase(), pos);
-}
-function setPosx(value, pos) {
-  pos.left = value;
-}
-function setPosy(value, pos) {
-  pos.top = value;
-}
-function updatePosition(posX, posY, pos) {
-  elementRect = element.getBoundingClientRect();
-  switch (posY + posX) {
-    case "topcenter":
-      setPosx(getElementHCenter(), pos);
-      setPosy(getElementTop(), pos);
-      break;
-    case "topright":
-      setPosx(getElementRight(), pos);
-      setPosy(getElementTop(), pos);
-      break;
-    case "centercenter":
-      setPosx(getElementHCenter(), pos);
-      setPosy(getElementVCenter(), pos);
-      break;
-    case "centerright":
-      setPosx(getElementRight(), pos);
-      setPosy(getElementVCenter(), pos);
-      break;
-    case "centerleft":
-      setPosx(getElementLeft(), pos);
-      setPosy(getElementVCenter(), pos);
-      break;
-    case "bottomcenter":
-      setPosx(getElementHCenter(), pos);
-      setPosy(getElementBottom(), pos);
-      break;
-    case "bottomright":
-      setPosx(getElementRight(), pos);
-      setPosy(getElementBottom(), pos);
-      break;
-    case "bottomleft":
-      setPosx(getElementLeft(), pos);
-      setPosy(getElementBottom(), pos);
-      break;
-    default:
-    case "topleft":
-      setPosx(getElementLeft(), pos);
-      setPosy(getElementTop(), pos);
-      break;
-  }
-  element = null;
-  return pos;
-}
-function getBodyScrollTop() {
-  return parentDocument.documentElement.scrollTop || parentDocument.body.scrollTop;
-}
-function getBodyScrollLeft() {
-  return parentDocument.documentElement.scrollLeft || parentDocument.body.scrollLeft;
-}
-function getElementBottom() {
-  return fixedParent ? elementRect.bottom : elementRect.bottom + getBodyScrollTop();
-}
-function getElementVCenter() {
-  return getElementTop() + elementRect.height / 2;
-}
-function getElementTop() {
-  return fixedParent ? elementRect.top : elementRect.top + getBodyScrollTop();
-}
-function getElementLeft() {
-  return elementRect.left + getBodyScrollLeft();
-}
-function getElementRight() {
-  var popupWidth = element && ((element.classList.contains("e-date-wrapper") || element.classList.contains("e-datetime-wrapper")) && element.classList.contains("e-rtl") || element.classList.contains("e-ddl") && element.classList.contains("e-rtl") || element.classList.contains("e-date-range-wrapper")) ? popupRect ? popupRect.width : 0 : popupRect && elementRect.width >= popupRect.width ? popupRect.width : 0;
-  if (element && element.classList.contains("e-rtl") && element.classList.contains("e-multiselect")) {
-    popupWidth = popupRect.width;
-  }
-  return elementRect.right + getBodyScrollLeft() - popupWidth;
-}
-function getElementHCenter() {
-  return getElementLeft() + elementRect.width / 2;
-}
-
-// node_modules/@syncfusion/ej2-buttons/src/common/common.js
-function wrapperInitialize(createElement2, tag, type, element2, WRAPPER4, role) {
-  var input = element2;
-  if (element2.tagName === tag) {
-    var ejInstance = getValue("ej2_instances", element2);
-    input = createElement2("input", {
-      attrs: {
-        "type": type
-      }
-    });
-    var props = ["change", "cssClass", "label", "labelPosition", "id"];
-    for (var index = 0, len = element2.attributes.length; index < len; index++) {
-      if (props.indexOf(element2.attributes[index].nodeName) === -1) {
-        input.setAttribute(element2.attributes[index].nodeName, element2.attributes[index].nodeValue);
-      }
-    }
-    attributes(element2, {
-      "class": WRAPPER4
-    });
-    element2.appendChild(input);
-    element2.classList.add(role);
-    element2.classList.remove(role);
-    setValue("ej2_instances", ejInstance, input);
-    deleteObject(element2, "ej2_instances");
-  }
-  return input;
-}
-function getTextNode(element2) {
-  var node;
-  var childnode = element2.childNodes;
-  for (var i = 0; i < childnode.length; i++) {
-    node = childnode[i];
-    if (node.nodeType === 3) {
-      return node;
-    }
-  }
-  return null;
-}
-function destroy(ejInst, wrapper, tagName) {
-  if (tagName === "INPUT") {
-    wrapper.parentNode.insertBefore(ejInst.element, wrapper);
-    detach(wrapper);
-    ejInst.element.checked = false;
-    ["name", "value", "disabled"].forEach(function(key) {
-      ejInst.element.removeAttribute(key);
-    });
-  } else {
-    ["role", "aria-checked", "class"].forEach(function(key) {
-      wrapper.removeAttribute(key);
-    });
-    wrapper.innerHTML = "";
-    ejInst.element = wrapper;
-  }
-}
-function preRender(proxy, control, wrapper, element2, moduleName) {
-  element2 = wrapperInitialize(proxy.createElement, control, "checkbox", element2, wrapper, moduleName);
-  proxy.element = element2;
-  if (proxy.element.getAttribute("type") !== "checkbox") {
-    proxy.element.setAttribute("type", "checkbox");
-  }
-  if (!proxy.element.id) {
-    proxy.element.id = getUniqueID("e-" + moduleName);
-  }
-}
-function createCheckBox(createElement2, enableRipple, options) {
-  if (enableRipple === void 0) {
-    enableRipple = false;
-  }
-  if (options === void 0) {
-    options = {};
-  }
-  var wrapper = createElement2("div", {
-    className: "e-checkbox-wrapper e-css"
-  });
-  if (options.cssClass) {
-    addClass([wrapper], options.cssClass.split(" "));
-  }
-  if (options.enableRtl) {
-    wrapper.classList.add("e-rtl");
-  }
-  if (enableRipple) {
-    var rippleSpan = createElement2("span", {
-      className: "e-ripple-container"
-    });
-    rippleEffect(rippleSpan, {
-      isCenterRipple: true,
-      duration: 400
-    });
-    wrapper.appendChild(rippleSpan);
-  }
-  var frameSpan = createElement2("span", {
-    className: "e-frame e-icons"
-  });
-  if (options.checked) {
-    frameSpan.classList.add("e-check");
-  }
-  wrapper.appendChild(frameSpan);
-  if (options.label) {
-    var labelSpan = createElement2("span", {
-      className: "e-label"
-    });
-    if (options.disableHtmlEncode) {
-      labelSpan.textContent = options.label;
-    } else {
-      labelSpan.innerHTML = options.label;
-    }
-    wrapper.appendChild(labelSpan);
-  }
-  return wrapper;
-}
-function rippleMouseHandler(e, rippleSpan) {
-  if (rippleSpan) {
-    var event_1 = document.createEvent("MouseEvents");
-    event_1.initEvent(e.type, false, true);
-    rippleSpan.dispatchEvent(event_1);
-  }
-}
-function setHiddenInput(proxy, wrap) {
-  if (proxy.element.getAttribute("ejs-for")) {
-    wrap.appendChild(proxy.createElement("input", {
-      attrs: {
-        "name": proxy.name || proxy.element.name,
-        "value": "false",
-        "type": "hidden"
-      }
-    }));
-  }
-}
-
-// node_modules/@syncfusion/ej2-buttons/src/button/button.js
-var __extends2 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var IconPosition;
-(function(IconPosition2) {
-  IconPosition2["Left"] = "Left";
-  IconPosition2["Right"] = "Right";
-  IconPosition2["Top"] = "Top";
-  IconPosition2["Bottom"] = "Bottom";
-})(IconPosition || (IconPosition = {}));
-var buttonObserver = new Observer();
-var cssClassName = {
-  RTL: "e-rtl",
-  BUTTON: "e-btn",
-  PRIMARY: "e-primary",
-  ICONBTN: "e-icon-btn"
-};
-var Button = (
-  /** @class */
-  function(_super) {
-    __extends2(Button2, _super);
-    function Button2(options, element2) {
-      return _super.call(this, options, element2) || this;
-    }
-    Button2.prototype.preRender = function() {
-    };
-    Button2.prototype.render = function() {
-      this.initialize();
-      this.removeRippleEffect = rippleEffect(this.element, {
-        selector: "." + cssClassName.BUTTON
-      });
-      this.renderComplete();
-    };
-    Button2.prototype.initialize = function() {
-      if (this.cssClass) {
-        addClass([this.element], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
-      }
-      if (this.isPrimary) {
-        this.element.classList.add(cssClassName.PRIMARY);
-      }
-      if (!isBlazor() || isBlazor() && this.getModuleName() !== "progress-btn") {
-        if (this.content) {
-          var tempContent = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content;
-          this.element.innerHTML = tempContent;
-        }
-        this.setIconCss();
-      }
-      if (this.enableRtl) {
-        this.element.classList.add(cssClassName.RTL);
-      }
-      if (this.disabled) {
-        this.controlStatus(this.disabled);
-      } else {
-        this.wireEvents();
-      }
-    };
-    Button2.prototype.controlStatus = function(disabled) {
-      this.element.disabled = disabled;
-    };
-    Button2.prototype.setIconCss = function() {
-      if (this.iconCss) {
-        var span = this.createElement("span", {
-          className: "e-btn-icon " + this.iconCss
-        });
-        if (!this.element.textContent.trim()) {
-          this.element.classList.add(cssClassName.ICONBTN);
-        } else {
-          span.classList.add("e-icon-" + this.iconPosition.toLowerCase());
-          if (this.iconPosition === "Top" || this.iconPosition === "Bottom") {
-            this.element.classList.add("e-" + this.iconPosition.toLowerCase() + "-icon-btn");
-          }
-        }
-        var node = this.element.childNodes[0];
-        if (node && (this.iconPosition === "Left" || this.iconPosition === "Top")) {
-          this.element.insertBefore(span, node);
-        } else {
-          this.element.appendChild(span);
-        }
-      }
-    };
-    Button2.prototype.wireEvents = function() {
-      if (this.isToggle) {
-        EventHandler.add(this.element, "click", this.btnClickHandler, this);
-      }
-    };
-    Button2.prototype.unWireEvents = function() {
-      if (this.isToggle) {
-        EventHandler.remove(this.element, "click", this.btnClickHandler);
-      }
-    };
-    Button2.prototype.btnClickHandler = function() {
-      if (this.element.classList.contains("e-active")) {
-        this.element.classList.remove("e-active");
-      } else {
-        this.element.classList.add("e-active");
-      }
-    };
-    Button2.prototype.destroy = function() {
-      var classList2 = [cssClassName.PRIMARY, cssClassName.RTL, cssClassName.ICONBTN, "e-success", "e-info", "e-danger", "e-warning", "e-flat", "e-outline", "e-small", "e-bigger", "e-active", "e-round", "e-top-icon-btn", "e-bottom-icon-btn"];
-      if (this.cssClass) {
-        classList2 = classList2.concat(this.cssClass.split(/\s+/).filter(function(c) {
-          return c.length > 0;
-        }));
-      }
-      _super.prototype.destroy.call(this);
-      removeClass([this.element], classList2);
-      if (!this.element.getAttribute("class")) {
-        this.element.removeAttribute("class");
-      }
-      if (this.disabled) {
-        this.element.removeAttribute("disabled");
-      }
-      if (this.content) {
-        this.element.textContent = "";
-      }
-      var span = this.element.querySelector("span.e-btn-icon");
-      if (span) {
-        detach(span);
-      }
-      this.unWireEvents();
-      if (isRippleEnabled) {
-        this.removeRippleEffect();
-      }
-    };
-    Button2.prototype.getModuleName = function() {
-      return "btn";
-    };
-    Button2.prototype.getPersistData = function() {
-      return this.addOnPersist([]);
-    };
-    Button2.Inject = function() {
-    };
-    Button2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var span = this.element.querySelector("span.e-btn-icon");
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "isPrimary":
-            if (newProp.isPrimary) {
-              this.element.classList.add(cssClassName.PRIMARY);
-            } else {
-              this.element.classList.remove(cssClassName.PRIMARY);
-            }
-            break;
-          case "disabled":
-            this.controlStatus(newProp.disabled);
-            break;
-          case "iconCss": {
-            span = this.element.querySelector("span.e-btn-icon");
-            if (span) {
-              if (newProp.iconCss) {
-                span.className = "e-btn-icon " + newProp.iconCss;
-                if (this.element.textContent.trim()) {
-                  if (this.iconPosition === "Left") {
-                    span.classList.add("e-icon-left");
-                  } else {
-                    span.classList.add("e-icon-right");
-                  }
-                }
-              } else {
-                detach(span);
-              }
-            } else {
-              this.setIconCss();
-            }
-            break;
-          }
-          case "iconPosition":
-            removeClass([this.element], ["e-top-icon-btn", "e-bottom-icon-btn"]);
-            span = this.element.querySelector("span.e-btn-icon");
-            if (span) {
-              detach(span);
-            }
-            this.setIconCss();
-            break;
-          case "cssClass":
-            if (oldProp.cssClass) {
-              removeClass([this.element], oldProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            if (newProp.cssClass) {
-              addClass([this.element], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
-            }
-            break;
-          case "enableRtl":
-            if (newProp.enableRtl) {
-              this.element.classList.add(cssClassName.RTL);
-            } else {
-              this.element.classList.remove(cssClassName.RTL);
-            }
-            break;
-          case "content": {
-            var node = getTextNode(this.element);
-            if (!node) {
-              this.element.classList.remove(cssClassName.ICONBTN);
-            }
-            if (!isBlazor() || isBlazor() && !this.isServerRendered && this.getModuleName() !== "progress-btn") {
-              if (this.enableHtmlSanitizer) {
-                newProp.content = SanitizeHtmlHelper.sanitize(newProp.content);
-              }
-              this.element.innerHTML = newProp.content;
-              this.setIconCss();
-            }
-            break;
-          }
-          case "isToggle":
-            if (newProp.isToggle) {
-              EventHandler.add(this.element, "click", this.btnClickHandler, this);
-            } else {
-              EventHandler.remove(this.element, "click", this.btnClickHandler);
-              removeClass([this.element], ["e-active"]);
-            }
-            break;
-        }
-      }
-    };
-    Button2.prototype.click = function() {
-      this.element.click();
-    };
-    Button2.prototype.focusIn = function() {
-      this.element.focus();
-    };
-    __decorate([Property("Left")], Button2.prototype, "iconPosition", void 0);
-    __decorate([Property("")], Button2.prototype, "iconCss", void 0);
-    __decorate([Property(false)], Button2.prototype, "disabled", void 0);
-    __decorate([Property(false)], Button2.prototype, "isPrimary", void 0);
-    __decorate([Property("")], Button2.prototype, "cssClass", void 0);
-    __decorate([Property("")], Button2.prototype, "content", void 0);
-    __decorate([Property(false)], Button2.prototype, "isToggle", void 0);
-    __decorate([Property()], Button2.prototype, "locale", void 0);
-    __decorate([Property(true)], Button2.prototype, "enableHtmlSanitizer", void 0);
-    __decorate([Event()], Button2.prototype, "created", void 0);
-    Button2 = __decorate([NotifyPropertyChanges], Button2);
-    return Button2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/check-box/check-box.js
-var __extends3 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate2 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var CHECK = "e-check";
-var DISABLED = "e-checkbox-disabled";
-var FRAME = "e-frame";
-var INDETERMINATE = "e-stop";
-var LABEL = "e-label";
-var RIPPLE = "e-ripple-container";
-var RIPPLECHECK = "e-ripple-check";
-var RIPPLEINDETERMINATE = "e-ripple-stop";
-var RTL = "e-rtl";
-var WRAPPER = "e-checkbox-wrapper";
-var containerAttr = ["title", "class", "style", "disabled", "readonly", "name", "value", "id", "tabindex", "aria-label", "required"];
-var CheckBox = (
-  /** @class */
-  function(_super) {
-    __extends3(CheckBox2, _super);
-    function CheckBox2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.isFocused = false;
-      _this.isMouseClick = false;
-      _this.clickTriggered = false;
-      _this.validCheck = true;
-      _this.type = "checkbox";
-      return _this;
-    }
-    CheckBox2.prototype.changeState = function(state, isInitialize, isInterAction) {
-      var wrapper = this.getWrapper();
-      var rippleSpan = null;
-      var frameSpan = null;
-      if (wrapper) {
-        frameSpan = wrapper.getElementsByClassName(FRAME)[0];
-        if (isRippleEnabled) {
-          rippleSpan = wrapper.getElementsByClassName(RIPPLE)[0];
-        }
-      }
-      if (state === "check") {
-        if (frameSpan) {
-          frameSpan.classList.remove(INDETERMINATE);
-          frameSpan.classList.add(CHECK);
-        }
-        if (rippleSpan) {
-          rippleSpan.classList.remove(RIPPLEINDETERMINATE);
-          rippleSpan.classList.add(RIPPLECHECK);
-        }
-        this.element.checked = true;
-        if ((this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) && this.validCheck && !isInitialize && isInterAction) {
-          this.element.checked = false;
-          this.validCheck = false;
-        } else if (this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) {
-          this.validCheck = true;
-        }
-      } else if (state === "uncheck") {
-        if (frameSpan) {
-          removeClass([frameSpan], [CHECK, INDETERMINATE]);
-        }
-        if (rippleSpan) {
-          removeClass([rippleSpan], [RIPPLECHECK, RIPPLEINDETERMINATE]);
-        }
-        this.element.checked = false;
-        if ((this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) && this.validCheck && !isInitialize && isInterAction) {
-          this.element.checked = true;
-          this.validCheck = false;
-        } else if (this.element.required || closest(this.element, "form") && closest(this.element, "form").classList.contains("e-formvalidator")) {
-          this.validCheck = true;
-        }
-      } else {
-        if (frameSpan) {
-          frameSpan.classList.remove(CHECK);
-          frameSpan.classList.add(INDETERMINATE);
-        }
-        if (rippleSpan) {
-          rippleSpan.classList.remove(RIPPLECHECK);
-          rippleSpan.classList.add(RIPPLEINDETERMINATE);
-        }
-        this.element.indeterminate = true;
-        this.indeterminate = true;
-      }
-    };
-    CheckBox2.prototype.clickHandler = function(event2) {
-      if (event2.target.tagName === "INPUT" && this.clickTriggered) {
-        this.changeState(this.checked ? "check" : "uncheck");
-        this.clickTriggered = false;
-        return;
-      }
-      if (event2.target.tagName === "SPAN" || event2.target.tagName === "LABEL" || closest(event2.target, ".e-label")) {
-        this.clickTriggered = true;
-      }
-      if (this.isMouseClick) {
-        this.focusOutHandler();
-        this.isMouseClick = false;
-      }
-      if (this.indeterminate) {
-        this.changeState(this.checked ? "check" : "uncheck", false, true);
-        this.indeterminate = false;
-        this.element.indeterminate = false;
-      } else if (this.checked) {
-        this.changeState("uncheck", false, true);
-        this.checked = false;
-      } else {
-        this.changeState("check", false, true);
-        this.checked = true;
-      }
-      var changeEventArgs = {
-        checked: this.updateVueArrayModel(false),
-        event: event2
-      };
-      this.trigger("change", changeEventArgs);
-      event2.stopPropagation();
-    };
-    CheckBox2.prototype.destroy = function() {
-      var _this = this;
-      var wrapper = this.getWrapper();
-      _super.prototype.destroy.call(this);
-      if (this.wrapper) {
-        wrapper = this.wrapper;
-        if (!this.disabled) {
-          this.unWireEvents();
-        }
-        if (this.tagName === "INPUT") {
-          if (this.getWrapper() && wrapper.parentNode) {
-            wrapper.parentNode.insertBefore(this.element, wrapper);
-          }
-          detach(wrapper);
-          this.element.checked = false;
-          if (this.indeterminate) {
-            this.element.indeterminate = false;
-          }
-          ["name", "value", "disabled"].forEach(function(key) {
-            _this.element.removeAttribute(key);
-          });
-        } else {
-          ["class"].forEach(function(key) {
-            wrapper.removeAttribute(key);
-          });
-          wrapper.innerHTML = "";
-          this.element = wrapper;
-          if (this.refreshing) {
-            ["e-control", "e-checkbox", "e-lib"].forEach(function(key) {
-              _this.element.classList.add(key);
-            });
-            setValue("ej2_instances", [this], this.element);
-          }
-        }
-      }
-    };
-    CheckBox2.prototype.focusHandler = function() {
-      this.isFocused = true;
-    };
-    CheckBox2.prototype.focusOutHandler = function() {
-      var wrapper = this.getWrapper();
-      if (wrapper) {
-        wrapper.classList.remove("e-focus");
-      }
-      this.isFocused = false;
-    };
-    CheckBox2.prototype.getModuleName = function() {
-      return "checkbox";
-    };
-    CheckBox2.prototype.getPersistData = function() {
-      return this.addOnPersist(["checked", "indeterminate"]);
-    };
-    CheckBox2.prototype.getWrapper = function() {
-      if (this.element && this.element.parentElement) {
-        return this.element.parentElement.parentElement;
-      } else {
-        return null;
-      }
-    };
-    CheckBox2.prototype.getLabel = function() {
-      if (this.element) {
-        return this.element.parentElement;
-      } else {
-        return null;
-      }
-    };
-    CheckBox2.prototype.initialize = function() {
-      if (isNullOrUndefined(this.initialCheckedValue)) {
-        this.initialCheckedValue = this.checked;
-      }
-      if (this.name) {
-        this.element.setAttribute("name", this.name);
-      }
-      this.element.setAttribute("tabindex", "0");
-      if (this.value) {
-        this.element.setAttribute("value", this.value);
-        if (this.isVue && typeof this.value === "boolean" && this.value === true) {
-          this.setProperties({
-            "checked": true
-          }, true);
-        }
-      }
-      if (this.checked) {
-        this.changeState("check", true);
-      }
-      if (this.indeterminate) {
-        this.changeState();
-      }
-      if (this.disabled) {
-        this.setDisabled();
-      }
-    };
-    CheckBox2.prototype.initWrapper = function() {
-      var wrapper = this.element.parentElement;
-      if (!wrapper.classList.contains(WRAPPER)) {
-        wrapper = this.createElement("div", {
-          className: WRAPPER
-        });
-        if (this.element.parentNode) {
-          this.element.parentNode.insertBefore(wrapper, this.element);
-        }
-      }
-      var label = this.createElement("label", {
-        attrs: {
-          for: this.htmlAttributes.id ? this.htmlAttributes.id : this.element.id
-        }
-      });
-      var frameSpan = this.createElement("span", {
-        className: "e-icons " + FRAME
-      });
-      wrapper.classList.add("e-wrapper");
-      if (this.enableRtl) {
-        wrapper.classList.add(RTL);
-      }
-      if (this.cssClass) {
-        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
-      }
-      wrapper.appendChild(label);
-      label.appendChild(this.element);
-      setHiddenInput(this, label);
-      label.appendChild(frameSpan);
-      if (isRippleEnabled) {
-        var rippleSpan = this.createElement("span", {
-          className: RIPPLE
-        });
-        if (this.labelPosition === "Before") {
-          label.appendChild(rippleSpan);
-        } else {
-          label.insertBefore(rippleSpan, frameSpan);
-        }
-        rippleEffect(rippleSpan, {
-          duration: 400,
-          isCenterRipple: true
-        });
-      }
-      if (this.label) {
-        this.setText(this.label);
-      }
-    };
-    CheckBox2.prototype.keyUpHandler = function() {
-      if (this.isFocused) {
-        this.getWrapper().classList.add("e-focus");
-      }
-    };
-    CheckBox2.prototype.labelMouseDownHandler = function(e) {
-      this.isMouseClick = true;
-      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE)[0];
-      rippleMouseHandler(e, rippleSpan);
-    };
-    CheckBox2.prototype.labelMouseLeaveHandler = function(e) {
-      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE)[0];
-      if (rippleSpan) {
-        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
-        for (var i = rippleElem.length - 1; i > 0; i--) {
-          rippleSpan.removeChild(rippleSpan.childNodes[i]);
-        }
-        rippleMouseHandler(e, rippleSpan);
-      }
-    };
-    CheckBox2.prototype.labelMouseUpHandler = function(e) {
-      this.isMouseClick = true;
-      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE)[0];
-      if (rippleSpan) {
-        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
-        for (var i = 0; i < rippleElem.length - 1; i++) {
-          rippleSpan.removeChild(rippleSpan.childNodes[i]);
-        }
-        rippleMouseHandler(e, rippleSpan);
-      }
-    };
-    CheckBox2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var wrapper = this.getWrapper();
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "checked":
-            this.indeterminate = false;
-            this.element.indeterminate = false;
-            this.changeState(newProp.checked ? "check" : "uncheck");
-            break;
-          case "indeterminate":
-            if (newProp.indeterminate) {
-              this.changeState();
-            } else {
-              this.element.indeterminate = false;
-              this.changeState(this.checked ? "check" : "uncheck");
-            }
-            break;
-          case "disabled":
-            if (newProp.disabled) {
-              this.setDisabled();
-              this.wrapper = this.getWrapper();
-              this.unWireEvents();
-            } else {
-              this.element.disabled = false;
-              wrapper.classList.remove(DISABLED);
-              wrapper.setAttribute("aria-disabled", "false");
-              this.wireEvents();
-            }
-            break;
-          case "cssClass":
-            if (oldProp.cssClass) {
-              removeClass([wrapper], oldProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            if (newProp.cssClass) {
-              addClass([wrapper], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
-            }
-            break;
-          case "enableRtl":
-            if (newProp.enableRtl) {
-              wrapper.classList.add(RTL);
-            } else {
-              wrapper.classList.remove(RTL);
-            }
-            break;
-          case "label":
-            this.setText(newProp.label);
-            break;
-          case "labelPosition": {
-            var label = wrapper.getElementsByClassName(LABEL)[0];
-            var labelWrap = wrapper.getElementsByTagName("label")[0];
-            detach(label);
-            if (newProp.labelPosition === "After") {
-              labelWrap.appendChild(label);
-            } else {
-              labelWrap.insertBefore(label, wrapper.getElementsByClassName(FRAME)[0]);
-            }
-            break;
-          }
-          case "name":
-            this.element.setAttribute("name", newProp.name);
-            break;
-          case "value":
-            if (this.isVue && typeof newProp.value === "object") {
-              break;
-            }
-            this.element.setAttribute("value", newProp.value);
-            break;
-          case "htmlAttributes":
-            this.updateHtmlAttributeToWrapper();
-            break;
-        }
-      }
-    };
-    CheckBox2.prototype.preRender = function() {
-      var element2 = this.element;
-      this.tagName = this.element.tagName;
-      element2 = wrapperInitialize(this.createElement, "EJS-CHECKBOX", "checkbox", element2, WRAPPER, "checkbox");
-      if (this.element.hasAttribute("id") && this.isAngular && this.element.tagName === "EJS-CHECKBOX") {
-        element2.id = this.element.id;
-        this.element.removeAttribute("id");
-      }
-      this.element = element2;
-      if (this.element.getAttribute("type") !== "checkbox") {
-        this.element.setAttribute("type", "checkbox");
-      }
-      if (!this.element.id) {
-        this.element.id = getUniqueID("e-" + this.getModuleName());
-      }
-    };
-    CheckBox2.prototype.render = function() {
-      this.initWrapper();
-      this.initialize();
-      if (!this.disabled) {
-        this.wireEvents();
-      }
-      this.updateHtmlAttributeToWrapper();
-      this.updateVueArrayModel(true);
-      this.renderComplete();
-      this.wrapper = this.getWrapper();
-    };
-    CheckBox2.prototype.setDisabled = function() {
-      var wrapper = this.getWrapper();
-      this.element.disabled = true;
-      wrapper.classList.add(DISABLED);
-      wrapper.setAttribute("aria-disabled", "true");
-    };
-    CheckBox2.prototype.setText = function(text) {
-      var wrapper = this.getWrapper();
-      if (!wrapper) {
-        return;
-      }
-      var label = wrapper.getElementsByClassName(LABEL)[0];
-      if (label) {
-        label.innerHTML = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
-      } else {
-        text = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
-        label = this.createElement("span", {
-          className: LABEL,
-          innerHTML: text
-        });
-        var labelWrap = wrapper.getElementsByTagName("label")[0];
-        if (this.labelPosition === "Before") {
-          labelWrap.insertBefore(label, wrapper.getElementsByClassName(FRAME)[0]);
-        } else {
-          labelWrap.appendChild(label);
-        }
-      }
-    };
-    CheckBox2.prototype.changeHandler = function(e) {
-      e.stopPropagation();
-    };
-    CheckBox2.prototype.formResetHandler = function() {
-      this.checked = this.initialCheckedValue;
-      this.element.checked = this.initialCheckedValue;
-    };
-    CheckBox2.prototype.unWireEvents = function() {
-      var wrapper = this.wrapper;
-      EventHandler.remove(this.element, "keyup", this.keyUpHandler);
-      EventHandler.remove(this.element, "focus", this.focusHandler);
-      EventHandler.remove(this.element, "focusout", this.focusOutHandler);
-      if (wrapper) {
-        EventHandler.remove(wrapper, "click", this.clickHandler);
-        var label = wrapper.getElementsByTagName("label")[0];
-        if (label) {
-          EventHandler.remove(label, "mousedown", this.labelMouseDownHandler);
-          EventHandler.remove(label, "mouseup", this.labelMouseUpHandler);
-          EventHandler.remove(label, "mouseleave", this.labelMouseLeaveHandler);
-        }
-      }
-      var formElem = closest(this.element, "form");
-      if (formElem) {
-        EventHandler.remove(formElem, "reset", this.formResetHandler);
-      }
-      if (this.tagName === "EJS-CHECKBOX") {
-        EventHandler.remove(this.element, "change", this.changeHandler);
-      }
-    };
-    CheckBox2.prototype.wireEvents = function() {
-      var wrapper = this.getWrapper();
-      EventHandler.add(wrapper, "click", this.clickHandler, this);
-      EventHandler.add(this.element, "keyup", this.keyUpHandler, this);
-      EventHandler.add(this.element, "focus", this.focusHandler, this);
-      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
-      var label = wrapper.getElementsByTagName("label")[0];
-      EventHandler.add(label, "mousedown", this.labelMouseDownHandler, this);
-      EventHandler.add(label, "mouseup", this.labelMouseUpHandler, this);
-      EventHandler.add(label, "mouseleave", this.labelMouseLeaveHandler, this);
-      var formElem = closest(this.element, "form");
-      if (formElem) {
-        EventHandler.add(formElem, "reset", this.formResetHandler, this);
-      }
-      if (this.tagName === "EJS-CHECKBOX") {
-        EventHandler.add(this.element, "change", this.changeHandler, this);
-      }
-    };
-    CheckBox2.prototype.updateVueArrayModel = function(init) {
-      if (this.isVue && typeof this.value === "object") {
-        var value = this.element.value;
-        if (value && this.value) {
-          if (init) {
-            for (var i = 0; i < this.value.length; i++) {
-              if (value === this.value[i]) {
-                this.changeState("check");
-                this.setProperties({
-                  "checked": true
-                }, true);
-              }
-            }
-          } else {
-            var index = this.value.indexOf(value);
-            if (this.checked) {
-              if (index < 0) {
-                this.value.push(value);
-              }
-            } else {
-              if (index > -1) {
-                this.value.splice(index, 1);
-              }
-            }
-            return this.value;
-          }
-        }
-      }
-      return this.validCheck ? this.element.checked : !this.element.checked;
-    };
-    CheckBox2.prototype.updateHtmlAttributeToWrapper = function() {
-      if (!isNullOrUndefined(this.htmlAttributes)) {
-        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
-          var key = _a[_i];
-          var wrapper = this.getWrapper();
-          if (containerAttr.indexOf(key) > -1) {
-            if (key === "class") {
-              addClass([wrapper], this.htmlAttributes["" + key].split(" "));
-            } else if (key === "title") {
-              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-            } else if (key === "style") {
-              var frameSpan = this.getWrapper().getElementsByClassName(FRAME)[0];
-              frameSpan.setAttribute(key, this.htmlAttributes["" + key]);
-            } else if (key === "disabled") {
-              if (this.htmlAttributes["" + key] === "true") {
-                this.setDisabled();
-              }
-              this.element.setAttribute(key, this.htmlAttributes["" + key]);
-            } else {
-              this.element.setAttribute(key, this.htmlAttributes["" + key]);
-            }
-          } else {
-            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-          }
-        }
-      }
-    };
-    CheckBox2.prototype.click = function() {
-      this.element.click();
-    };
-    CheckBox2.prototype.focusIn = function() {
-      this.element.focus();
-    };
-    __decorate2([Event()], CheckBox2.prototype, "change", void 0);
-    __decorate2([Event()], CheckBox2.prototype, "created", void 0);
-    __decorate2([Property(false)], CheckBox2.prototype, "checked", void 0);
-    __decorate2([Property("")], CheckBox2.prototype, "cssClass", void 0);
-    __decorate2([Property(false)], CheckBox2.prototype, "disabled", void 0);
-    __decorate2([Property(false)], CheckBox2.prototype, "indeterminate", void 0);
-    __decorate2([Property("")], CheckBox2.prototype, "label", void 0);
-    __decorate2([Property("After")], CheckBox2.prototype, "labelPosition", void 0);
-    __decorate2([Property("")], CheckBox2.prototype, "name", void 0);
-    __decorate2([Property("")], CheckBox2.prototype, "value", void 0);
-    __decorate2([Property(true)], CheckBox2.prototype, "enableHtmlSanitizer", void 0);
-    __decorate2([Property({})], CheckBox2.prototype, "htmlAttributes", void 0);
-    CheckBox2 = __decorate2([NotifyPropertyChanges], CheckBox2);
-    return CheckBox2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/radio-button/radio-button.js
-var __extends4 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate3 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var LABEL2 = "e-label";
-var RIPPLE2 = "e-ripple-container";
-var RTL2 = "e-rtl";
-var WRAPPER2 = "e-radio-wrapper";
-var ATTRIBUTES = ["title", "class", "style", "disabled", "readonly", "name", "value", "id"];
-var RadioButton = (
-  /** @class */
-  function(_super) {
-    __extends4(RadioButton2, _super);
-    function RadioButton2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.isFocused = false;
-      _this.type = "radio";
-      return _this;
-    }
-    RadioButton_1 = RadioButton2;
-    RadioButton2.prototype.changeHandler = function(event2) {
-      this.checked = true;
-      this.dataBind();
-      var value = this.element.getAttribute("value");
-      value = this.isVue && value ? this.element.value : this.value;
-      var type = typeof this.value;
-      if (this.isVue && type === "boolean") {
-        value = value === "true" ? true : false;
-      }
-      this.trigger("change", {
-        value,
-        event: event2
-      });
-      if (this.isAngular) {
-        event2.stopPropagation();
-      }
-    };
-    RadioButton2.prototype.updateChange = function() {
-      var input;
-      var instance;
-      var radioGrp = this.getRadioGroup();
-      for (var i = 0; i < radioGrp.length; i++) {
-        input = radioGrp[i];
-        if (input !== this.element) {
-          instance = getInstance(input, RadioButton_1);
-          instance.checked = false;
-          if (this.tagName === "EJS-RADIOBUTTON") {
-            instance.angularValue = this.value;
-          }
-        }
-      }
-    };
-    RadioButton2.prototype.destroy = function() {
-      var _this = this;
-      var radioWrap = this.wrapper;
-      _super.prototype.destroy.call(this);
-      if (radioWrap) {
-        if (!this.disabled) {
-          this.unWireEvents();
-        }
-        if (this.tagName === "INPUT") {
-          if (radioWrap.parentNode) {
-            radioWrap.parentNode.insertBefore(this.element, radioWrap);
-          }
-          detach(radioWrap);
-          this.element.checked = false;
-          ["name", "value", "disabled"].forEach(function(key) {
-            _this.element.removeAttribute(key);
-          });
-        } else {
-          ["role", "aria-checked", "class"].forEach(function(key) {
-            radioWrap.removeAttribute(key);
-          });
-          radioWrap.innerHTML = "";
-          this.element = this.wrapper;
-          if (this.refreshing) {
-            ["e-control", "e-radio", "e-lib"].forEach(function(key) {
-              _this.element.classList.add(key);
-            });
-            setValue("ej2_instances", [this], this.element);
-          }
-        }
-      }
-    };
-    RadioButton2.prototype.focusHandler = function() {
-      this.isFocused = true;
-    };
-    RadioButton2.prototype.focusOutHandler = function() {
-      var label = this.getLabel();
-      if (label) {
-        label.classList.remove("e-focus");
-      }
-    };
-    RadioButton2.prototype.getModuleName = function() {
-      return "radio";
-    };
-    RadioButton2.prototype.getSelectedValue = function() {
-      var input;
-      var radioGrp = this.getRadioGroup();
-      for (var i = 0, len = radioGrp.length; i < len; i++) {
-        input = radioGrp[i];
-        if (input.checked) {
-          return input.value;
-        }
-      }
-      return "";
-    };
-    RadioButton2.prototype.getRadioGroup = function() {
-      return document.querySelectorAll('input.e-radio[name="' + this.element.getAttribute("name") + '"]');
-    };
-    RadioButton2.prototype.getPersistData = function() {
-      return this.addOnPersist(["checked"]);
-    };
-    RadioButton2.prototype.getWrapper = function() {
-      if (this.element.parentElement) {
-        return this.element.parentElement;
-      } else {
-        return null;
-      }
-    };
-    RadioButton2.prototype.getLabel = function() {
-      if (this.element.nextElementSibling) {
-        return this.element.nextElementSibling;
-      } else {
-        return null;
-      }
-    };
-    RadioButton2.prototype.initialize = function() {
-      if (isNullOrUndefined(this.initialCheckedValue)) {
-        this.initialCheckedValue = this.checked;
-      }
-      this.initWrapper();
-      this.updateHtmlAttribute();
-      if (this.name) {
-        this.element.setAttribute("name", this.name);
-      }
-      var value = this.element.getAttribute("value");
-      var type = typeof this.value;
-      if (this.isVue && type === "boolean") {
-        value = value === "true" ? true : false;
-      }
-      if (this.isVue ? this.value && type !== "boolean" && !value : this.value) {
-        this.element.setAttribute("value", this.value);
-      }
-      if (this.checked) {
-        this.element.checked = true;
-      }
-      if (this.disabled) {
-        this.setDisabled();
-      }
-    };
-    RadioButton2.prototype.initWrapper = function() {
-      var rippleSpan;
-      var wrapper = this.element.parentElement;
-      if (!wrapper.classList.contains(WRAPPER2)) {
-        wrapper = this.createElement("div", {
-          className: WRAPPER2
-        });
-        if (this.element.parentNode) {
-          this.element.parentNode.insertBefore(wrapper, this.element);
-        }
-      }
-      var label = this.createElement("label", {
-        attrs: {
-          for: this.element.id
-        }
-      });
-      wrapper.appendChild(this.element);
-      wrapper.appendChild(label);
-      if (isRippleEnabled) {
-        rippleSpan = this.createElement("span", {
-          className: RIPPLE2
-        });
-        label.appendChild(rippleSpan);
-        rippleEffect(rippleSpan, {
-          duration: 400,
-          isCenterRipple: true
-        });
-      }
-      wrapper.classList.add("e-wrapper");
-      if (this.enableRtl) {
-        label.classList.add(RTL2);
-      }
-      if (this.cssClass) {
-        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
-      }
-      if (this.label) {
-        this.setText(this.label);
-      }
-    };
-    RadioButton2.prototype.keyUpHandler = function() {
-      if (this.isFocused) {
-        this.getLabel().classList.add("e-focus");
-      }
-    };
-    RadioButton2.prototype.labelMouseDownHandler = function(e) {
-      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
-      rippleMouseHandler(e, rippleSpan);
-    };
-    RadioButton2.prototype.labelMouseLeaveHandler = function(e) {
-      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
-      if (rippleSpan) {
-        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
-        for (var i = rippleElem.length - 1; i > 0; i--) {
-          rippleSpan.removeChild(rippleSpan.childNodes[i]);
-        }
-        rippleMouseHandler(e, rippleSpan);
-      }
-    };
-    RadioButton2.prototype.labelMouseUpHandler = function(e) {
-      var rippleSpan = this.getLabel().getElementsByClassName(RIPPLE2)[0];
-      if (rippleSpan) {
-        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
-        for (var i = rippleElem.length - 1; i > 0; i--) {
-          rippleSpan.removeChild(rippleSpan.childNodes[i]);
-        }
-        rippleMouseHandler(e, rippleSpan);
-      }
-    };
-    RadioButton2.prototype.formResetHandler = function() {
-      this.checked = this.initialCheckedValue;
-      if (this.initialCheckedValue) {
-        attributes(this.element, {
-          "checked": "true"
-        });
-      }
-    };
-    RadioButton2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var wrap = this.getWrapper();
-      var label = this.getLabel();
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "checked":
-            if (newProp.checked) {
-              this.updateChange();
-            }
-            this.element.checked = newProp.checked;
-            break;
-          case "disabled":
-            if (newProp.disabled) {
-              this.setDisabled();
-              this.unWireEvents();
-            } else {
-              this.element.disabled = false;
-              this.wireEvents();
-            }
-            break;
-          case "cssClass":
-            if (oldProp.cssClass) {
-              removeClass([wrap], oldProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            if (newProp.cssClass) {
-              addClass([wrap], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
-            }
-            break;
-          case "enableRtl":
-            if (newProp.enableRtl) {
-              label.classList.add(RTL2);
-            } else {
-              label.classList.remove(RTL2);
-            }
-            break;
-          case "label":
-            this.setText(newProp.label);
-            break;
-          case "labelPosition":
-            if (newProp.labelPosition === "Before") {
-              label.classList.add("e-right");
-            } else {
-              label.classList.remove("e-right");
-            }
-            break;
-          case "name":
-            this.element.setAttribute("name", newProp.name);
-            break;
-          case "value":
-            var type = typeof this.htmlAttributes.value;
-            if (!isNullOrUndefined(this.htmlAttributes) && (this.htmlAttributes.value || type === "boolean" && !this.htmlAttributes.value)) {
-              break;
-            }
-            this.element.setAttribute("value", newProp.value);
-            break;
-          case "htmlAttributes":
-            this.updateHtmlAttribute();
-            break;
-        }
-      }
-    };
-    RadioButton2.prototype.preRender = function() {
-      var element2 = this.element;
-      this.formElement = closest(this.element, "form");
-      this.tagName = this.element.tagName;
-      element2 = wrapperInitialize(this.createElement, "EJS-RADIOBUTTON", "radio", element2, WRAPPER2, "radio");
-      this.element = element2;
-      if (this.element.getAttribute("type") !== "radio") {
-        this.element.setAttribute("type", "radio");
-      }
-      if (!this.element.id) {
-        this.element.id = getUniqueID("e-" + this.getModuleName());
-      }
-      if (this.tagName === "EJS-RADIOBUTTON") {
-        var formControlName = this.element.getAttribute("formcontrolname");
-        if (formControlName) {
-          this.setProperties({
-            "name": formControlName
-          }, true);
-          this.element.setAttribute("name", formControlName);
-        }
-      }
-    };
-    RadioButton2.prototype.render = function() {
-      this.initialize();
-      if (!this.disabled) {
-        this.wireEvents();
-      }
-      this.renderComplete();
-      this.wrapper = this.getWrapper();
-    };
-    RadioButton2.prototype.setDisabled = function() {
-      this.element.disabled = true;
-    };
-    RadioButton2.prototype.setText = function(text) {
-      var label = this.getLabel();
-      var textLabel = label.getElementsByClassName(LABEL2)[0];
-      if (textLabel) {
-        textLabel.textContent = text;
-      } else {
-        text = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(text) : text;
-        textLabel = this.createElement("span", {
-          className: LABEL2,
-          innerHTML: text
-        });
-        label.appendChild(textLabel);
-      }
-      if (this.labelPosition === "Before") {
-        this.getLabel().classList.add("e-right");
-      } else {
-        this.getLabel().classList.remove("e-right");
-      }
-    };
-    RadioButton2.prototype.updateHtmlAttribute = function() {
-      if (!isNullOrUndefined(this.htmlAttributes)) {
-        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
-          var key = _a[_i];
-          var wrapper = this.element.parentElement;
-          if (ATTRIBUTES.indexOf(key) > -1) {
-            if (key === "class") {
-              addClass([wrapper], this.htmlAttributes["" + key].replace(/\s+/g, " ").trim().split(" "));
-            } else if (key === "title" || key === "style") {
-              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-            } else {
-              this.element.setAttribute(key, this.htmlAttributes["" + key]);
-              if (key === "id") {
-                this.getLabel().setAttribute("for", this.htmlAttributes["" + key]);
-              }
-            }
-          } else {
-            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-          }
-        }
-      }
-    };
-    RadioButton2.prototype.unWireEvents = function() {
-      var label = this.wrapper;
-      EventHandler.remove(this.element, "change", this.changeHandler);
-      EventHandler.remove(this.element, "focus", this.focusHandler);
-      EventHandler.remove(this.element, "focusout", this.focusOutHandler);
-      EventHandler.remove(this.element, "keyup", this.keyUpHandler);
-      if (label) {
-        var rippleLabel = label.getElementsByTagName("label")[0];
-        if (rippleLabel) {
-          EventHandler.remove(rippleLabel, "mousedown", this.labelMouseDownHandler);
-          EventHandler.remove(rippleLabel, "mouseup", this.labelMouseUpHandler);
-          EventHandler.remove(rippleLabel, "mouseleave", this.labelMouseLeaveHandler);
-        }
-      }
-      if (this.formElement) {
-        EventHandler.remove(this.formElement, "reset", this.formResetHandler);
-      }
-    };
-    RadioButton2.prototype.wireEvents = function() {
-      var label = this.getLabel();
-      EventHandler.add(this.element, "change", this.changeHandler, this);
-      EventHandler.add(this.element, "keyup", this.keyUpHandler, this);
-      EventHandler.add(this.element, "focus", this.focusHandler, this);
-      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
-      var rippleLabel = label.getElementsByClassName(LABEL2)[0];
-      if (rippleLabel) {
-        EventHandler.add(rippleLabel, "mousedown", this.labelMouseDownHandler, this);
-        EventHandler.add(rippleLabel, "mouseup", this.labelMouseUpHandler, this);
-        EventHandler.add(rippleLabel, "mouseleave", this.labelMouseLeaveHandler, this);
-      }
-      if (this.formElement) {
-        EventHandler.add(this.formElement, "reset", this.formResetHandler, this);
-      }
-    };
-    RadioButton2.prototype.click = function() {
-      this.element.click();
-    };
-    RadioButton2.prototype.focusIn = function() {
-      this.element.focus();
-    };
-    var RadioButton_1;
-    __decorate3([Event()], RadioButton2.prototype, "change", void 0);
-    __decorate3([Event()], RadioButton2.prototype, "created", void 0);
-    __decorate3([Property(false)], RadioButton2.prototype, "checked", void 0);
-    __decorate3([Property("")], RadioButton2.prototype, "cssClass", void 0);
-    __decorate3([Property(false)], RadioButton2.prototype, "disabled", void 0);
-    __decorate3([Property("")], RadioButton2.prototype, "label", void 0);
-    __decorate3([Property("After")], RadioButton2.prototype, "labelPosition", void 0);
-    __decorate3([Property("")], RadioButton2.prototype, "name", void 0);
-    __decorate3([Property("")], RadioButton2.prototype, "value", void 0);
-    __decorate3([Property(true)], RadioButton2.prototype, "enableHtmlSanitizer", void 0);
-    __decorate3([Property({})], RadioButton2.prototype, "htmlAttributes", void 0);
-    RadioButton2 = RadioButton_1 = __decorate3([NotifyPropertyChanges], RadioButton2);
-    return RadioButton2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/switch/switch.js
-var __extends5 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate4 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var DISABLED2 = "e-switch-disabled";
-var RIPPLE3 = "e-ripple-container";
-var RIPPLE_CHECK = "e-ripple-check";
-var RTL3 = "e-rtl";
-var WRAPPER3 = "e-switch-wrapper";
-var ACTIVE = "e-switch-active";
-var ATTRIBUTES2 = ["title", "class", "style", "disabled", "readonly", "name", "value", "aria-label", "id", "role", "tabindex"];
-var Switch = (
-  /** @class */
-  function(_super) {
-    __extends5(Switch2, _super);
-    function Switch2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.isFocused = false;
-      _this.isDrag = false;
-      _this.isWireEvents = false;
-      return _this;
-    }
-    Switch2.prototype.changeState = function(state) {
-      var rippleSpan = null;
-      var wrapper = this.getWrapper();
-      var bar = wrapper.querySelector(".e-switch-inner");
-      var handle = wrapper.querySelector(".e-switch-handle");
-      if (isRippleEnabled) {
-        rippleSpan = wrapper.getElementsByClassName(RIPPLE3)[0];
-      }
-      if (state) {
-        addClass([bar, handle], ACTIVE);
-        this.element.checked = true;
-        this.checked = true;
-        if (rippleSpan) {
-          addClass([rippleSpan], [RIPPLE_CHECK]);
-        }
-      } else {
-        removeClass([bar, handle], ACTIVE);
-        this.element.checked = false;
-        this.checked = false;
-        if (rippleSpan) {
-          removeClass([rippleSpan], [RIPPLE_CHECK]);
-        }
-      }
-    };
-    Switch2.prototype.clickHandler = function(evt) {
-      if (evt && this.element.closest("label")) {
-        if (evt.target !== this.element) {
-          return;
-        }
-      }
-      this.isDrag = false;
-      this.focusOutHandler();
-      var beforeChangeEventArgs = {
-        event: evt,
-        cancel: false,
-        checked: this.checked
-      };
-      this.trigger("beforeChange", beforeChangeEventArgs);
-      if (!beforeChangeEventArgs.cancel) {
-        this.changeState(!beforeChangeEventArgs.checked);
-        this.element.focus();
-        var changeEventArgs = {
-          checked: this.element.checked,
-          event: evt
-        };
-        this.trigger("change", changeEventArgs);
-      }
-    };
-    Switch2.prototype.destroy = function() {
-      var _this = this;
-      _super.prototype.destroy.call(this);
-      if (!this.disabled) {
-        this.unWireEvents();
-      }
-      if (this.formElement) {
-        EventHandler.remove(this.formElement, "reset", this.formResetHandler);
-      }
-      if (this.getWrapper()) {
-        destroy(this, this.getWrapper(), this.tagName);
-      }
-      if (this.refreshing) {
-        ["e-control", "e-switch", "e-lib"].forEach(function(key) {
-          _this.element.classList.add(key);
-        });
-        setValue("ej2_instances", [this], this.element);
-      }
-    };
-    Switch2.prototype.focusHandler = function() {
-      this.isFocused = true;
-    };
-    Switch2.prototype.focusOutHandler = function() {
-      this.getWrapper().classList.remove("e-focus");
-    };
-    Switch2.prototype.getModuleName = function() {
-      return "switch";
-    };
-    Switch2.prototype.getPersistData = function() {
-      return this.addOnPersist(["checked"]);
-    };
-    Switch2.prototype.getWrapper = function() {
-      if (this.element.parentElement) {
-        return this.element.parentElement;
-      } else {
-        return null;
-      }
-    };
-    Switch2.prototype.initialize = function() {
-      this.element.setAttribute("role", "switch");
-      if (isNullOrUndefined(this.initialSwitchCheckedValue)) {
-        this.initialSwitchCheckedValue = this.checked;
-      }
-      if (this.name) {
-        this.element.setAttribute("name", this.name);
-      }
-      if (this.value) {
-        this.element.setAttribute("value", this.value);
-      }
-      if (this.checked) {
-        this.changeState(true);
-      }
-      if (this.disabled) {
-        this.setDisabled();
-      }
-      if (this.onLabel || this.offLabel) {
-        this.setLabel(this.onLabel, this.offLabel);
-      }
-    };
-    Switch2.prototype.initWrapper = function() {
-      var wrapper = this.element.parentElement;
-      if (!wrapper.classList.contains(WRAPPER3)) {
-        wrapper = this.createElement("div", {
-          className: WRAPPER3
-        });
-        this.element.parentNode.insertBefore(wrapper, this.element);
-      }
-      var switchInner = this.createElement("span", {
-        className: "e-switch-inner"
-      });
-      var onLabel = this.createElement("span", {
-        className: "e-switch-on"
-      });
-      var offLabel = this.createElement("span", {
-        className: "e-switch-off"
-      });
-      var handle = this.createElement("span", {
-        className: "e-switch-handle"
-      });
-      wrapper.appendChild(this.element);
-      setHiddenInput(this, wrapper);
-      switchInner.appendChild(onLabel);
-      switchInner.appendChild(offLabel);
-      wrapper.appendChild(switchInner);
-      wrapper.appendChild(handle);
-      if (isRippleEnabled) {
-        var rippleSpan = this.createElement("span", {
-          className: RIPPLE3
-        });
-        handle.appendChild(rippleSpan);
-        rippleEffect(rippleSpan, {
-          duration: 400,
-          isCenterRipple: true
-        });
-      }
-      wrapper.classList.add("e-wrapper");
-      if (this.enableRtl) {
-        wrapper.classList.add(RTL3);
-      }
-      if (this.cssClass) {
-        addClass([wrapper], this.cssClass.replace(/\s+/g, " ").trim().split(" "));
-      }
-    };
-    Switch2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var wrapper = this.getWrapper();
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "checked":
-            this.changeState(newProp.checked);
-            break;
-          case "disabled":
-            if (newProp.disabled) {
-              this.setDisabled();
-              this.unWireEvents();
-              this.isWireEvents = false;
-            } else {
-              this.element.disabled = false;
-              wrapper.classList.remove(DISABLED2);
-              wrapper.setAttribute("aria-disabled", "false");
-              if (!this.isWireEvents) {
-                this.wireEvents();
-                this.isWireEvents = true;
-              }
-            }
-            break;
-          case "value":
-            this.element.setAttribute("value", newProp.value);
-            break;
-          case "name":
-            this.element.setAttribute("name", newProp.name);
-            break;
-          case "onLabel":
-          case "offLabel":
-            this.setLabel(newProp.onLabel, newProp.offLabel);
-            break;
-          case "enableRtl":
-            if (newProp.enableRtl) {
-              wrapper.classList.add(RTL3);
-            } else {
-              wrapper.classList.remove(RTL3);
-            }
-            break;
-          case "cssClass":
-            if (oldProp.cssClass) {
-              removeClass([wrapper], oldProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            if (newProp.cssClass) {
-              addClass([wrapper], newProp.cssClass.replace(/\s+/g, " ").trim().split(" "));
-            }
-            break;
-          case "htmlAttributes":
-            this.updateHtmlAttribute();
-            break;
-        }
-      }
-    };
-    Switch2.prototype.preRender = function() {
-      var element2 = this.element;
-      this.formElement = closest(this.element, "form");
-      this.tagName = this.element.tagName;
-      preRender(this, "EJS-SWITCH", WRAPPER3, element2, this.getModuleName());
-    };
-    Switch2.prototype.render = function() {
-      this.initWrapper();
-      this.initialize();
-      if (!this.disabled) {
-        this.wireEvents();
-      }
-      if (this.formElement) {
-        EventHandler.add(this.formElement, "reset", this.formResetHandler, this);
-      }
-      this.renderComplete();
-      this.updateHtmlAttribute();
-    };
-    Switch2.prototype.rippleHandler = function(e) {
-      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE3)[0];
-      rippleMouseHandler(e, rippleSpan);
-      if (e.type === "mousedown" && e.currentTarget.classList.contains("e-switch-wrapper") && e.which === 1) {
-        this.isDrag = true;
-        this.isFocused = false;
-      }
-    };
-    Switch2.prototype.mouseLeaveHandler = function(e) {
-      var rippleSpan = this.element.parentElement.getElementsByClassName(RIPPLE3)[0];
-      if (rippleSpan) {
-        var rippleElem = rippleSpan.querySelectorAll(".e-ripple-element");
-        for (var i = rippleElem.length - 1; i > 0; i--) {
-          rippleSpan.removeChild(rippleSpan.childNodes[i]);
-        }
-        rippleMouseHandler(e, rippleSpan);
-      }
-    };
-    Switch2.prototype.rippleTouchHandler = function(eventType) {
-      var rippleSpan = this.getWrapper().getElementsByClassName(RIPPLE3)[0];
-      if (rippleSpan) {
-        var event_1 = document.createEvent("MouseEvents");
-        event_1.initEvent(eventType, false, true);
-        rippleSpan.dispatchEvent(event_1);
-      }
-    };
-    Switch2.prototype.setDisabled = function() {
-      var wrapper = this.getWrapper();
-      this.element.disabled = true;
-      wrapper.classList.add(DISABLED2);
-      wrapper.setAttribute("aria-disabled", "true");
-    };
-    Switch2.prototype.setLabel = function(onText, offText) {
-      var wrapper = this.getWrapper();
-      if (onText) {
-        wrapper.querySelector(".e-switch-on").textContent = onText;
-      }
-      if (offText) {
-        wrapper.querySelector(".e-switch-off").textContent = offText;
-      }
-    };
-    Switch2.prototype.updateHtmlAttribute = function() {
-      if (!isNullOrUndefined(this.htmlAttributes)) {
-        for (var _i = 0, _a = Object.keys(this.htmlAttributes); _i < _a.length; _i++) {
-          var key = _a[_i];
-          var wrapper = this.getWrapper();
-          if (ATTRIBUTES2.indexOf(key) > -1) {
-            if (key === "class") {
-              addClass([wrapper], this.htmlAttributes["" + key].split(" "));
-            } else if (key === "title") {
-              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-            } else if (key === "style") {
-              wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-            } else if (key === "disabled") {
-              if (this.htmlAttributes["" + key] === "true") {
-                this.setDisabled();
-              }
-              this.element.setAttribute(key, this.htmlAttributes["" + key]);
-            } else {
-              this.element.setAttribute(key, this.htmlAttributes["" + key]);
-            }
-          } else {
-            wrapper.setAttribute(key, this.htmlAttributes["" + key]);
-          }
-        }
-      }
-    };
-    Switch2.prototype.switchFocusHandler = function(e) {
-      if (this.isFocused) {
-        this.getWrapper().classList.add("e-focus");
-      }
-      if (e && e.type === "keyup" && e.code === "Space" && this.isAngular) {
-        this.clickHandler(e);
-        e.stopPropagation();
-        e.preventDefault();
-      }
-    };
-    Switch2.prototype.switchMouseUp = function(e) {
-      var aTouchY = 0;
-      var yDiff = 0;
-      var aTouchX = 0;
-      var xDiff = 0;
-      var target = e.target;
-      if (e.type === "touchmove") {
-        e.preventDefault();
-        aTouchX = e.changedTouches[0].clientX;
-        aTouchY = e.changedTouches[0].clientY;
-        xDiff = this.bTouchX - aTouchX;
-        yDiff = this.bTouchY - aTouchY;
-        if (Math.abs(xDiff) < Math.abs(yDiff)) {
-          this.isDrag = false;
-          this.rippleTouchHandler("mouseup");
-        } else {
-          this.isDrag = true;
-        }
-      }
-      if (e.type === "touchstart") {
-        this.bTouchX = e.changedTouches[0].clientX;
-        this.bTouchY = e.changedTouches[0].clientY;
-        this.isDrag = true;
-        this.rippleTouchHandler("mousedown");
-      }
-      if (this.isDrag) {
-        if (e.type === "mouseup" && target.className.indexOf("e-switch") < 0 || e.type === "touchend") {
-          xDiff = this.bTouchX - e.changedTouches[0].clientX;
-          yDiff = this.bTouchY - e.changedTouches[0].clientY;
-          if (Math.abs(xDiff) >= Math.abs(yDiff)) {
-            this.clickHandler(e);
-            this.rippleTouchHandler("mouseup");
-            e.preventDefault();
-          }
-        }
-      }
-    };
-    Switch2.prototype.formResetHandler = function() {
-      this.checked = this.initialSwitchCheckedValue;
-      this.element.checked = this.initialSwitchCheckedValue;
-    };
-    Switch2.prototype.toggle = function() {
-      this.clickHandler();
-    };
-    Switch2.prototype.wireEvents = function() {
-      var wrapper = this.getWrapper();
-      this.delegateMouseUpHandler = this.switchMouseUp.bind(this);
-      this.delegateKeyUpHandler = this.switchFocusHandler.bind(this);
-      EventHandler.add(wrapper, "click", this.clickHandler, this);
-      EventHandler.add(this.element, "focus", this.focusHandler, this);
-      EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
-      EventHandler.add(this.element, "mouseup", this.delegateMouseUpHandler, this);
-      EventHandler.add(this.element, "keyup", this.delegateKeyUpHandler, this);
-      EventHandler.add(wrapper, "mousedown mouseup", this.rippleHandler, this);
-      EventHandler.add(wrapper, "mouseleave", this.mouseLeaveHandler, this);
-      EventHandler.add(wrapper, "touchstart touchmove touchend", this.switchMouseUp, this);
-    };
-    Switch2.prototype.unWireEvents = function() {
-      var wrapper = this.getWrapper();
-      if (wrapper) {
-        EventHandler.remove(wrapper, "click", this.clickHandler);
-        EventHandler.remove(wrapper, "mousedown mouseup", this.rippleHandler);
-        EventHandler.remove(wrapper, "mouseleave", this.mouseLeaveHandler);
-        EventHandler.remove(wrapper, "touchstart touchmove touchend", this.switchMouseUp);
-      }
-      if (this.element) {
-        EventHandler.remove(this.element, "focus", this.focusHandler);
-        EventHandler.remove(this.element, "focusout", this.focusOutHandler);
-        EventHandler.remove(this.element, "mouseup", this.delegateMouseUpHandler);
-        EventHandler.remove(this.element, "keyup", this.delegateKeyUpHandler);
-      }
-    };
-    Switch2.prototype.click = function() {
-      this.element.click();
-    };
-    Switch2.prototype.focusIn = function() {
-      this.element.focus();
-    };
-    __decorate4([Event()], Switch2.prototype, "beforeChange", void 0);
-    __decorate4([Event()], Switch2.prototype, "change", void 0);
-    __decorate4([Event()], Switch2.prototype, "created", void 0);
-    __decorate4([Property(false)], Switch2.prototype, "checked", void 0);
-    __decorate4([Property("")], Switch2.prototype, "cssClass", void 0);
-    __decorate4([Property(false)], Switch2.prototype, "disabled", void 0);
-    __decorate4([Property("")], Switch2.prototype, "name", void 0);
-    __decorate4([Property("")], Switch2.prototype, "onLabel", void 0);
-    __decorate4([Property("")], Switch2.prototype, "offLabel", void 0);
-    __decorate4([Property("")], Switch2.prototype, "value", void 0);
-    __decorate4([Property({})], Switch2.prototype, "htmlAttributes", void 0);
-    Switch2 = __decorate4([NotifyPropertyChanges], Switch2);
-    return Switch2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/chips/chip-list.js
-var __extends6 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate5 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var classNames = {
-  chipSet: "e-chip-set",
-  chip: "e-chip",
-  avatar: "e-chip-avatar",
-  text: "e-chip-text",
-  icon: "e-chip-icon",
-  delete: "e-chip-delete",
-  deleteIcon: "e-dlt-btn",
-  multiSelection: "e-multi-selection",
-  singleSelection: "e-selection",
-  active: "e-active",
-  chipWrapper: "e-chip-avatar-wrap",
-  iconWrapper: "e-chip-icon-wrap",
-  focused: "e-focused",
-  disabled: "e-disabled",
-  rtl: "e-rtl",
-  template: "e-chip-template",
-  chipList: "e-chip-list",
-  customIcon: "e-icons",
-  chipDrag: "e-chip-drag",
-  dragAndDrop: "e-drag-and-drop",
-  dropRestricted: "e-error-treeview",
-  cloneChip: "e-clone-chip",
-  dragIndicator: "e-drag-indicator"
-};
-var ChipList = (
-  /** @class */
-  function(_super) {
-    __extends6(ChipList2, _super);
-    function ChipList2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.multiSelectedChip = [];
-      return _this;
-    }
-    ChipList_1 = ChipList2;
-    ChipList2.prototype.preRender = function() {
-    };
-    ChipList2.prototype.chipType = function() {
-      return this.chips && this.chips.length && this.chips.length > 0;
-    };
-    ChipList2.prototype.render = function() {
-      this.type = !isNullOrUndefined(this.chips) && this.chips.length ? "chipset" : this.text || this.element.innerText ? "chip" : "chipset";
-      this.setAttributes();
-      this.createChip();
-      this.setRtl();
-      this.select(this.selectedChips);
-      this.wireEvent(false);
-      this.rippleFunction = rippleEffect(this.element, {
-        selector: "." + classNames.chip
-      });
-      this.renderComplete();
-      this.dragCollection = [];
-      if (this.allowDragAndDrop) {
-        this.enableDraggingChips();
-      }
-    };
-    ChipList2.prototype.enableDraggingChips = function() {
-      var _this = this;
-      var clonedChipElement;
-      var chipElements = this.element.querySelectorAll("." + classNames.chip);
-      chipElements.forEach(function(chip, index) {
-        _this.dragObj = new Draggable(chip, {
-          preventDefault: false,
-          clone: true,
-          dragArea: _this.dragArea,
-          distance: 8,
-          helper: function() {
-            clonedChipElement = chip.cloneNode(true);
-            clonedChipElement.classList.add(classNames.cloneChip);
-            _this.element.appendChild(clonedChipElement);
-            return clonedChipElement;
-          },
-          dragStart: function(args) {
-            _this.dragIndicator = _this.createElement("div", {
-              className: classNames.dragIndicator
-            });
-            document.body.appendChild(_this.dragIndicator);
-            var chipData = _this.find(args.element);
-            var dragStartArgs = {
-              cancel: false,
-              event: args.event,
-              draggedItem: args.element,
-              draggedItemData: chipData,
-              dropTarget: null
-            };
-            _this.trigger("dragStart", dragStartArgs, function() {
-              if (isNullOrUndefined(dragStartArgs.cancel)) {
-                dragStartArgs.cancel = false;
-              }
-            });
-            if (!dragStartArgs.cancel) {
-              clonedChipElement.setAttribute("drag-indicator-index", index.toString());
-            } else {
-              _this.dragObj.intDestroy(args.event);
-            }
-          },
-          drag: function(args) {
-            var chipData = _this.find(args.element);
-            var draggingArgs = {
-              event: args.event,
-              draggedItem: args.element,
-              draggedItemData: chipData,
-              dropTarget: null
-            };
-            _this.trigger("dragging", draggingArgs);
-            var draggingIconEle = clonedChipElement.querySelector("." + classNames.chipDrag);
-            if (isNullOrUndefined(draggingIconEle)) {
-              draggingIconEle = _this.createElement("span", {
-                className: classNames.customIcon + " " + classNames.dragAndDrop + " " + classNames.chipDrag
-              });
-              clonedChipElement.prepend(draggingIconEle);
-            }
-            _this.allowExternalDragging(args, clonedChipElement, draggingIconEle);
-          },
-          dragStop: function(args) {
-            var chipData = _this.find(args.element);
-            var dragStopArgs = {
-              cancel: false,
-              event: args.event,
-              draggedItem: args.element,
-              draggedItemData: chipData,
-              dropTarget: args.target
-            };
-            _this.trigger("dragStop", dragStopArgs, function() {
-              if (isNullOrUndefined(dragStopArgs.cancel)) {
-                dragStopArgs.cancel = false;
-              }
-            });
-            if (!dragStopArgs.cancel) {
-              _this.allowExternalDrop(args, clonedChipElement);
-            }
-            if (!isNullOrUndefined(_this.dragIndicator)) {
-              remove(_this.dragIndicator);
-            }
-            if (!isNullOrUndefined(clonedChipElement)) {
-              clonedChipElement.remove();
-            }
-          }
-        });
-        if (_this.dragCollection.indexOf(_this.dragObj) === -1) {
-          _this.dragCollection.push(_this.dragObj);
-        }
-      });
-    };
-    ChipList2.prototype.checkInstance = function(args, context) {
-      var isInstanceMatched = !isNullOrUndefined(args.target.closest("." + classNames.chipList)) && args.target.closest("." + classNames.chipList).id !== context.element.id;
-      if (isInstanceMatched) {
-        this.updatedInstance = args.target.closest("." + classNames.chipList);
-      }
-      return isInstanceMatched;
-    };
-    ChipList2.prototype.setIcons = function(currentInstance, draggingIconEle, target, indicatorEle, outOfDragArea) {
-      var isTargetInside = currentInstance.element.contains(target);
-      var isDroppable = target.closest(".e-droppable");
-      if ((isTargetInside || isDroppable) && !outOfDragArea) {
-        draggingIconEle.classList.add(classNames.dragAndDrop);
-        draggingIconEle.classList.remove(classNames.dropRestricted);
-        if (isDroppable) {
-          indicatorEle.style.display = "none";
-        }
-      } else {
-        draggingIconEle.classList.remove(classNames.dragAndDrop);
-        draggingIconEle.classList.add(classNames.dropRestricted);
-        indicatorEle.style.display = "none";
-      }
-    };
-    ChipList2.prototype.allowExternalDragging = function(args, clonedChipElement, draggingIconEle) {
-      var currentInstance;
-      var closestChip = null;
-      var closestDistance = Infinity;
-      var newIndex = -1;
-      var outOfDragArea = false;
-      if (this.checkInstance(args, this)) {
-        this.dragIndicator.style.display = "none";
-        currentInstance = this.getCurrentInstance(args);
-        currentInstance.dragIndicator = this.dragIndicator;
-        if (!currentInstance.allowDragAndDrop) {
-          return;
-        }
-      } else {
-        currentInstance = this;
-      }
-      var indicatorEle = currentInstance.dragIndicator;
-      indicatorEle.style.display = "inline";
-      outOfDragArea = this.dragAreaCheck(this.dragArea, args.target, outOfDragArea, draggingIconEle, indicatorEle);
-      this.setIcons(currentInstance, draggingIconEle, args.target, indicatorEle, outOfDragArea);
-      currentInstance.element.appendChild(clonedChipElement);
-      var droppedRect = clonedChipElement.getBoundingClientRect();
-      var allChips = Array.from(currentInstance.element.querySelectorAll("." + classNames.chip));
-      allChips.forEach(function(chip, i) {
-        if (chip !== clonedChipElement) {
-          var rect_1 = chip.getBoundingClientRect();
-          var distance = Math.sqrt(Math.pow(droppedRect.left - rect_1.left, 2) + Math.pow(droppedRect.top - rect_1.top, 2));
-          if (distance < closestDistance) {
-            closestDistance = distance;
-            closestChip = chip;
-            newIndex = i;
-          }
-        }
-      });
-      if (newIndex === -1) {
-        newIndex = allChips.length;
-      }
-      var chipsDistance = this.getChipsDistance(currentInstance);
-      var cloneRect = clonedChipElement.getBoundingClientRect();
-      var rect;
-      if (closestChip || allChips.length > 0) {
-        var targetChip = closestChip || allChips[allChips.length - 1];
-        rect = targetChip.getBoundingClientRect();
-        indicatorEle.style.top = rect.top + window.scrollY + "px";
-        indicatorEle.style.left = currentInstance.enableRtl ? rect.right + chipsDistance + "px" : rect.left - chipsDistance + window.scrollX + "px";
-      }
-      if (currentInstance.enableRtl) {
-        if (cloneRect.left < rect.left - rect.width / 2 && cloneRect.top > rect.top) {
-          indicatorEle.style.left = rect.left - chipsDistance + window.scrollX + "px";
-        }
-      } else if (cloneRect.left > rect.left + rect.width / 2 && cloneRect.top > rect.top) {
-        indicatorEle.style.left = rect.left + rect.width + chipsDistance + window.scrollX + "px";
-      }
-    };
-    ChipList2.prototype.dragAreaCheck = function(dragArea, target, outOfDragArea, draggingIconEle, indicatorEle) {
-      if (isNullOrUndefined(dragArea)) {
-        return false;
-      }
-      var isString = typeof dragArea === "string";
-      var isHtmlElement = dragArea instanceof HTMLElement;
-      var dragAreaElement = isString ? document.querySelector(dragArea) : dragArea;
-      if (!isNullOrUndefined(dragAreaElement)) {
-        if ((isString || isHtmlElement) && !dragAreaElement.contains(target)) {
-          outOfDragArea = true;
-          indicatorEle.style.display = "none";
-          draggingIconEle.classList.add(classNames.dropRestricted);
-          draggingIconEle.classList.remove(classNames.dragAndDrop);
-        }
-      }
-      return outOfDragArea;
-    };
-    ChipList2.prototype.getChipsDistance = function(currentInstance) {
-      var constValue = 4;
-      if (currentInstance.chips.length <= 1) {
-        return constValue;
-      }
-      var constantDistance;
-      var firstChipClientRect = currentInstance.find(0).element.getBoundingClientRect();
-      var secondChipClientRect = currentInstance.find(1).element.getBoundingClientRect();
-      var firstChipLeft = firstChipClientRect.left;
-      if (currentInstance.enableRtl) {
-        var secondChipRight = secondChipClientRect.right;
-        constantDistance = firstChipLeft < secondChipRight ? constValue : (firstChipLeft - secondChipRight) / 2;
-        return constantDistance;
-      } else {
-        var firstChipWidth = firstChipClientRect.width;
-        var secondChipLeft = secondChipClientRect.left;
-        constantDistance = secondChipLeft < firstChipLeft + firstChipWidth ? constValue : (secondChipLeft - (firstChipLeft + firstChipWidth)) / 2;
-        return constantDistance;
-      }
-    };
-    ChipList2.prototype.getCurrentInstance = function(args) {
-      var chipContainer = args.target.closest("." + classNames.chipList);
-      if (!isNullOrUndefined(chipContainer) && !isNullOrUndefined(chipContainer.ej2_instances)) {
-        for (var i = 0; i < chipContainer.ej2_instances.length; i++) {
-          if (chipContainer.ej2_instances[parseInt(i.toString(), 10)] instanceof ChipList_1) {
-            return chipContainer.ej2_instances[i];
-          }
-        }
-      }
-      return null;
-    };
-    ChipList2.prototype.allowExternalDrop = function(args, clonedChipElement) {
-      var originalIndex = parseInt(clonedChipElement.getAttribute("drag-indicator-index"), 10);
-      var currentInstance;
-      var outOfDragArea = false;
-      var isInstanceChanged = false;
-      if (this.checkInstance(args, this)) {
-        isInstanceChanged = true;
-        currentInstance = this.getCurrentInstance(args);
-        if (!currentInstance.allowDragAndDrop) {
-          return;
-        }
-      } else {
-        currentInstance = this;
-      }
-      var indicatorEle = currentInstance.dragIndicator;
-      indicatorEle.style.display = "inline";
-      if (!currentInstance.element.contains(args.target)) {
-        return;
-      }
-      outOfDragArea = this.dragAreaCheck(this.dragArea, args.target, outOfDragArea, clonedChipElement.querySelector("." + classNames.chipDrag), indicatorEle);
-      if (outOfDragArea) {
-        return;
-      }
-      var indicatorRect = indicatorEle.getBoundingClientRect();
-      var allChips = Array.from(currentInstance.element.querySelectorAll("." + classNames.chip));
-      var newIndex = -1;
-      var topOffset = false;
-      var leftOffset = false;
-      var rightOffset = false;
-      for (var i = 0; i < allChips.length; i++) {
-        if (allChips[i] !== clonedChipElement) {
-          var chipRect = allChips[i].getBoundingClientRect();
-          topOffset = indicatorRect.top < chipRect.top + chipRect.height / 2;
-          leftOffset = indicatorRect.left < chipRect.left + chipRect.width / 2;
-          rightOffset = indicatorRect.left > chipRect.left + chipRect.width / 2;
-          if (!currentInstance.enableRtl && topOffset && leftOffset || currentInstance.enableRtl && topOffset && rightOffset) {
-            newIndex = i;
-            if (i > originalIndex && !isInstanceChanged) {
-              newIndex = i - 1;
-            }
-            break;
-          }
-        }
-      }
-      if (newIndex === -1) {
-        var nextChipIndex = void 0;
-        for (var i = 0; i < allChips.length; i++) {
-          var chipRect = allChips[i].getBoundingClientRect();
-          if (chipRect.top > indicatorRect.top || chipRect.top === indicatorRect.top && chipRect.left > indicatorRect.left) {
-            nextChipIndex = i;
-            break;
-          }
-        }
-        if (nextChipIndex !== allChips.length) {
-          newIndex = nextChipIndex;
-        } else {
-          newIndex = allChips.length;
-        }
-      }
-      var currentChipList = Array.from(this.chips);
-      if (isInstanceChanged) {
-        this.dropChip(currentChipList, originalIndex, currentInstance, newIndex, true);
-      } else if (newIndex !== originalIndex) {
-        this.dropChip(currentChipList, originalIndex, currentInstance, newIndex, false);
-      }
-    };
-    ChipList2.prototype.dropChip = function(currentChipList, originalIndex, currentInstance, newIndex, instanceChanged) {
-      var draggedChip = currentChipList.splice(originalIndex, 1)[0];
-      if (!instanceChanged) {
-        currentChipList.splice(newIndex, 0, draggedChip);
-        currentInstance.chips = currentChipList;
-      } else {
-        var newChips = Array.from(currentInstance.chips);
-        newChips.splice(newIndex, 0, draggedChip);
-        currentInstance.chips = newChips;
-      }
-      this.chips = currentChipList;
-      currentInstance.dataBind();
-      this.dataBind();
-      currentInstance.enableDraggingChips();
-    };
-    ChipList2.prototype.createChip = function() {
-      this.innerText = this.element.innerText && this.element.innerText.length !== 0 ? this.element.innerText.trim() : this.element.innerText;
-      this.element.innerHTML = "";
-      this.chipCreation(this.type === "chip" ? [this.innerText ? this.innerText : this.text] : this.chips);
-    };
-    ChipList2.prototype.setAttributes = function() {
-      if (this.type === "chip") {
-        if (this.enabled) {
-          this.element.tabIndex = 0;
-        }
-        this.element.setAttribute("role", "button");
-      } else {
-        this.element.classList.add(classNames.chipSet);
-        this.element.setAttribute("role", "listbox");
-        if (this.selection === "Multiple") {
-          this.element.classList.add(classNames.multiSelection);
-          this.element.setAttribute("aria-multiselectable", "true");
-        } else if (this.selection === "Single") {
-          this.element.classList.add(classNames.singleSelection);
-          this.element.setAttribute("aria-multiselectable", "false");
-        } else {
-          this.element.setAttribute("aria-multiselectable", "false");
-        }
-      }
-    };
-    ChipList2.prototype.setRtl = function() {
-      this.element.classList[this.enableRtl ? "add" : "remove"](classNames.rtl);
-    };
-    ChipList2.prototype.renderTemplates = function() {
-      if (this.isReact) {
-        this.renderReactTemplates();
-      }
-    };
-    ChipList2.prototype.templateParser = function(template) {
-      if (template) {
-        try {
-          if (typeof template !== "function" && document.querySelectorAll(template).length) {
-            return compile(document.querySelector(template).innerHTML.trim());
-          } else {
-            return compile(template);
-          }
-        } catch (error) {
-          return compile(template);
-        }
-      }
-      return void 0;
-    };
-    ChipList2.prototype.chipCreation = function(data) {
-      if (isNullOrUndefined(data)) {
-        return;
-      }
-      var chipListArray = [];
-      var attributeArray = [];
-      for (var i = 0; i < data.length; i++) {
-        var fieldsData = this.getFieldValues(data[i]);
-        var attributesValue = fieldsData.htmlAttributes;
-        attributeArray.push(attributesValue);
-        var chipArray = this.elementCreation(fieldsData);
-        var className = (classNames.chip + " " + (fieldsData.enabled ? " " : classNames.disabled) + " " + (fieldsData.avatarIconCss || fieldsData.avatarText ? classNames.chipWrapper : fieldsData.leadingIconCss ? classNames.iconWrapper : " ") + " " + fieldsData.cssClass).split(" ").filter(function(css) {
-          return css;
-        });
-        if (!this.chipType() || this.type === "chip") {
-          chipListArray = chipArray;
-          addClass([this.element], className);
-          this.element.setAttribute("aria-label", fieldsData.text);
-          if (fieldsData.value) {
-            this.element.setAttribute("data-value", fieldsData.value.toString());
-          }
-        } else {
-          var wrapper = this.createElement("DIV", {
-            className: className.join(" "),
-            attrs: {
-              tabIndex: "0",
-              role: "option",
-              "aria-label": fieldsData.text,
-              "aria-selected": "false"
-            }
-          });
-          if (this.enableDelete) {
-            wrapper.setAttribute("aria-keyshortcuts", "Press delete or backspace key to delete");
-          }
-          if (fieldsData.value) {
-            wrapper.setAttribute("data-value", fieldsData.value.toString());
-          }
-          if (fieldsData.enabled) {
-            wrapper.setAttribute("aria-disabled", "false");
-          } else {
-            wrapper.removeAttribute("tabindex");
-            wrapper.setAttribute("aria-disabled", "true");
-          }
-          if (!isNullOrUndefined(attributeArray[i])) {
-            if (attributeArray.length > i && Object.keys(attributeArray[i]).length) {
-              var htmlAttr = [];
-              htmlAttr = Object.keys(attributeArray[i]);
-              for (var j = 0; j < htmlAttr.length; j++) {
-                wrapper.setAttribute(htmlAttr[j], attributeArray[i][htmlAttr[j]]);
-              }
-            }
-          }
-          append(chipArray, wrapper);
-          chipListArray.push(wrapper);
-        }
-      }
-      append(chipListArray, this.element);
-    };
-    ChipList2.prototype.getFieldValues = function(data) {
-      var chipEnabled = !(this.enabled.toString() === "false");
-      var fields = {
-        text: typeof data === "object" ? data.text ? data.text.toString() : this.text.toString() : !this.chipType() ? this.innerText ? this.innerText : this.text.toString() : data.toString(),
-        cssClass: typeof data === "object" ? data.cssClass ? data.cssClass.toString() : this.cssClass.toString() : this.cssClass.toString(),
-        leadingIconCss: typeof data === "object" ? data.leadingIconCss ? data.leadingIconCss.toString() : this.leadingIconCss.toString() : this.leadingIconCss.toString(),
-        avatarIconCss: typeof data === "object" ? data.avatarIconCss ? data.avatarIconCss.toString() : this.avatarIconCss.toString() : this.avatarIconCss.toString(),
-        avatarText: typeof data === "object" ? data.avatarText ? data.avatarText.toString() : this.avatarText.toString() : this.avatarText.toString(),
-        trailingIconCss: typeof data === "object" ? data.trailingIconCss ? data.trailingIconCss.toString() : this.trailingIconCss.toString() : this.trailingIconCss.toString(),
-        enabled: typeof data === "object" ? data.enabled !== void 0 ? data.enabled.toString() === "false" ? false : true : chipEnabled : chipEnabled,
-        value: typeof data === "object" ? data.value ? data.value.toString() : null : null,
-        leadingIconUrl: typeof data === "object" ? data.leadingIconUrl ? data.leadingIconUrl.toString() : this.leadingIconUrl : this.leadingIconUrl,
-        trailingIconUrl: typeof data === "object" ? data.trailingIconUrl ? data.trailingIconUrl.toString() : this.trailingIconUrl : this.trailingIconUrl,
-        htmlAttributes: typeof data === "object" ? data.htmlAttributes ? data.htmlAttributes : this.htmlAttributes : this.htmlAttributes,
-        template: typeof data === "object" ? data.template ? data.template : null : null
-      };
-      return fields;
-    };
-    ChipList2.prototype.elementCreation = function(fields) {
-      var chipArray = [];
-      if (fields.avatarText || fields.avatarIconCss) {
-        var className = (classNames.avatar + " " + fields.avatarIconCss).trim();
-        var chipAvatarElement = this.createElement("span", {
-          className
-        });
-        chipAvatarElement.innerText = fields.avatarText;
-        chipArray.push(chipAvatarElement);
-      } else if (fields.leadingIconCss) {
-        var className = (classNames.icon + " " + fields.leadingIconCss).trim();
-        var chipIconElement = this.createElement("span", {
-          className
-        });
-        chipArray.push(chipIconElement);
-      } else if (fields.leadingIconUrl) {
-        var className = (classNames.avatar + " image-url").trim();
-        var chipIconElement = this.createElement("span", {
-          className
-        });
-        chipIconElement.style.backgroundImage = "url(" + fields.leadingIconUrl + ")";
-        chipArray.push(chipIconElement);
-      }
-      var chipTextElement = this.createElement("span", {
-        className: classNames.text
-      });
-      chipTextElement.innerText = fields.text;
-      chipArray.push(chipTextElement);
-      if (fields.template) {
-        var templateWrapper = this.createElement("div", {
-          className: classNames.template
-        });
-        var templateContent = this.templateParser(fields.template)(fields, this, "template", this.element.id + "_template", false);
-        append(templateContent, templateWrapper);
-        chipArray.push(templateWrapper);
-        this.renderTemplates();
-      }
-      if (fields.trailingIconCss || this.chipType() && this.enableDelete) {
-        var className = (classNames.delete + " " + (fields.trailingIconCss ? fields.trailingIconCss : classNames.deleteIcon)).trim();
-        var chipdeleteElement = this.createElement("span", {
-          className
-        });
-        chipArray.push(chipdeleteElement);
-      } else if (fields.trailingIconUrl) {
-        var className = "trailing-icon-url".trim();
-        var chipIconsElement = this.createElement("span", {
-          className
-        });
-        chipIconsElement.style.backgroundImage = "url(" + fields.trailingIconUrl + ")";
-        chipArray.push(chipIconsElement);
-      }
-      return chipArray;
-    };
-    ChipList2.prototype.find = function(fields) {
-      var chipData = {
-        text: "",
-        index: -1,
-        element: this.element,
-        data: ""
-      };
-      var chipElement = fields instanceof HTMLElement ? fields : this.element.querySelectorAll("." + classNames.chip)[fields];
-      if (chipElement && this.chipType()) {
-        chipData.index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chipElement);
-        var chip = this.chips[chipData.index];
-        if (typeof chip === "object" && chip !== null) {
-          var chipModel = chip;
-          if (chipModel.text !== void 0) {
-            chipData.text = chipModel.text.toString();
-          }
-        } else if (chip !== void 0) {
-          chipData.text = chip.toString();
-        }
-        chipData.data = chip;
-        chipData.element = chipElement;
-      }
-      return chipData;
-    };
-    ChipList2.prototype.add = function(chipsData) {
-      var _a;
-      if (this.type !== "chip") {
-        var fieldData = chipsData instanceof Array ? chipsData : [chipsData];
-        this.chips = (_a = [].slice.call(this.chips)).concat.apply(_a, fieldData);
-        this.chipCreation(fieldData);
-      }
-    };
-    ChipList2.prototype.select = function(fields, selectionType) {
-      this.onSelect(fields, false, selectionType);
-    };
-    ChipList2.prototype.multiSelection = function(newProp) {
-      var items = this.element.querySelectorAll("." + classNames.chip);
-      for (var j = 0; j < newProp.length; j++) {
-        if (typeof newProp[j] === "string") {
-          for (var k = 0; k < items.length; k++) {
-            if (newProp[j] !== k) {
-              if (newProp[j] === items[k].attributes[5].value) {
-                this.multiSelectedChip.push(k);
-                break;
-              }
-            }
-          }
-        } else {
-          this.multiSelectedChip.push(newProp[j]);
-        }
-      }
-    };
-    ChipList2.prototype.onSelect = function(fields, callFromProperty, selectionType) {
-      var index;
-      var chipNodes;
-      var chipValue = null;
-      if (this.chipType() && this.selection !== "None") {
-        if (callFromProperty) {
-          var chipElements = this.element.querySelectorAll("." + classNames.chip);
-          for (var i = 0; i < chipElements.length; i++) {
-            chipElements[i].setAttribute("aria-selected", "false");
-            chipElements[i].classList.remove(classNames.active);
-          }
-        }
-        var fieldData = fields instanceof Array ? fields : [fields];
-        for (var i = 0; i < fieldData.length; i++) {
-          var chipElement = fieldData[i] instanceof HTMLElement ? fieldData[i] : this.element.querySelectorAll("." + classNames.chip)[fieldData[i]];
-          if (selectionType !== "index") {
-            for (var j = 0; j < this.chips.length; j++) {
-              chipNodes = this.element.querySelectorAll("." + classNames.chip)[j];
-              var fieldsData = this.getFieldValues(this.chips[j]);
-              if (selectionType === "value") {
-                if (fieldsData.value !== null) {
-                  chipValue = chipNodes.dataset.value;
-                }
-              } else if (selectionType === "text") {
-                chipValue = chipNodes.innerText;
-              }
-              if (chipValue === fieldData[i].toString()) {
-                index = j;
-                chipElement = this.element.querySelectorAll("." + classNames.chip)[index];
-              }
-            }
-          }
-          if (chipElement instanceof HTMLElement) {
-            this.selectionHandler(chipElement);
-          }
-        }
-      }
-    };
-    ChipList2.prototype.remove = function(fields) {
-      var _this = this;
-      if (this.chipType()) {
-        var fieldData = fields instanceof Array ? fields : [fields];
-        var chipElements_1 = [];
-        var chipCollection_1 = this.element.querySelectorAll("." + classNames.chip);
-        fieldData.forEach(function(data) {
-          var chipElement = data instanceof HTMLElement ? data : chipCollection_1[data];
-          if (chipElement instanceof HTMLElement) {
-            chipElements_1.push(chipElement);
-          }
-        });
-        chipElements_1.forEach(function(element2) {
-          var chips = _this.element.querySelectorAll("." + classNames.chip);
-          var index = Array.prototype.slice.call(chips).indexOf(element2);
-          _this.deleteHandler(element2, index);
-        });
-      }
-    };
-    ChipList2.prototype.getSelectedChips = function() {
-      var selectedChips;
-      if (this.chipType() && this.selection !== "None") {
-        var selectedItems = {
-          texts: [],
-          Indexes: [],
-          data: [],
-          elements: []
-        };
-        var items = this.element.querySelectorAll("." + classNames.active);
-        for (var i = 0; i < items.length; i++) {
-          var chip = items[i];
-          selectedItems.elements.push(chip);
-          var index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chip);
-          selectedItems.Indexes.push(index);
-          selectedItems.data.push(this.chips[index]);
-          var text = typeof this.chips[index] === "object" ? this.chips[index].text ? this.chips[index].text : null : this.chips[index].toString();
-          selectedItems.texts.push(text);
-        }
-        var selectedItem = {
-          text: selectedItems.texts[0],
-          index: selectedItems.Indexes[0],
-          data: selectedItems.data[0],
-          element: selectedItems.elements[0]
-        };
-        selectedChips = !isNullOrUndefined(selectedItem.index) ? this.selection === "Multiple" ? selectedItems : selectedItem : void 0;
-      }
-      return selectedChips;
-    };
-    ChipList2.prototype.wireEvent = function(unWireEvent) {
-      if (!unWireEvent) {
-        EventHandler.add(this.element, "click", this.clickHandler, this);
-        EventHandler.add(this.element, "focusout", this.focusOutHandler, this);
-        EventHandler.add(this.element, "keydown", this.keyHandler, this);
-        EventHandler.add(this.element, "keyup", this.keyHandler, this);
-      } else {
-        EventHandler.remove(this.element, "click", this.clickHandler);
-        EventHandler.remove(this.element, "focusout", this.focusOutHandler);
-        EventHandler.remove(this.element, "keydown", this.keyHandler);
-        EventHandler.remove(this.element, "keyup", this.keyHandler);
-      }
-    };
-    ChipList2.prototype.keyHandler = function(e) {
-      if (e.target.classList.contains(classNames.chip)) {
-        if (e.type === "keydown") {
-          if (e.keyCode === 13 || e.keyCode === 32) {
-            this.clickHandler(e);
-          } else if ((e.keyCode === 46 || e.keyCode === 8) && this.enableDelete) {
-            this.clickHandler(e, true);
-          }
-        } else if (e.keyCode === 9) {
-          this.focusInHandler(e.target);
-        }
-      }
-    };
-    ChipList2.prototype.focusInHandler = function(chipWrapper) {
-      if (!chipWrapper.classList.contains(classNames.focused)) {
-        chipWrapper.classList.add(classNames.focused);
-      }
-    };
-    ChipList2.prototype.focusOutHandler = function(e) {
-      var chipWrapper = closest(e.target, "." + classNames.chip);
-      var focusedElement = !this.chipType() ? this.element.classList.contains(classNames.focused) ? this.element : null : this.element.querySelector("." + classNames.focused);
-      if (chipWrapper && focusedElement) {
-        focusedElement.classList.remove(classNames.focused);
-      }
-    };
-    ChipList2.prototype.clickHandler = function(e, del) {
-      var _this = this;
-      if (del === void 0) {
-        del = false;
-      }
-      var chipWrapper = closest(e.target, "." + classNames.chip);
-      if (chipWrapper) {
-        var chipDataArgs = void 0;
-        if (this.chipType()) {
-          chipDataArgs = this.find(chipWrapper);
-        } else {
-          var index = Array.prototype.slice.call(this.element.querySelectorAll("." + classNames.chip)).indexOf(chipWrapper);
-          chipDataArgs = {
-            text: this.innerText ? this.innerText : this.text,
-            element: chipWrapper,
-            data: this.text,
-            index
-          };
-        }
-        chipDataArgs.event = e;
-        chipDataArgs.cancel = false;
-        this.trigger("beforeClick", chipDataArgs, function(observedArgs) {
-          if (!observedArgs.cancel) {
-            _this.clickEventHandler(observedArgs.element, e, del);
-          }
-        });
-      }
-    };
-    ChipList2.prototype.clickEventHandler = function(chipWrapper, e, del) {
-      var _this = this;
-      if (this.chipType()) {
-        var chipData_1 = this.find(chipWrapper);
-        chipData_1.event = e;
-        var deleteElement = e.target.classList.contains(classNames.deleteIcon) ? e.target : del ? chipWrapper.querySelector("." + classNames.deleteIcon) : void 0;
-        if (deleteElement && this.enableDelete) {
-          chipData_1.cancel = false;
-          var deletedItemArgs = chipData_1;
-          this.trigger("delete", deletedItemArgs, function(observedArgs) {
-            if (!observedArgs.cancel) {
-              _this.deleteHandler(observedArgs.element, observedArgs.index);
-              _this.selectionHandler(chipWrapper);
-              chipData_1.selected = observedArgs.element.classList.contains(classNames.active);
-              var selectedItemArgs2 = chipData_1;
-              _this.trigger("click", selectedItemArgs2);
-              var chipElement = _this.element.querySelectorAll("." + classNames.chip)[observedArgs.index];
-              if (chipElement) {
-                chipElement.focus();
-                _this.focusInHandler(chipElement);
-              }
-            }
-          });
-        } else if (this.selection !== "None") {
-          this.selectionHandler(chipWrapper);
-          chipData_1.selected = chipWrapper.classList.contains(classNames.active);
-          var selectedItemArgs = chipData_1;
-          this.trigger("click", selectedItemArgs);
-        } else {
-          this.focusInHandler(chipWrapper);
-          var clickedItemArgs = chipData_1;
-          this.trigger("click", clickedItemArgs);
-        }
-      } else {
-        this.focusInHandler(chipWrapper);
-        var clickedItemArgs = {
-          text: this.innerText ? this.innerText : this.text,
-          element: chipWrapper,
-          data: this.text,
-          event: e
-        };
-        this.trigger("click", clickedItemArgs);
-      }
-    };
-    ChipList2.prototype.selectionHandler = function(chipWrapper) {
-      if (this.selection === "Single") {
-        var activeElement = this.element.querySelector("." + classNames.active);
-        if (activeElement && activeElement !== chipWrapper) {
-          activeElement.classList.remove(classNames.active);
-          activeElement.setAttribute("aria-selected", "false");
-        }
-        this.setProperties({
-          selectedChips: null
-        }, true);
-      } else {
-        this.setProperties({
-          selectedChips: []
-        }, true);
-      }
-      if (chipWrapper.classList.contains(classNames.active)) {
-        chipWrapper.classList.remove(classNames.active);
-        chipWrapper.setAttribute("aria-selected", "false");
-      } else {
-        chipWrapper.classList.add(classNames.active);
-        chipWrapper.setAttribute("aria-selected", "true");
-      }
-      this.updateSelectedChips();
-    };
-    ChipList2.prototype.updateSelectedChips = function() {
-      var chipListEle = this.element.querySelectorAll("." + classNames.chip);
-      var chipCollIndex = [];
-      var chipCollValue = [];
-      var chip = null;
-      var value = null;
-      for (var i = 0; i < chipListEle.length; i++) {
-        var selectedEle = this.element.querySelectorAll("." + classNames.chip)[i];
-        if (selectedEle.getAttribute("aria-selected") === "true") {
-          value = selectedEle.getAttribute("data-value");
-          if (this.selection === "Single" && selectedEle.classList.contains("e-active")) {
-            chip = value ? value : i;
-            break;
-          } else {
-            chip = value ? chipCollValue.push(value) : chipCollIndex.push(i);
-          }
-        }
-      }
-      this.setProperties({
-        selectedChips: this.selection === "Single" ? chip : value ? chipCollValue : chipCollIndex
-      }, true);
-    };
-    ChipList2.prototype.deleteHandler = function(chipWrapper, index) {
-      var deletedChipData = this.find(chipWrapper);
-      this.chips.splice(index, 1);
-      this.setProperties({
-        chips: this.chips
-      }, true);
-      detach(chipWrapper);
-      this.trigger("deleted", deletedChipData);
-    };
-    ChipList2.prototype.getSelectedChipIndex = function() {
-      var chips = this.element.querySelectorAll("." + classNames.chip);
-      var indexes = [];
-      for (var i = 0; i < chips.length; i++) {
-        if (chips[i].classList.contains(classNames.active)) {
-          indexes.push(i);
-        }
-      }
-      return indexes;
-    };
-    ChipList2.prototype.destroy = function() {
-      for (var i = 0; i < this.dragCollection.length; i++) {
-        this.dragCollection[i].destroy();
-      }
-      this.dragCollection = [];
-      this.clearTemplate();
-      removeClass([this.element], [classNames.chipSet, classNames.chip, classNames.rtl, classNames.multiSelection, classNames.singleSelection, classNames.disabled, classNames.chipWrapper, classNames.iconWrapper, classNames.active, classNames.focused].concat(this.cssClass ? this.cssClass.toString().split(" ").filter(function(css) {
-        return css;
-      }) : []));
-      this.removeMultipleAttributes(["tabindex", "role", "aria-label", "aria-multiselectable"], this.element);
-      this.wireEvent(true);
-      this.rippleFunction();
-      _super.prototype.destroy.call(this);
-      this.element.innerHTML = "";
-      this.element.innerText = this.innerText;
-    };
-    ChipList2.prototype.removeMultipleAttributes = function(attributes2, element2) {
-      attributes2.forEach(function(attr) {
-        element2.removeAttribute(attr);
-      });
-    };
-    ChipList2.prototype.getPersistData = function() {
-      return this.addOnPersist([]);
-    };
-    ChipList2.prototype.getModuleName = function() {
-      return "chip-list";
-    };
-    ChipList2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        var indexes = void 0;
-        switch (prop) {
-          case "chips":
-          case "text":
-          case "avatarText":
-          case "avatarIconCss":
-          case "leadingIconCss":
-          case "trailingIconCss":
-          case "enableDelete":
-          case "enabled":
-            this.refresh();
-            break;
-          case "selection":
-            indexes = this.getSelectedChipIndex();
-            if (newProp.selection === "Single") {
-              var chipValue = null;
-              if (indexes && typeof indexes === "number") {
-                chipValue = indexes;
-              } else if (indexes && Array.isArray(indexes)) {
-                chipValue = indexes.length > 0 ? indexes[indexes.length - 1] : null;
-              }
-              this.setProperties({
-                selectedChips: chipValue
-              }, true);
-            } else if (newProp.selection === "Multiple") {
-              var chipsValue = [];
-              if (Array.isArray(indexes)) {
-                chipsValue = indexes;
-              } else {
-                chipsValue = [indexes];
-              }
-              this.setProperties({
-                selectedChips: chipsValue
-              }, true);
-            }
-            this.refresh();
-            break;
-          case "cssClass":
-            if (!this.chipType()) {
-              removeClass([this.element], oldProp.cssClass.toString().split(" ").filter(function(css) {
-                return css;
-              }));
-              addClass([this.element], newProp.cssClass.toString().split(" ").filter(function(css) {
-                return css;
-              }));
-            } else {
-              this.refresh();
-            }
-            break;
-          case "selectedChips":
-            removeClass(this.element.querySelectorAll(".e-active"), "e-active");
-            if (this.selection === "Multiple") {
-              this.multiSelectedChip = [];
-              var isTextValue = false;
-              var newSelectedChips = [];
-              var items = this.element.querySelectorAll("." + classNames.chip);
-              var selectedChips = Array.isArray(newProp.selectedChips) ? newProp.selectedChips : isNullOrUndefined(newProp.selectedChips) ? [] : [newProp.selectedChips];
-              for (var i = 0; i < selectedChips.length; i++) {
-                var value = selectedChips[i];
-                for (var k = 0; k < items.length; k++) {
-                  var attrVal = items[k].attributes[5].value;
-                  if (attrVal === String(value)) {
-                    isTextValue = true;
-                  }
-                }
-              }
-              if (!isTextValue) {
-                for (var i = 0; i < selectedChips.length; i++) {
-                  var value = selectedChips[i];
-                  for (var k = 0; k < items.length; k++) {
-                    if (k === parseInt(String(value), 10)) {
-                      newSelectedChips.push(k);
-                    }
-                  }
-                }
-                this.multiSelection(newSelectedChips);
-              } else {
-                this.multiSelection(newProp.selectedChips);
-              }
-              this.onSelect(this.multiSelectedChip, true);
-              this.updateSelectedChips();
-            } else {
-              this.onSelect(newProp.selectedChips, true);
-            }
-            break;
-          case "enableRtl":
-            this.setRtl();
-            break;
-          case "allowDragAndDrop":
-            for (var i = 0; i < this.dragCollection.length; i++) {
-              this.dragCollection[i].destroy();
-            }
-            this.dragCollection = [];
-            if (this.allowDragAndDrop) {
-              this.enableDraggingChips();
-            }
-            break;
-          case "dragArea":
-            if (this.allowDragAndDrop) {
-              for (var i = 0; i < this.dragCollection.length; i++) {
-                this.dragCollection[i].dragArea = this.dragArea;
-              }
-            }
-            break;
-        }
-      }
-    };
-    var ChipList_1;
-    __decorate5([Property([])], ChipList2.prototype, "chips", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "text", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "avatarText", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "avatarIconCss", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "htmlAttributes", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "leadingIconCss", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "trailingIconCss", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "leadingIconUrl", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "trailingIconUrl", void 0);
-    __decorate5([Property("")], ChipList2.prototype, "cssClass", void 0);
-    __decorate5([Property(true)], ChipList2.prototype, "enabled", void 0);
-    __decorate5([Property([])], ChipList2.prototype, "selectedChips", void 0);
-    __decorate5([Property("None")], ChipList2.prototype, "selection", void 0);
-    __decorate5([Property(false)], ChipList2.prototype, "enableDelete", void 0);
-    __decorate5([Property(false)], ChipList2.prototype, "allowDragAndDrop", void 0);
-    __decorate5([Property(null)], ChipList2.prototype, "dragArea", void 0);
-    __decorate5([Event()], ChipList2.prototype, "created", void 0);
-    __decorate5([Event()], ChipList2.prototype, "click", void 0);
-    __decorate5([Event()], ChipList2.prototype, "beforeClick", void 0);
-    __decorate5([Event()], ChipList2.prototype, "delete", void 0);
-    __decorate5([Event()], ChipList2.prototype, "deleted", void 0);
-    __decorate5([Event()], ChipList2.prototype, "dragStart", void 0);
-    __decorate5([Event()], ChipList2.prototype, "dragging", void 0);
-    __decorate5([Event()], ChipList2.prototype, "dragStop", void 0);
-    ChipList2 = ChipList_1 = __decorate5([NotifyPropertyChanges], ChipList2);
-    return ChipList2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/floating-action-button/floating-action-button.js
-var __extends7 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate6 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var FABHIDDEN = "e-fab-hidden";
-var FIXEDFAB = "e-fab-fixed";
-var FABTOP = "e-fab-top";
-var FABBOTTOM = "e-fab-bottom";
-var FABRIGHT = "e-fab-right";
-var FABLEFT = "e-fab-left";
-var FABMIDDLE = "e-fab-middle";
-var FABCENTER = "e-fab-center";
-var FabPosition;
-(function(FabPosition2) {
-  FabPosition2["TopLeft"] = "TopLeft";
-  FabPosition2["TopCenter"] = "TopCenter";
-  FabPosition2["TopRight"] = "TopRight";
-  FabPosition2["MiddleLeft"] = "MiddleLeft";
-  FabPosition2["MiddleCenter"] = "MiddleCenter";
-  FabPosition2["MiddleRight"] = "MiddleRight";
-  FabPosition2["BottomLeft"] = "BottomLeft";
-  FabPosition2["BottomCenter"] = "BottomCenter";
-  FabPosition2["BottomRight"] = "BottomRight";
-})(FabPosition || (FabPosition = {}));
-var Fab = (
-  /** @class */
-  function(_super) {
-    __extends7(Fab2, _super);
-    function Fab2(options, element2) {
-      return _super.call(this, options, element2) || this;
-    }
-    Fab2.prototype.render = function() {
-      _super.prototype.render.call(this);
-      this.initializeFab();
-    };
-    Fab2.prototype.preRender = function() {
-      _super.prototype.preRender.call(this);
-      if (!this.element.id) {
-        this.element.id = getUniqueID("e-" + this.getModuleName());
-      }
-    };
-    Fab2.prototype.getPersistData = function() {
-      _super.prototype.getPersistData.call(this);
-      return this.addOnPersist([]);
-    };
-    Fab2.prototype.getModuleName = function() {
-      return "fab";
-    };
-    Fab2.prototype.initializeFab = function() {
-      this.element.classList.add("e-" + _super.prototype.getModuleName.call(this));
-      this.checkTarget();
-      this.setPosition();
-      this.setVisibility();
-    };
-    Fab2.prototype.checkTarget = function() {
-      this.isFixed = true;
-      if (this.target) {
-        this.targetEle = typeof this.target === "string" ? select(this.target) : this.target;
-        if (this.targetEle) {
-          this.isFixed = false;
-          this.targetEle.appendChild(this.element);
-        }
-      }
-      this.element.classList[this.isFixed ? "add" : "remove"](FIXEDFAB);
-    };
-    Fab2.prototype.setVisibility = function() {
-      this.element.classList[this.visible ? "remove" : "add"](FABHIDDEN);
-    };
-    Fab2.prototype.setPosition = function() {
-      this.element.classList.add(["BottomLeft", "BottomCenter", "BottomRight"].indexOf(this.position) !== -1 ? FABBOTTOM : FABTOP);
-      var isRight = ["TopRight", "MiddleRight", "BottomRight"].indexOf(this.position) !== -1;
-      this.element.classList.add(!(this.enableRtl || isRight) || this.enableRtl && isRight ? FABLEFT : FABRIGHT);
-      if (["MiddleLeft", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.element.classList.add(FABMIDDLE);
-      }
-      if (["TopCenter", "BottomCenter", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.element.classList.add(FABCENTER);
-      }
-    };
-    Fab2.prototype.clearPosition = function() {
-      this.element.classList.remove(FABTOP, FABBOTTOM, FABMIDDLE);
-      this.element.classList.remove(FABRIGHT, FABLEFT, FABCENTER);
-    };
-    Fab2.prototype.refreshPosition = function() {
-    };
-    Fab2.prototype.destroy = function() {
-      _super.prototype.destroy.call(this);
-      this.element.classList.remove("e-" + _super.prototype.getModuleName.call(this), FIXEDFAB);
-      this.clearPosition();
-    };
-    Fab2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      _super.prototype.onPropertyChanged.call(this, newProp, oldProp);
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "enableRtl":
-          case "position":
-            this.clearPosition();
-            this.setPosition();
-            break;
-          case "visible":
-            this.setVisibility();
-            break;
-          case "target":
-            this.checkTarget();
-            this.setPosition();
-            break;
-          /* REF - 861739 */
-          case "currencyCode":
-            this.refresh();
-            break;
-        }
-      }
-    };
-    __decorate6([Property("BottomRight")], Fab2.prototype, "position", void 0);
-    __decorate6([Property("")], Fab2.prototype, "target", void 0);
-    __decorate6([Property(true)], Fab2.prototype, "visible", void 0);
-    __decorate6([Property(true)], Fab2.prototype, "isPrimary", void 0);
-    Fab2 = __decorate6([NotifyPropertyChanges], Fab2);
-    return Fab2;
-  }(Button)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/speed-dial/speed-dial.js
-var __extends8 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate7 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var topPosition = ["TopLeft", "TopCenter", "TopRight"];
-var bottomPosition = ["BottomLeft", "BottomCenter", "BottomRight"];
-var leftPosition = ["TopLeft", "MiddleLeft", "BottomLeft"];
-var rightPosition = ["TopRight", "MiddleRight", "BottomRight"];
-var SDHIDDEN = "e-speeddial-hidden";
-var FIXEDSD = "e-speeddial-fixed";
-var SPEEDDIAL = "e-speeddial";
-var RTLCLASS = "e-rtl";
-var HOVERSD = "e-speeddial-hover-open";
-var RADIALSD = "e-speeddial-radial";
-var LINEARSD = "e-speeddial-linear";
-var TEMPLATESD = "e-speeddial-template";
-var SDTEMPLATECONTAINER = "e-speeddial-template-container";
-var SDOVERLAY = "e-speeddial-overlay";
-var SDPOPUP = "e-speeddial-popup";
-var SDUL = "e-speeddial-ul";
-var SDLI = "e-speeddial-li";
-var SDACTIVELI = "e-speeddial-li-active";
-var SDLIICON = "e-speeddial-li-icon";
-var SDLITEXT = "e-speeddial-li-text";
-var SDLITEXTONLY = "e-speeddial-text-li";
-var DISABLED3 = "e-disabled";
-var SDVERTICALBOTTOM = "e-speeddial-vert-bottom";
-var SDVERTICALRIGHT = "e-speeddial-vert-right";
-var SDHORIZONTALTOP = "e-speeddial-horz-top";
-var SDHORIZONTALLEFT = "e-speeddial-horz-left";
-var SDHORIZONTALRIGHT = "e-speeddial-horz-right";
-var SDOVERFLOW = "e-speeddial-overflow";
-var SDVERTOVERFLOW = "e-speeddial-vert-overflow";
-var SDHORZOVERFLOW = "e-speeddial-horz-overflow";
-var SDTOP = "e-speeddial-top";
-var SDBOTTOM = "e-speeddial-bottom";
-var SDRIGHT = "e-speeddial-right";
-var SDLEFT = "e-speeddial-left";
-var SDMIDDLE = "e-speeddial-middle";
-var SDCENTER = "e-speeddial-center";
-var SDTOPLEFT = "e-speeddial-top-left";
-var SDBOTTOMRIGHT = "e-speeddial-bottom-right";
-var SDTOPRIGHT = "e-speeddial-top-right";
-var SDBOTTOMLEFT = "e-speeddial-bottom-left";
-var SDVERTDIST = "--speeddialVertDist";
-var SDHORZDIST = "--speeddialHorzDist";
-var SDRADICALANGLE = "--speeddialRadialAngle";
-var SDRADICALOFFSET = "--speeddialRadialOffset";
-var SDRADICALMINHEIGHT = "--speeddialRadialMinHeight";
-var SDRADICALMINWIDTH = "--speeddialRadialMinWidth";
-var SDOVERFLOWLIMIT = "--speeddialOverflowLimit";
-var SDRADICALHORZDIST = "--speeddialRadialHorzDist";
-var SpeedDialMode;
-(function(SpeedDialMode2) {
-  SpeedDialMode2["Linear"] = "Linear";
-  SpeedDialMode2["Radial"] = "Radial";
-})(SpeedDialMode || (SpeedDialMode = {}));
-var LinearDirection;
-(function(LinearDirection2) {
-  LinearDirection2["Up"] = "Up";
-  LinearDirection2["Down"] = "Down";
-  LinearDirection2["Right"] = "Right";
-  LinearDirection2["Left"] = "Left";
-  LinearDirection2["Auto"] = "Auto";
-})(LinearDirection || (LinearDirection = {}));
-var RadialDirection;
-(function(RadialDirection2) {
-  RadialDirection2["Clockwise"] = "Clockwise";
-  RadialDirection2["AntiClockwise"] = "AntiClockwise";
-  RadialDirection2["Auto"] = "Auto";
-})(RadialDirection || (RadialDirection = {}));
-var SpeedDialAnimationEffect;
-(function(SpeedDialAnimationEffect2) {
-  SpeedDialAnimationEffect2["Fade"] = "Fade";
-  SpeedDialAnimationEffect2["FadeZoom"] = "FadeZoom";
-  SpeedDialAnimationEffect2["FlipLeftDown"] = "FlipLeftDown";
-  SpeedDialAnimationEffect2["FlipLeftUp"] = "FlipLeftUp";
-  SpeedDialAnimationEffect2["FlipRightDown"] = "FlipRightDown";
-  SpeedDialAnimationEffect2["FlipRightUp"] = "FlipRightUp";
-  SpeedDialAnimationEffect2["FlipXDown"] = "FlipXDown";
-  SpeedDialAnimationEffect2["FlipXUp"] = "FlipXUp";
-  SpeedDialAnimationEffect2["FlipYLeft"] = "FlipYLeft";
-  SpeedDialAnimationEffect2["FlipYRight"] = "FlipYRight";
-  SpeedDialAnimationEffect2["SlideBottom"] = "SlideBottom";
-  SpeedDialAnimationEffect2["SlideLeft"] = "SlideLeft";
-  SpeedDialAnimationEffect2["SlideRight"] = "SlideRight";
-  SpeedDialAnimationEffect2["SlideTop"] = "SlideTop";
-  SpeedDialAnimationEffect2["Zoom"] = "Zoom";
-  SpeedDialAnimationEffect2["None"] = "None";
-})(SpeedDialAnimationEffect || (SpeedDialAnimationEffect = {}));
-var SpeedDialAnimationSettings = (
-  /** @class */
-  function(_super) {
-    __extends8(SpeedDialAnimationSettings2, _super);
-    function SpeedDialAnimationSettings2() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate7([Property("Fade")], SpeedDialAnimationSettings2.prototype, "effect", void 0);
-    __decorate7([Property(400)], SpeedDialAnimationSettings2.prototype, "duration", void 0);
-    __decorate7([Property(0)], SpeedDialAnimationSettings2.prototype, "delay", void 0);
-    return SpeedDialAnimationSettings2;
-  }(ChildProperty)
-);
-var RadialSettings = (
-  /** @class */
-  function(_super) {
-    __extends8(RadialSettings2, _super);
-    function RadialSettings2() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate7([Property("Auto")], RadialSettings2.prototype, "direction", void 0);
-    __decorate7([Property(-1)], RadialSettings2.prototype, "endAngle", void 0);
-    __decorate7([Property("100px")], RadialSettings2.prototype, "offset", void 0);
-    __decorate7([Property(-1)], RadialSettings2.prototype, "startAngle", void 0);
-    return RadialSettings2;
-  }(ChildProperty)
-);
-var SpeedDialItem = (
-  /** @class */
-  function(_super) {
-    __extends8(SpeedDialItem2, _super);
-    function SpeedDialItem2() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate7([Property("")], SpeedDialItem2.prototype, "iconCss", void 0);
-    __decorate7([Property("")], SpeedDialItem2.prototype, "id", void 0);
-    __decorate7([Property("")], SpeedDialItem2.prototype, "text", void 0);
-    __decorate7([Property("")], SpeedDialItem2.prototype, "title", void 0);
-    __decorate7([Property(false)], SpeedDialItem2.prototype, "disabled", void 0);
-    return SpeedDialItem2;
-  }(ChildProperty)
-);
-var SpeedDial = (
-  /** @class */
-  function(_super) {
-    __extends8(SpeedDial2, _super);
-    function SpeedDial2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.isMenuOpen = false;
-      _this.isClock = true;
-      _this.isVertical = true;
-      _this.isControl = false;
-      _this.focusedIndex = -1;
-      return _this;
-    }
-    SpeedDial2.prototype.render = function() {
-      this.initialize();
-    };
-    SpeedDial2.prototype.preRender = function() {
-      this.keyConfigs = {
-        space: "space",
-        enter: "enter",
-        end: "end",
-        home: "home",
-        moveDown: "downarrow",
-        moveLeft: "leftarrow",
-        moveRight: "rightarrow",
-        moveUp: "uparrow",
-        esc: "escape"
-      };
-      this.validateDirection();
-    };
-    SpeedDial2.prototype.getPersistData = function() {
-      return this.addOnPersist([]);
-    };
-    SpeedDial2.prototype.getModuleName = function() {
-      return "speed-dial";
-    };
-    SpeedDial2.prototype.initialize = function() {
-      if (!this.element.id) {
-        this.element.id = getUniqueID("e-" + this.getModuleName());
-      }
-      this.fab = new Fab({
-        content: this.content,
-        cssClass: this.cssClass ? SPEEDDIAL + " " + this.cssClass : SPEEDDIAL,
-        disabled: this.disabled,
-        enablePersistence: this.enablePersistence,
-        enableRtl: this.enableRtl,
-        iconCss: this.openIconCss,
-        iconPosition: this.iconPosition,
-        position: this.position,
-        target: this.target,
-        visible: this.visible,
-        isPrimary: this.isPrimary
-      });
-      this.fab.appendTo(this.element);
-      if (this.items.length > 0 || this.popupTemplate) {
-        this.createPopup();
-      }
-      this.wireEvents();
-    };
-    SpeedDial2.prototype.wireEvents = function() {
-      EventHandler.add(window, "resize", this.resizeHandler, this);
-      EventHandler.add(document.body, "click", this.bodyClickHandler, this);
-      if (this.opensOnHover) {
-        this.wireFabHover();
-      } else {
-        this.wireFabClick();
-      }
-    };
-    SpeedDial2.prototype.wirePopupEvents = function() {
-      this.removeRippleEffect = rippleEffect(this.popupEle, {
-        selector: "." + SDLIICON
-      });
-      this.keyboardModule = new KeyboardEvents(this.element, {
-        keyAction: this.keyActionHandler.bind(this),
-        keyConfigs: this.keyConfigs,
-        eventName: "keydown"
-      });
-      this.popupKeyboardModule = new KeyboardEvents(this.popupEle, {
-        keyAction: this.popupKeyActionHandler.bind(this),
-        keyConfigs: {
-          esc: "escape"
-        },
-        eventName: "keydown"
-      });
-      this.documentKeyboardModule = new KeyboardEvents(document.body, {
-        keyAction: this.popupKeyActionHandler.bind(this),
-        keyConfigs: {
-          enter: "enter",
-          space: "space"
-        },
-        eventName: "keydown"
-      });
-      EventHandler.add(this.popupEle, "click", this.popupClick, this);
-      EventHandler.add(this.popupEle, "mouseleave", this.popupMouseLeaveHandle, this);
-    };
-    SpeedDial2.prototype.wireFabClick = function() {
-      EventHandler.add(this.fab.element, "click", this.fabClick, this);
-    };
-    SpeedDial2.prototype.wireFabHover = function() {
-      this.popupEle.classList.add(HOVERSD);
-      EventHandler.add(this.fab.element, "mouseover", this.mouseOverHandle, this);
-      EventHandler.add(this.element, "mouseleave", this.mouseLeaveHandle, this);
-    };
-    SpeedDial2.prototype.createPopup = function() {
-      var className = SDPOPUP + " " + SDHIDDEN;
-      className = this.enableRtl ? className + " " + RTLCLASS : className;
-      className = this.cssClass ? className + " " + this.cssClass : className;
-      this.popupEle = this.createElement("div", {
-        className,
-        id: this.element.id + "_popup"
-      });
-      this.element.insertAdjacentElement("afterend", this.popupEle);
-      attributes(this.element, {
-        "aria-expanded": "false",
-        "aria-haspopup": "true",
-        "aria-controls": this.popupEle.id
-      });
-      this.setPopupContent();
-      if (this.modal) {
-        this.createOverlay();
-      }
-      this.checkTarget();
-      this.setPositionProps();
-      this.wirePopupEvents();
-    };
-    SpeedDial2.prototype.createOverlay = function() {
-      this.overlayEle = this.createElement("div", {
-        id: this.element.id + "_overlay",
-        className: (SDOVERLAY + (this.isMenuOpen ? "" : " " + SDHIDDEN) + " " + this.cssClass).trim()
-      });
-      this.element.insertAdjacentElement("beforebegin", this.overlayEle);
-    };
-    SpeedDial2.prototype.popupClick = function() {
-      this.isControl = true;
-    };
-    SpeedDial2.prototype.bodyClickHandler = function(e) {
-      if (this.isControl) {
-        this.isControl = false;
-        return;
-      }
-      if (this.isMenuOpen) {
-        this.hidePopupEle(e);
-      }
-    };
-    SpeedDial2.prototype.fabClick = function(e) {
-      this.isControl = true;
-      if (this.isMenuOpen) {
-        this.hidePopupEle(e);
-      } else {
-        this.showPopupEle(e);
-      }
-    };
-    SpeedDial2.prototype.setPopupContent = function() {
-      this.popupEle.classList.remove(RADIALSD, LINEARSD, TEMPLATESD);
-      if (!this.popupTemplate) {
-        this.popupEle.classList.add(this.mode === "Radial" ? RADIALSD : LINEARSD);
-        this.createUl();
-        this.createItems();
-      } else {
-        this.popupEle.classList.add(TEMPLATESD);
-        this.appendTemplate();
-      }
-      this.renderReactTemplates();
-    };
-    SpeedDial2.prototype.appendTemplate = function() {
-      var templateContainer = this.createElement("div", {
-        className: SDTEMPLATECONTAINER
-      });
-      append([templateContainer], this.popupEle);
-      var templateFunction = this.getTemplateString(this.popupTemplate);
-      append(templateFunction({}, this, "fabPopupTemplate", this.element.id + "popupTemplate", this.isStringTemplate), templateContainer);
-    };
-    SpeedDial2.prototype.getTemplateString = function(template) {
-      var stringContent = "";
-      try {
-        var tempEle = select(template);
-        if (typeof template !== "function" && tempEle) {
-          stringContent = tempEle.tagName === "SCRIPT" ? tempEle.innerHTML : tempEle.outerHTML;
-        } else {
-          stringContent = template;
-        }
-      } catch (e) {
-        stringContent = template;
-      }
-      return compile(stringContent);
-    };
-    SpeedDial2.prototype.updatePopupTemplate = function() {
-      if (this.popupEle) {
-        if (this.popupEle.querySelector("." + SDLI)) {
-          this.clearItems();
-          this.popupEle.classList.remove(RADIALSD, LINEARSD);
-          this.popupEle.classList.add(TEMPLATESD);
-        }
-        while (this.popupEle.firstElementChild) {
-          remove(this.popupEle.firstElementChild);
-        }
-        this.setPopupContent();
-        this.updatePositionProperties();
-      } else {
-        this.createPopup();
-      }
-    };
-    SpeedDial2.prototype.createUl = function() {
-      var popupUlEle = this.createElement("ul", {
-        className: SDUL,
-        id: this.element.id + "_ul",
-        attrs: {
-          "role": "menu"
-        }
-      });
-      this.popupEle.appendChild(popupUlEle);
-    };
-    SpeedDial2.prototype.createItems = function() {
-      var _this = this;
-      this.focusedIndex = -1;
-      var ul = this.popupEle.querySelector("." + SDUL);
-      var _loop_1 = function(index2) {
-        var item = this_1.items[parseInt(index2.toString(), 10)];
-        var li = this_1.createElement("li", {
-          className: SDLI + " " + SDHIDDEN,
-          id: item.id ? item.id : this_1.element.id + "_li_" + index2,
-          attrs: {
-            "role": "menuitem"
-          }
-        });
-        if (item.text) {
-          li.setAttribute("aria-label", item.text);
-        }
-        if (this_1.itemTemplate) {
-          var templateFunction = this_1.getTemplateString(this_1.itemTemplate);
-          append(templateFunction(item, this_1, "fabItemTemplate", this_1.element.id + "itemTemplate", this_1.isStringTemplate), li);
-        } else {
-          if (item.iconCss) {
-            var iconSpan = this_1.createElement("span", {
-              className: SDLIICON + " " + item.iconCss
-            });
-            li.appendChild(iconSpan);
-          }
-          if (item.text) {
-            var textSpan = this_1.createElement("span", {
-              className: SDLITEXT
-            });
-            textSpan.innerText = item.text;
-            li.appendChild(textSpan);
-            if (!item.iconCss) {
-              li.classList.add(SDLITEXTONLY);
-            }
-          }
-        }
-        if (item.disabled) {
-          li.classList.add(DISABLED3);
-          li.setAttribute("aria-disabled", "true");
-        } else {
-          EventHandler.add(li, "click", function(e) {
-            return _this.triggerItemClick(e, item);
-          }, this_1);
-        }
-        if (item.title) {
-          li.setAttribute("title", item.title);
-        }
-        var eventArgs = {
-          element: li,
-          item
-        };
-        this_1.trigger("beforeItemRender", eventArgs, function(args) {
-          ul.appendChild(args.element);
-        });
-      };
-      var this_1 = this;
-      for (var index = 0; index < this.items.length; index++) {
-        _loop_1(index);
-      }
-    };
-    SpeedDial2.prototype.setRTL = function() {
-      this.popupEle.classList[this.enableRtl ? "add" : "remove"](RTLCLASS);
-      this.clearHorizontalPosition();
-      if (!(this.popupTemplate || this.mode === "Radial")) {
-        this.setLinearHorizontalPosition();
-      } else {
-        if (!this.popupTemplate && this.mode === "Radial") {
-          this.setRadialPosition();
-        }
-        this.setHorizontalPosition();
-      }
-    };
-    SpeedDial2.prototype.checkTarget = function() {
-      this.isFixed = true;
-      if (this.target) {
-        this.targetEle = typeof this.target === "string" ? select(this.target) : this.target;
-        if (this.targetEle) {
-          this.targetEle.appendChild(this.element);
-          this.isFixed = false;
-        }
-      }
-      if (this.isFixed) {
-        if (this.popupEle) {
-          this.popupEle.classList.add(FIXEDSD);
-        }
-        if (this.overlayEle) {
-          this.overlayEle.classList.add(FIXEDSD);
-        }
-      } else {
-        if (this.popupEle) {
-          this.popupEle.classList.remove(FIXEDSD);
-        }
-        if (this.overlayEle) {
-          this.overlayEle.classList.remove(FIXEDSD);
-        }
-      }
-    };
-    SpeedDial2.prototype.setVisibility = function(val) {
-      this.setProperties({
-        visible: val
-      }, true);
-      this.fab.setProperties({
-        visible: val
-      });
-    };
-    SpeedDial2.prototype.popupMouseLeaveHandle = function(e) {
-      var target = e.relatedTarget;
-      if (this.opensOnHover && !(target.classList.contains(SPEEDDIAL) || closest(target, "." + SPEEDDIAL))) {
-        this.hidePopupEle(e);
-      }
-    };
-    SpeedDial2.prototype.mouseOverHandle = function(e) {
-      this.showPopupEle(e);
-    };
-    SpeedDial2.prototype.mouseLeaveHandle = function(e) {
-      var target = e.relatedTarget;
-      if (!(target.classList.contains(SDPOPUP) || closest(target, "." + SDPOPUP))) {
-        this.hidePopupEle(e);
-      }
-    };
-    SpeedDial2.prototype.popupKeyActionHandler = function(e) {
-      switch (e.action) {
-        case "esc":
-          this.hidePopupEle(e);
-          break;
-        case "enter":
-        case "space":
-          if (this.isMenuOpen && e.target !== this.element) {
-            this.hidePopupEle(e);
-          }
-          break;
-      }
-    };
-    SpeedDial2.prototype.keyActionHandler = function(e) {
-      e.preventDefault();
-      switch (e.action) {
-        case "enter":
-        case "space":
-          if (this.isMenuOpen) {
-            if (this.focusedIndex !== -1) {
-              this.triggerItemClick(e, this.items[this.focusedIndex]);
-            } else {
-              this.hidePopupEle(e);
-            }
-          } else {
-            this.showPopupEle(e);
-          }
-          break;
-        case "esc":
-          this.hidePopupEle(e);
-          break;
-        default:
-          if (this.popupTemplate || !this.isMenuOpen) {
-            break;
-          }
-          switch (e.action) {
-            case "end":
-              this.focusLastElement();
-              break;
-            case "home":
-              this.focusFirstElement();
-              break;
-            case "moveRight":
-              if (this.mode === "Radial") {
-                this.focusLeftRightElement(false);
-              } else {
-                this.focusLinearElement(false);
-              }
-              break;
-            case "moveDown":
-              if (this.mode === "Radial") {
-                this.focusUpDownElement(false);
-              } else {
-                this.focusLinearElement(false);
-              }
-              break;
-            case "moveLeft":
-              if (this.mode === "Radial") {
-                this.focusLeftRightElement(true);
-              } else {
-                this.focusLinearElement(true);
-              }
-              break;
-            case "moveUp":
-              if (this.mode === "Radial") {
-                this.focusUpDownElement(true);
-              } else {
-                this.focusLinearElement(true);
-              }
-              break;
-          }
-          break;
-      }
-    };
-    SpeedDial2.prototype.focusFirstElement = function() {
-      var ele = selectAll("." + SDLI, this.popupEle);
-      var index = 0;
-      while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3)) {
-        index++;
-        if (index > ele.length - 1) {
-          return;
-        }
-      }
-      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
-    };
-    SpeedDial2.prototype.focusLastElement = function() {
-      var ele = selectAll("." + SDLI, this.popupEle);
-      var index = ele.length - 1;
-      while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3)) {
-        index--;
-        if (index < 0) {
-          return;
-        }
-      }
-      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
-    };
-    SpeedDial2.prototype.focusLinearElement = function(isLeftUp) {
-      var isReversed = this.popupEle.classList.contains(SDVERTICALBOTTOM) || this.popupEle.classList.contains(SDHORIZONTALRIGHT);
-      if (isReversed !== isLeftUp) {
-        this.focusPrevElement();
-      } else {
-        this.focusNextElement();
-      }
-    };
-    SpeedDial2.prototype.focusLeftRightElement = function(isLeft) {
-      var isradialTop = ["TopLeft", "TopCenter", "TopRight", "MiddleLeft"].indexOf(this.position) !== -1;
-      if (isradialTop && isLeft !== this.isClock || !isradialTop && isLeft === this.isClock) {
-        this.focusPrevElement();
-      } else {
-        this.focusNextElement();
-      }
-    };
-    SpeedDial2.prototype.focusUpDownElement = function(isUp) {
-      var isradialRight = ["TopRight", "MiddleRight", "BottomRight", "BottomCenter"].indexOf(this.position) !== -1;
-      if (isradialRight && isUp !== this.isClock || !isradialRight && isUp === this.isClock) {
-        this.focusPrevElement();
-      } else {
-        this.focusNextElement();
-      }
-    };
-    SpeedDial2.prototype.focusPrevElement = function() {
-      var ele = selectAll("." + SDLI, this.popupEle);
-      var index = this.focusedIndex;
-      do {
-        index--;
-        if (index < 0) {
-          this.setFocus(-1);
-          return;
-        }
-      } while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3));
-      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
-    };
-    SpeedDial2.prototype.focusNextElement = function() {
-      var ele = selectAll("." + SDLI, this.popupEle);
-      var index = this.focusedIndex;
-      do {
-        index++;
-        if (index > ele.length - 1) {
-          return;
-        }
-      } while (ele[parseInt(index.toString(), 10)].classList.contains(DISABLED3));
-      this.setFocus(index, ele[parseInt(index.toString(), 10)]);
-    };
-    SpeedDial2.prototype.setFocus = function(index, ele) {
-      this.removeFocus();
-      if (ele) {
-        ele.classList.add(SDACTIVELI);
-      }
-      this.focusedIndex = index;
-    };
-    SpeedDial2.prototype.removeFocus = function() {
-      var preEle = select("." + SDACTIVELI, this.popupEle);
-      if (preEle) {
-        preEle.classList.remove(SDACTIVELI);
-      }
-    };
-    SpeedDial2.prototype.updatePositionProperties = function() {
-      this.hidePopupEle();
-      this.clearPosition();
-      this.validateDirection();
-      this.setPositionProps();
-    };
-    SpeedDial2.prototype.setPositionProps = function() {
-      if (this.popupTemplate) {
-        this.setPosition();
-      } else if (this.mode === "Radial") {
-        this.setRadialPosition();
-        this.setPosition();
-      } else {
-        this.setLinearPosition();
-        this.setMaxSize();
-      }
-    };
-    SpeedDial2.prototype.validateDirection = function() {
-      switch (this.direction) {
-        case "Up":
-          this.actualLinDirection = topPosition.indexOf(this.position) !== -1 ? "Auto" : "Up";
-          break;
-        case "Down":
-          this.actualLinDirection = bottomPosition.indexOf(this.position) !== -1 ? "Auto" : "Down";
-          break;
-        case "Right":
-          this.actualLinDirection = rightPosition.indexOf(this.position) !== -1 ? "Auto" : "Right";
-          break;
-        case "Left":
-          this.actualLinDirection = leftPosition.indexOf(this.position) !== -1 ? "Auto" : "Left";
-          break;
-        case "Auto":
-        default:
-          this.actualLinDirection = "Auto";
-          break;
-      }
-      this.isVertical = !(this.actualLinDirection === "Left" || this.actualLinDirection === "Right");
-    };
-    SpeedDial2.prototype.setMaxSize = function() {
-      var top = this.element.offsetTop;
-      var left = this.element.offsetLeft;
-      var bottom = (this.isFixed ? window.innerHeight : this.targetEle.clientHeight) - this.element.offsetTop - this.element.offsetHeight;
-      var right = (this.isFixed ? window.innerWidth : this.targetEle.clientWidth) - this.element.offsetLeft - this.element.offsetWidth;
-      var limit = 0;
-      var popupUlEle = this.popupEle.querySelector("." + SDUL);
-      if (this.isVertical) {
-        limit = this.actualLinDirection === "Up" || this.actualLinDirection === "Auto" && topPosition.indexOf(this.position) === -1 ? top : bottom;
-        if (limit < popupUlEle.offsetHeight) {
-          this.popupEle.classList.add(SDOVERFLOW, SDVERTOVERFLOW);
-          popupUlEle.style.setProperty(SDOVERFLOWLIMIT, limit + "px");
-        }
-      } else {
-        limit = this.enableRtl ? this.direction === "Right" ? left : right : this.direction === "Right" ? right : left;
-        if (limit < popupUlEle.offsetWidth) {
-          this.popupEle.classList.add(SDOVERFLOW, SDHORZOVERFLOW);
-          popupUlEle.style.setProperty(SDOVERFLOWLIMIT, limit + "px");
-        }
-      }
-    };
-    SpeedDial2.prototype.setLinearPosition = function() {
-      var vertDist = 0;
-      var isTop = this.actualLinDirection === "Down" || this.actualLinDirection === "Auto" && topPosition.indexOf(this.position) !== -1 || !this.isVertical && bottomPosition.indexOf(this.position) === -1;
-      var elementOffSetHeight = this.element.offsetHeight / 2;
-      var isMiddle = ["MiddleRight", "MiddleCenter", "MiddleLeft"].indexOf(this.position) !== -1;
-      if (isTop) {
-        vertDist = this.element.offsetTop + (this.isVertical ? this.element.offsetHeight : 0);
-        if (isMiddle) {
-          if (this.actualLinDirection === "Right" || this.actualLinDirection === "Left") {
-            vertDist = this.element.offsetTop - elementOffSetHeight;
-          }
-          if (this.actualLinDirection === "Down") {
-            vertDist = vertDist - elementOffSetHeight;
-          }
-        }
-        if (!this.isVertical) {
-          this.popupEle.classList.add(SDHORIZONTALTOP);
-        }
-      } else {
-        vertDist = this.isFixed ? window.document.documentElement.clientHeight : this.targetEle.clientHeight;
-        vertDist = vertDist - this.element.offsetTop - (this.isVertical ? 0 : this.element.offsetHeight);
-        if (isMiddle) {
-          if (this.actualLinDirection === "Auto" || this.actualLinDirection === "Up") {
-            vertDist = vertDist + elementOffSetHeight;
-          }
-        }
-        if (this.isVertical) {
-          this.popupEle.classList.add(SDVERTICALBOTTOM);
-        }
-      }
-      this.popupEle.classList.add(isTop ? SDTOP : SDBOTTOM);
-      this.popupEle.style.setProperty(SDVERTDIST, vertDist + "px");
-      this.setLinearHorizontalPosition();
-    };
-    SpeedDial2.prototype.setLinearHorizontalPosition = function() {
-      if (this.actualLinDirection === "Right" || this.isVertical && rightPosition.indexOf(this.position) === -1) {
-        if (this.enableRtl) {
-          this.setRight();
-        } else {
-          this.setLeft();
-        }
-        if (!this.isVertical) {
-          this.popupEle.classList.add(SDHORIZONTALLEFT);
-        }
-      } else {
-        if (this.enableRtl) {
-          this.setLeft();
-        } else {
-          this.setRight();
-        }
-        this.popupEle.classList.add(this.isVertical ? SDVERTICALRIGHT : SDHORIZONTALRIGHT);
-      }
-    };
-    SpeedDial2.prototype.setLeft = function() {
-      var elementOffSetWidth = this.element.offsetWidth / 2;
-      var isCenter = ["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1;
-      var horzDist = this.element.offsetLeft + (this.isVertical ? 0 : this.element.offsetWidth);
-      if (isCenter) {
-        if (this.actualLinDirection === "Auto" || this.actualLinDirection === "Down" || this.actualLinDirection === "Up") {
-          horzDist = this.element.offsetLeft - elementOffSetWidth;
-        } else {
-          horzDist = this.actualLinDirection === "Right" ? this.element.offsetLeft + elementOffSetWidth : horzDist + elementOffSetWidth;
-        }
-      }
-      this.popupEle.style.setProperty(SDHORZDIST, horzDist + "px");
-      this.popupEle.classList.add(SDLEFT);
-    };
-    SpeedDial2.prototype.setRight = function() {
-      var elementOffSetWidth = this.element.offsetWidth / 2;
-      var isCenter = ["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1;
-      var horzDist = this.isFixed ? window.document.documentElement.clientWidth : this.targetEle.clientWidth;
-      horzDist = horzDist - this.element.offsetLeft - (this.isVertical ? this.element.offsetWidth : 0);
-      if (isCenter && this.actualLinDirection === "Left") {
-        horzDist = horzDist + elementOffSetWidth;
-      }
-      if (this.popupEle.classList.contains("e-rtl") && isCenter) {
-        horzDist = horzDist - elementOffSetWidth;
-      }
-      this.popupEle.style.setProperty(SDHORZDIST, horzDist + "px");
-      this.popupEle.classList.add(SDRIGHT);
-    };
-    SpeedDial2.prototype.setPosition = function() {
-      if (["MiddleLeft", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(SDMIDDLE);
-        var yoffset = ((this.isFixed ? window.innerHeight : this.targetEle.clientHeight) - this.popupEle.offsetHeight) / 2;
-        this.popupEle.style.setProperty(SDVERTDIST, yoffset + "px");
-      }
-      this.popupEle.classList.add(bottomPosition.indexOf(this.position) === -1 ? SDTOP : SDBOTTOM);
-      this.setHorizontalPosition();
-    };
-    SpeedDial2.prototype.setHorizontalPosition = function() {
-      if (["TopCenter", "BottomCenter", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(SDCENTER);
-        var xoffset = ((this.isFixed ? window.innerWidth : this.targetEle.clientWidth) - this.popupEle.offsetWidth) / 2;
-        this.popupEle.style.setProperty(SDHORZDIST, xoffset + "px");
-      }
-      var isRight = rightPosition.indexOf(this.position) !== -1;
-      this.popupEle.classList.add(!(this.enableRtl || isRight) || this.enableRtl && isRight ? SDLEFT : SDRIGHT);
-    };
-    SpeedDial2.prototype.setCustomRadialPosition = function() {
-      var viewportWidth = document.documentElement.clientWidth;
-      var viewportHeight = document.documentElement.clientHeight;
-      if (["TopLeft", "BottomLeft", "MiddleLeft"].indexOf(this.position) !== -1) {
-        var horzDist = void 0;
-        if (this.enableRtl) {
-          if (this.isFixed) {
-            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth);
-          } else {
-            horzDist = this.targetEle.clientWidth - (this.element.offsetLeft + this.element.offsetWidth);
-          }
-        } else {
-          horzDist = this.element.offsetLeft;
-        }
-        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
-      }
-      if (["TopLeft", "TopCenter", "TopRight"].indexOf(this.position) !== -1) {
-        this.popupEle.style.top = this.element.offsetTop + "px";
-      }
-      if (["TopRight", "BottomRight", "MiddleRight"].indexOf(this.position) !== -1) {
-        var horzDist = void 0;
-        if (this.enableRtl) {
-          horzDist = this.element.offsetLeft;
-        } else {
-          if (this.isFixed) {
-            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth);
-          } else {
-            horzDist = this.targetEle.clientWidth - (this.element.offsetLeft + this.element.offsetWidth);
-          }
-        }
-        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
-      }
-      if (["BottomLeft", "BottomCenter", "BottomRight"].indexOf(this.position) !== -1) {
-        if (this.isFixed) {
-          this.popupEle.style.bottom = viewportHeight - (this.element.offsetTop + this.element.offsetHeight) + "px";
-        } else {
-          this.popupEle.style.bottom = this.targetEle.clientHeight - (this.element.offsetTop + this.element.offsetHeight) + "px";
-        }
-      }
-      if (["TopCenter", "MiddleCenter", "BottomCenter"].indexOf(this.position) !== -1) {
-        var horzDist = void 0;
-        if (this.enableRtl) {
-          if (this.isFixed) {
-            horzDist = viewportWidth - (this.element.offsetLeft + this.element.offsetWidth) - this.popupEle.offsetWidth / 2;
-          } else {
-            var targetEleWidth = this.targetEle.clientWidth;
-            var popupEleWidth = this.popupEle.offsetWidth;
-            horzDist = targetEleWidth - (this.element.offsetLeft + this.element.offsetWidth) - popupEleWidth / 2;
-          }
-        } else {
-          horzDist = this.element.offsetLeft - this.popupEle.offsetWidth / 2;
-        }
-        this.popupEle.style.setProperty(SDRADICALHORZDIST, horzDist + "px");
-      }
-      if (["MiddleLeft", "MiddleCenter", "MiddleRight"].indexOf(this.position) !== -1) {
-        this.popupEle.style.top = this.element.offsetTop - this.popupEle.offsetHeight / 2 + "px";
-      }
-    };
-    SpeedDial2.prototype.setRadialPosition = function() {
-      this.setRadialCorner();
-      var range = this.getActualRange();
-      this.isClock = range.direction === "Clockwise";
-      var offset = formatUnit(range.offset);
-      var li = selectAll("." + SDLI, this.popupEle);
-      this.popupEle.style.setProperty(SDRADICALOFFSET, offset);
-      this.popupEle.style.setProperty(SDRADICALMINHEIGHT, li[0].offsetHeight + "px");
-      this.popupEle.style.setProperty(SDRADICALMINWIDTH, li[0].offsetWidth + "px");
-      var availableAngle = Math.abs(range.endAngle - range.startAngle);
-      var gaps = availableAngle === 360 || availableAngle === 0 ? li.length : li.length - 1;
-      var perAngle = availableAngle / gaps;
-      for (var i = 0; i < li.length; i++) {
-        var ele = li[parseInt(i.toString(), 10)];
-        var startAngle = range.startAngle;
-        var angle = this.isClock ? startAngle + perAngle * i : startAngle - perAngle * i;
-        angle = angle % 360;
-        ele.style.setProperty(SDRADICALANGLE, angle + "deg");
-      }
-    };
-    SpeedDial2.prototype.setRadialCorner = function() {
-      if (["TopLeft", "TopCenter", "MiddleLeft", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(this.enableRtl ? SDTOPRIGHT : SDTOPLEFT);
-      }
-      if (["TopRight", "TopCenter", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(this.enableRtl ? SDTOPLEFT : SDTOPRIGHT);
-      }
-      if (["BottomLeft", "BottomCenter", "MiddleLeft", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(this.enableRtl ? SDBOTTOMRIGHT : SDBOTTOMLEFT);
-      }
-      if (["BottomRight", "BottomCenter", "MiddleRight", "MiddleCenter"].indexOf(this.position) !== -1) {
-        this.popupEle.classList.add(this.enableRtl ? SDBOTTOMLEFT : SDBOTTOMRIGHT);
-      }
-    };
-    SpeedDial2.prototype.getActualRange = function() {
-      var range = {
-        offset: this.radialSettings.offset
-      };
-      var start = this.radialSettings.startAngle;
-      var end = this.radialSettings.endAngle;
-      var isClockwise = false;
-      switch (this.position) {
-        case "TopLeft":
-        case "TopRight":
-          if ("TopLeft" === this.position !== this.enableRtl) {
-            isClockwise = this.radialSettings.direction === "Clockwise";
-            this.checkAngleRange(start, end, range, isClockwise, 0, 90, false);
-          } else {
-            isClockwise = this.radialSettings.direction !== "AntiClockwise";
-            this.checkAngleRange(start, end, range, isClockwise, 90, 180, false);
-          }
-          break;
-        case "TopCenter":
-          isClockwise = this.radialSettings.direction === "Clockwise";
-          this.checkAngleRange(start, end, range, isClockwise, 0, 180, false);
-          break;
-        case "MiddleLeft":
-        case "MiddleRight":
-          if ("MiddleLeft" === this.position !== this.enableRtl) {
-            isClockwise = this.radialSettings.direction === "Clockwise";
-            start = isNullOrUndefined(start) || start < 0 || start > 360 || start > 90 && start < 270 ? isClockwise ? 270 : 90 : start;
-            end = isNullOrUndefined(end) || end < 0 || end > 360 || end > 90 && end < 270 ? isClockwise ? 90 : 270 : end;
-            start = start < 91 ? start + 360 : start;
-            end = end < 91 ? end + 360 : end;
-            var switchVal = isClockwise && end < start || !isClockwise && end > start;
-            range.startAngle = switchVal ? end : start;
-            range.endAngle = switchVal ? start : end;
-          } else {
-            isClockwise = this.radialSettings.direction !== "AntiClockwise";
-            this.checkAngleRange(start, end, range, isClockwise, 90, 270, false);
-          }
-          break;
-        case "MiddleCenter":
-          isClockwise = this.radialSettings.direction !== "AntiClockwise";
-          start = isNullOrUndefined(start) || start < 0 || start > 360 ? isClockwise ? 0 : 360 : start;
-          end = isNullOrUndefined(end) || end < 0 || end > 360 ? isClockwise ? 360 : 0 : end;
-          range.startAngle = !isClockwise && start <= end ? start + 360 : start;
-          range.endAngle = isClockwise && end <= start ? end + 360 : end;
-          break;
-        case "BottomLeft":
-        case "BottomRight":
-          if ("BottomLeft" === this.position !== this.enableRtl) {
-            isClockwise = this.radialSettings.direction === "Clockwise";
-            this.checkAngleRange(start, end, range, isClockwise, 270, 360, true);
-          } else {
-            isClockwise = this.radialSettings.direction !== "AntiClockwise";
-            this.checkAngleRange(start, end, range, isClockwise, 180, 270, true);
-          }
-          break;
-        case "BottomCenter":
-          isClockwise = this.radialSettings.direction !== "AntiClockwise";
-          this.checkAngleRange(start, end, range, isClockwise, 180, 360, true);
-          break;
-      }
-      range.direction = isClockwise ? "Clockwise" : "AntiClockwise";
-      return range;
-    };
-    SpeedDial2.prototype.checkAngleRange = function(start, end, range, isClockwise, min, max, check0) {
-      start = this.checkAngle(start, isClockwise, min, max, check0);
-      end = this.checkAngle(end, !isClockwise, min, max, check0);
-      var switchVal = isClockwise && end < start || !isClockwise && end > start;
-      range.startAngle = switchVal ? end : start;
-      range.endAngle = switchVal ? start : end;
-    };
-    SpeedDial2.prototype.checkAngle = function(val, isStart, min, max, check0) {
-      if (isNullOrUndefined(val) || val < 0 || val > 360) {
-        return isStart ? min : max;
-      } else {
-        val = check0 ? val === 0 ? 360 : val : val === 360 ? 0 : val;
-        return val >= min && val <= max ? val : isStart ? min : max;
-      }
-    };
-    SpeedDial2.prototype.clearPosition = function() {
-      this.popupEle.style.removeProperty(SDRADICALOFFSET);
-      this.popupEle.style.removeProperty(SDRADICALMINHEIGHT);
-      this.popupEle.style.removeProperty(SDRADICALMINWIDTH);
-      this.popupEle.classList.remove(SDTOPLEFT, SDTOPRIGHT, SDBOTTOMLEFT, SDBOTTOMRIGHT);
-      this.popupEle.classList.remove(SDTOP, SDBOTTOM, SDMIDDLE);
-      this.popupEle.classList.remove(SDHORIZONTALTOP, SDVERTICALBOTTOM);
-      this.popupEle.style.removeProperty(SDVERTDIST);
-      this.clearHorizontalPosition();
-      this.clearOverflow();
-    };
-    SpeedDial2.prototype.clearHorizontalPosition = function() {
-      this.popupEle.style.removeProperty(SDHORZDIST);
-      this.popupEle.style.removeProperty(SDRADICALHORZDIST);
-      this.popupEle.style.removeProperty("top");
-      this.popupEle.style.removeProperty("bottom");
-      this.popupEle.classList.remove(SDRIGHT, SDLEFT, SDCENTER);
-      this.popupEle.classList.remove(SDVERTICALRIGHT, SDHORIZONTALLEFT, SDHORIZONTALRIGHT);
-    };
-    SpeedDial2.prototype.clearOverflow = function() {
-      this.popupEle.classList.remove(SDOVERFLOW, SDVERTOVERFLOW, SDHORZOVERFLOW);
-      this.popupEle.style.removeProperty(SDOVERFLOWLIMIT);
-    };
-    SpeedDial2.prototype.hidePopupEle = function(e) {
-      var _this = this;
-      if (!this.popupEle || !this.isMenuOpen) {
-        return;
-      }
-      var eventArgs = {
-        element: this.popupEle,
-        event: e,
-        cancel: false
-      };
-      this.trigger("beforeClose", eventArgs, function(args) {
-        if (args.cancel) {
-          return;
-        }
-        if (_this.animation.effect !== "None") {
-          var closeAnimation_1 = {
-            name: _this.animation.effect + "Out",
-            timingFunction: "easeOut"
-          };
-          var eleArray_1 = _this.popupTemplate ? [_this.popupEle.firstElementChild] : selectAll("." + SDLI, _this.popupEle);
-          var timeOutInterval_1 = _this.animation.duration / (eleArray_1.length + 1);
-          closeAnimation_1.duration = 2 * timeOutInterval_1;
-          var animateElement_1 = function(curIndex) {
-            var ele2 = eleArray_1[parseInt(curIndex.toString(), 10)];
-            closeAnimation_1.delay = curIndex === eleArray_1.length - 1 ? _this.animation.delay : 0;
-            closeAnimation_1.begin = function() {
-              if (curIndex === eleArray_1.length - 1) {
-                _this.startHide();
-              }
-            };
-            closeAnimation_1.end = function() {
-              ele2.classList.add(SDHIDDEN);
-              if (curIndex === 0) {
-                _this.endHide();
-              }
-            };
-            new Animation(closeAnimation_1).animate(ele2);
-            if (curIndex !== 0) {
-              var index_1 = curIndex - 1;
-              setTimeout(function() {
-                animateElement_1(index_1);
-              }, timeOutInterval_1);
-            }
-          };
-          animateElement_1(eleArray_1.length - 1);
-        } else {
-          _this.startHide();
-          if (!_this.popupTemplate) {
-            var ele = selectAll("." + SDLI, _this.popupEle);
-            ele.forEach(function(element2) {
-              element2.classList.add(SDHIDDEN);
-            });
-          }
-          _this.endHide();
-        }
-      });
-    };
-    SpeedDial2.prototype.startHide = function() {
-      this.element.setAttribute("aria-expanded", "false");
-      this.removeFocus();
-      this.isMenuOpen = false;
-    };
-    SpeedDial2.prototype.endHide = function() {
-      this.fab.setProperties({
-        iconCss: this.openIconCss
-      });
-      this.popupEle.classList.add(SDHIDDEN);
-      if (this.popupTemplate) {
-        this.setVisibility(true);
-      }
-      this.toggleOverlay();
-      if (this.popupTemplate) {
-        this.popupEle.removeAttribute("tabindex");
-      }
-      this.trigger("onClose", {
-        element: this.popupEle
-      });
-    };
-    SpeedDial2.prototype.showPopupEle = function(e) {
-      var _this = this;
-      if (!this.popupEle || this.isMenuOpen) {
-        return;
-      }
-      if (this.popupTemplate || this.mode === "Radial") {
-        this.setCustomRadialPosition();
-      } else {
-        this.setLinearPosition();
-      }
-      var eventArgs = {
-        element: this.popupEle,
-        event: e,
-        cancel: false
-      };
-      this.trigger("beforeOpen", eventArgs, function(args) {
-        if (args.cancel) {
-          return;
-        }
-        if (_this.animation.effect !== "None" || animationMode === "Enable" && _this.animation.effect === "None") {
-          if (animationMode === "Enable" && _this.animation.effect === "None") {
-            _this.animation.effect = "Fade";
-          }
-          if (animationMode === "Enable" && _this.animation.duration === 0) {
-            _this.animation.duration = 400;
-          }
-          var openAnimation_1 = {
-            name: _this.animation.effect + "In",
-            timingFunction: "easeIn"
-          };
-          var eleArray_2 = _this.popupTemplate ? [_this.popupEle.firstElementChild] : selectAll("." + SDLI, _this.popupEle);
-          var timeOutInterval_2 = _this.animation.duration / (eleArray_2.length + 1);
-          openAnimation_1.duration = 2 * timeOutInterval_2;
-          var animateElement_2 = function(curIndex) {
-            var ele2 = eleArray_2[parseInt(curIndex.toString(), 10)];
-            openAnimation_1.delay = curIndex === 0 ? _this.animation.delay : 0;
-            openAnimation_1.begin = function() {
-              if (curIndex === 0) {
-                _this.startShow();
-              }
-              ele2.classList.remove(SDHIDDEN);
-            };
-            openAnimation_1.end = function() {
-              if (curIndex === eleArray_2.length - 1) {
-                _this.endShow();
-              }
-            };
-            new Animation(openAnimation_1).animate(ele2);
-            if (curIndex !== eleArray_2.length - 1) {
-              var index_2 = curIndex + 1;
-              setTimeout(function() {
-                animateElement_2(index_2);
-              }, timeOutInterval_2);
-            }
-          };
-          animateElement_2(0);
-        } else {
-          _this.startShow();
-          if (!_this.popupTemplate) {
-            var ele = selectAll("." + SDLI, _this.popupEle);
-            ele.forEach(function(element2) {
-              element2.classList.remove(SDHIDDEN);
-            });
-          }
-          _this.endShow();
-        }
-      });
-    };
-    SpeedDial2.prototype.startShow = function() {
-      this.element.setAttribute("aria-expanded", "true");
-      this.isMenuOpen = true;
-      this.toggleOverlay();
-      this.popupEle.classList.remove(SDHIDDEN);
-      if (this.popupTemplate) {
-        this.setVisibility(false);
-      }
-    };
-    SpeedDial2.prototype.endShow = function() {
-      if (this.closeIconCss) {
-        this.fab.setProperties({
-          iconCss: this.closeIconCss
-        });
-      }
-      if (this.popupTemplate) {
-        this.popupEle.setAttribute("tabindex", "1");
-        this.popupEle.focus();
-      }
-      this.trigger("onOpen", {
-        element: this.popupEle
-      });
-    };
-    SpeedDial2.prototype.toggleOverlay = function() {
-      if (!this.overlayEle) {
-        return;
-      }
-      this.overlayEle.classList[this.isMenuOpen ? "remove" : "add"](SDHIDDEN);
-    };
-    SpeedDial2.prototype.removeOverlayEle = function() {
-      if (!this.overlayEle) {
-        return;
-      }
-      remove(this.overlayEle);
-      this.overlayEle = void 0;
-    };
-    SpeedDial2.prototype.updatePopupItems = function() {
-      if (this.popupEle) {
-        this.hidePopupEle();
-        this.clearItems();
-        this.createItems();
-        this.updatePositionProperties();
-      } else {
-        this.createPopup();
-      }
-    };
-    SpeedDial2.prototype.handleResize = function(e) {
-      if (!this.popupEle) {
-        return;
-      }
-      this.hidePopupEle(e);
-      this.clearOverflow();
-      this.setPositionProps();
-    };
-    SpeedDial2.prototype.triggerItemClick = function(e, item) {
-      var target = e.target;
-      target = target.classList.contains(SDLI) ? target : closest(target, "." + SDLI);
-      var eventArgs = {
-        element: target,
-        item,
-        event: e
-      };
-      this.trigger("clicked", eventArgs);
-      this.hidePopupEle(e);
-    };
-    SpeedDial2.prototype.show = function() {
-      this.showPopupEle();
-    };
-    SpeedDial2.prototype.hide = function() {
-      this.hidePopupEle();
-    };
-    SpeedDial2.prototype.refreshPosition = function() {
-      this.resizeHandler();
-    };
-    SpeedDial2.prototype.resizeHandler = function(e) {
-      this.handleResize(e);
-    };
-    SpeedDial2.prototype.clearItems = function() {
-      var liList = selectAll("." + SDLI, this.popupEle);
-      liList.forEach(function(element2) {
-        remove(element2);
-      });
-    };
-    SpeedDial2.prototype.unwireEvents = function() {
-      EventHandler.remove(window, "resize", this.resizeHandler);
-      EventHandler.remove(document.body, "click", this.bodyClickHandler);
-      if (this.opensOnHover) {
-        this.unwireFabHover();
-      } else {
-        this.unwireFabClick();
-      }
-    };
-    SpeedDial2.prototype.unwireFabClick = function() {
-      EventHandler.remove(this.fab.element, "click", this.fabClick);
-    };
-    SpeedDial2.prototype.unwireFabHover = function() {
-      this.popupEle.classList.remove(HOVERSD);
-      EventHandler.remove(this.fab.element, "mouseover", this.mouseOverHandle);
-      EventHandler.remove(this.element, "mouseleave", this.mouseLeaveHandle);
-    };
-    SpeedDial2.prototype.unwirePopupEvents = function() {
-      if (isRippleEnabled) {
-        this.removeRippleEffect();
-      }
-      this.removeRippleEffect = null;
-      this.keyboardModule.destroy();
-      this.popupKeyboardModule.destroy();
-      this.documentKeyboardModule.destroy();
-      this.keyboardModule = null;
-      this.popupKeyboardModule = null;
-      this.documentKeyboardModule = null;
-      EventHandler.remove(this.popupEle, "click", this.popupClick);
-      EventHandler.remove(this.popupEle, "mouseleave", this.popupMouseLeaveHandle);
-    };
-    SpeedDial2.prototype.destroy = function() {
-      var _this = this;
-      _super.prototype.destroy.call(this);
-      this.unwireEvents();
-      ["aria-expanded", "aria-haspopup", "aria-controls"].forEach(function(attr) {
-        _this.element.removeAttribute(attr);
-      });
-      if (this.popupEle) {
-        this.unwirePopupEvents();
-        remove(this.popupEle);
-        this.popupEle = void 0;
-      }
-      this.removeOverlayEle();
-      this.fab.destroy();
-      this.fab = void 0;
-    };
-    SpeedDial2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var fabProplist = ["content", "cssClass", "disabled", "enablePersistence", "enableRtl", "iconPosition", "position", "target", "template", "title", "visible", "isPrimary"];
-      var fabModel = extend({}, newProp);
-      for (var _i = 0, _a = Object.keys(fabModel); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        if (fabProplist.indexOf(prop) < 0) {
-          deleteObject(fabModel, prop);
-        }
-      }
-      this.fab.setProperties(fabModel);
-      for (var _b = 0, _c = Object.keys(newProp); _b < _c.length; _b++) {
-        var prop = _c[_b];
-        switch (prop) {
-          case "cssClass":
-            if (!this.popupEle) {
-              break;
-            }
-            if (oldProp.cssClass) {
-              removeClass(this.overlayEle ? [this.popupEle, this.overlayEle] : [this.popupEle], oldProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            if (newProp.cssClass) {
-              addClass(this.overlayEle ? [this.popupEle, this.overlayEle] : [this.popupEle], newProp.cssClass.split(/\s+/).filter(function(c) {
-                return c.length > 0;
-              }));
-            }
-            break;
-          case "visible":
-          case "disabled":
-            this.hide();
-            break;
-          case "enableRtl":
-            if (!this.popupEle) {
-              break;
-            }
-            this.setRTL();
-            break;
-          case "openIconCss":
-            if (!this.isMenuOpen) {
-              this.fab.setProperties({
-                iconCss: this.openIconCss
-              });
-            }
-            break;
-          case "closeIconCss":
-            if (this.isMenuOpen) {
-              this.fab.setProperties({
-                iconCss: this.closeIconCss
-              });
-            }
-            break;
-          case "position":
-            if (!this.popupEle) {
-              break;
-            }
-            this.updatePositionProperties();
-            break;
-          case "direction":
-            if (!this.popupEle || this.popupTemplate) {
-              break;
-            }
-            this.updatePositionProperties();
-            break;
-          case "popupTemplate":
-            this.updatePopupTemplate();
-            break;
-          case "target":
-            this.hidePopupEle();
-            this.checkTarget();
-            if (this.overlayEle) {
-              this.element.insertAdjacentElement("beforebegin", this.overlayEle);
-            }
-            if (!this.popupEle) {
-              break;
-            }
-            this.element.insertAdjacentElement("afterend", this.popupEle);
-            this.updatePositionProperties();
-            break;
-          case "items":
-          case "itemTemplate":
-            if (this.popupTemplate) {
-              break;
-            }
-            this.updatePopupItems();
-            break;
-          case "modal":
-            if (newProp.modal) {
-              this.createOverlay();
-            } else {
-              this.removeOverlayEle();
-            }
-            break;
-          case "mode":
-            if (!this.popupEle || this.popupTemplate) {
-              break;
-            }
-            this.popupEle.classList.remove(RADIALSD, LINEARSD);
-            this.popupEle.classList.add(this.mode === "Radial" ? RADIALSD : LINEARSD);
-            this.updatePositionProperties();
-            break;
-          case "radialSettings":
-            if (this.popupEle && this.mode === "Radial" && !this.popupTemplate) {
-              this.setRadialPosition();
-            }
-            break;
-          case "opensOnHover":
-            if (this.opensOnHover) {
-              this.unwireFabClick();
-              this.wireFabHover();
-            } else {
-              this.unwireFabHover();
-              this.wireFabClick();
-            }
-            break;
-        }
-      }
-    };
-    __decorate7([Complex({}, SpeedDialAnimationSettings)], SpeedDial2.prototype, "animation", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "content", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "closeIconCss", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "cssClass", void 0);
-    __decorate7([Property("Auto")], SpeedDial2.prototype, "direction", void 0);
-    __decorate7([Property(false)], SpeedDial2.prototype, "disabled", void 0);
-    __decorate7([Property("Left")], SpeedDial2.prototype, "iconPosition", void 0);
-    __decorate7([Collection([], SpeedDialItem)], SpeedDial2.prototype, "items", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "itemTemplate", void 0);
-    __decorate7([Property("Linear")], SpeedDial2.prototype, "mode", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "openIconCss", void 0);
-    __decorate7([Property(false)], SpeedDial2.prototype, "opensOnHover", void 0);
-    __decorate7([Property("BottomRight")], SpeedDial2.prototype, "position", void 0);
-    __decorate7([Property(false)], SpeedDial2.prototype, "modal", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "popupTemplate", void 0);
-    __decorate7([Complex({}, RadialSettings)], SpeedDial2.prototype, "radialSettings", void 0);
-    __decorate7([Property("")], SpeedDial2.prototype, "target", void 0);
-    __decorate7([Property(true)], SpeedDial2.prototype, "visible", void 0);
-    __decorate7([Property(true)], SpeedDial2.prototype, "isPrimary", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "beforeClose", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "beforeItemRender", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "beforeOpen", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "created", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "clicked", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "onClose", void 0);
-    __decorate7([Event()], SpeedDial2.prototype, "onOpen", void 0);
-    SpeedDial2 = __decorate7([NotifyPropertyChanges], SpeedDial2);
-    return SpeedDial2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-buttons/src/smart-paste-button/smart-paste-button.js
-var __extends9 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate8 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var __awaiter2 = function(thisArg, _arguments, P, generator) {
-  return new (P || (P = Promise))(function(resolve, reject) {
-    function fulfilled(value) {
-      try {
-        step(generator.next(value));
-      } catch (e) {
-        reject(e);
-      }
-    }
-    function rejected(value) {
-      try {
-        step(generator["throw"](value));
-      } catch (e) {
-        reject(e);
-      }
-    }
-    function step(result) {
-      result.done ? resolve(result.value) : new P(function(resolve2) {
-        resolve2(result.value);
-      }).then(fulfilled, rejected);
-    }
-    step((generator = generator.apply(thisArg, _arguments || [])).next());
-  });
-};
-var __generator2 = function(thisArg, body) {
-  var _ = {
-    label: 0,
-    sent: function() {
-      if (t[0] & 1) throw t[1];
-      return t[1];
-    },
-    trys: [],
-    ops: []
-  }, f, y, t, g;
-  return g = {
-    next: verb(0),
-    "throw": verb(1),
-    "return": verb(2)
-  }, typeof Symbol === "function" && (g[Symbol.iterator] = function() {
-    return this;
-  }), g;
-  function verb(n) {
-    return function(v) {
-      return step([n, v]);
-    };
-  }
-  function step(op) {
-    if (f) throw new TypeError("Generator is already executing.");
-    while (_) try {
-      if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-      if (y = 0, t) op = [op[0] & 2, t.value];
-      switch (op[0]) {
-        case 0:
-        case 1:
-          t = op;
-          break;
-        case 4:
-          _.label++;
-          return {
-            value: op[1],
-            done: false
-          };
-        case 5:
-          _.label++;
-          y = op[1];
-          op = [0];
-          continue;
-        case 7:
-          op = _.ops.pop();
-          _.trys.pop();
-          continue;
-        default:
-          if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
-            _ = 0;
-            continue;
-          }
-          if (op[0] === 3 && (!t || op[1] > t[0] && op[1] < t[3])) {
-            _.label = op[1];
-            break;
-          }
-          if (op[0] === 6 && _.label < t[1]) {
-            _.label = t[1];
-            t = op;
-            break;
-          }
-          if (t && _.label < t[2]) {
-            _.label = t[2];
-            _.ops.push(op);
-            break;
-          }
-          if (t[2]) _.ops.pop();
-          _.trys.pop();
-          continue;
-      }
-      op = body.call(thisArg, _);
-    } catch (e) {
-      op = [6, e];
-      y = 0;
-    } finally {
-      f = t = 0;
-    }
-    if (op[0] & 5) throw op[1];
-    return {
-      value: op[0] ? op[1] : void 0,
-      done: true
-    };
-  }
-};
-var SmartPasteButton = (
-  /** @class */
-  function(_super) {
-    __extends9(SmartPasteButton2, _super);
-    function SmartPasteButton2(options, element2) {
-      return _super.call(this, options, element2) || this;
-    }
-    SmartPasteButton2.prototype.wireEvents = function() {
-      EventHandler.add(this.element, "click", this.smartPasteBtnClickHandler, this);
-    };
-    SmartPasteButton2.prototype.unWireEvents = function() {
-      EventHandler.remove(this.element, "click", this.smartPasteBtnClickHandler);
-    };
-    SmartPasteButton2.prototype.smartPasteBtnClickHandler = function(args) {
-      return __awaiter2(this, void 0, void 0, function() {
-        var target, formElement, formFields, clipboardContent, fieldsData, systemRole, userRole, settings, response;
-        return __generator2(this, function(_a) {
-          switch (_a.label) {
-            case 0:
-              target = args.target;
-              formElement = target.closest("form");
-              if (!formElement) {
-                return [
-                  2
-                  /*return*/
-                ];
-              }
-              formFields = this.getFormFields(formElement);
-              if (formFields.length === 0) {
-                return [
-                  2
-                  /*return*/
-                ];
-              }
-              return [4, this.getClipboardContent().then(function(text) {
-                return text;
-              })];
-            case 1:
-              clipboardContent = _a.sent();
-              if (!(clipboardContent !== "Clipboard API not supported" && clipboardContent !== "Clipboard access failed")) return [3, 6];
-              _a.label = 2;
-            case 2:
-              _a.trys.push([2, , 5, 6]);
-              this.disabled = true;
-              fieldsData = formFields.map(function(field) {
-                return {
-                  fieldName: field.fieldName,
-                  description: field.description,
-                  allowedValues: field.allowedValues,
-                  type: field.type
-                };
-              });
-              systemRole = "\nCurrent date: " + (/* @__PURE__ */ new Date()).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric"
-              }) + "\n\nEach response line matches the following format:\nFIELD identifier^^^value\n\nGive a response with the following lines only, with values inferred from USER_DATA:\n" + this.formatFields(fieldsData) + "\nEND_RESPONSE\n\nDo not explain how the values were determined.\nFor fields without any corresponding information in USER_DATA, use value NO_DATA.";
-              userRole = "\nUSER_DATA: " + clipboardContent + "\n                    ";
-              settings = {
-                messages: [{
-                  role: "system",
-                  content: systemRole
-                }, {
-                  role: "user",
-                  content: userRole
-                }],
-                temperature: 0,
-                topP: 1,
-                maxTokens: 2e3,
-                frequencyPenalty: 0.1,
-                presencePenalty: 0,
-                stop: ["END_RESPONSE"]
-              };
-              if (!(typeof this.aiAssistHandler === "function")) return [3, 4];
-              return [4, this.aiAssistHandler(settings)];
-            case 3:
-              response = _a.sent();
-              if (typeof response === "string" && response !== "") {
-                this.setFormFields(formElement, formFields, response);
-              }
-              _a.label = 4;
-            case 4:
-              return [3, 6];
-            case 5:
-              this.disabled = false;
-              return [
-                7
-                /*endfinally*/
-              ];
-            case 6:
-              return [
-                2
-                /*return*/
-              ];
-          }
-        });
-      });
-    };
-    SmartPasteButton2.prototype.formatFields = function(fields) {
-      var result = [];
-      fields.forEach(function(field) {
-        var fieldOutput = [];
-        fieldOutput.push("\nFIELD " + field.fieldName + "^^^");
-        if (field.description) {
-          fieldOutput.push("The " + field.description);
-        }
-        if (field.allowedValues && field.allowedValues.length > 0) {
-          fieldOutput.push(" (multiple choice, with allowed values: ");
-          fieldOutput.push(field.allowedValues.map(function(val) {
-            return "" + val;
-          }).join(","));
-          fieldOutput.push(")");
-        } else {
-          fieldOutput.push(" of type " + field.type);
-        }
-        result.push(fieldOutput.join(""));
-      });
-      return result.join("");
-    };
-    SmartPasteButton2.prototype.setFormFields = function(form, formFields, response) {
-      var _this = this;
-      var responseData = {};
-      var fieldPrefix = "FIELD ";
-      var currentField = null;
-      response.split("\n").forEach(function(line) {
-        if (line.startsWith(fieldPrefix)) {
-          var parts = line.substring(fieldPrefix.length).split("^^^");
-          if (parts.length === 2) {
-            responseData["" + parts[0]] = parts[1];
-            currentField = parts[0];
-          }
-        } else if (currentField) {
-          responseData["" + currentField] += "\n" + line;
-        }
-      });
-      formFields.forEach(function(field) {
-        var value = responseData[field.fieldName];
-        if (value !== void 0) {
-          value = value.trim();
-          if (value === "NO_DATA") {
-            return;
-          }
-          if (field.element instanceof HTMLInputElement && field.element.type === "radio") {
-            var radioButton = _this.findRadioButton(form, field.element.name, value);
-            if (radioButton) {
-              _this.updateElementValue(radioButton, "true");
-            }
-          } else {
-            _this.updateElementValue(field.element, value);
-          }
-        }
-      });
-    };
-    SmartPasteButton2.prototype.findRadioButton = function(form, name, value) {
-      var _this = this;
-      var radioButtons = Array.from(form.querySelectorAll("input[type=radio]")).filter(function(radio) {
-        return radio instanceof HTMLInputElement && radio.name === name;
-      }).map(function(radio) {
-        return {
-          elem: radio,
-          text: _this.getElementDescription(form, radio)
-        };
-      });
-      var exactMatch = radioButtons.find(function(radio) {
-        return radio.text === value;
-      });
-      if (exactMatch) {
-        return exactMatch.elem;
-      }
-      var partialMatch = radioButtons.filter(function(radio) {
-        return radio.text && radio.text.includes(value);
-      });
-      if (partialMatch.length === 1) {
-        return partialMatch[0].elem;
-      }
-      return null;
-    };
-    SmartPasteButton2.prototype.triggerBeforeChange = function(element2) {
-      element2.dispatchEvent(new CustomEvent("beforeinput", {
-        bubbles: true,
-        detail: {
-          fromSmartComponents: true
-        }
-      }));
-    };
-    SmartPasteButton2.prototype.triggerAfterChange = function(element2) {
-      element2.dispatchEvent(new CustomEvent("input", {
-        bubbles: true,
-        detail: {
-          fromSmartComponents: true
-        }
-      }));
-      element2.dispatchEvent(new CustomEvent("change", {
-        bubbles: true,
-        detail: {
-          fromSmartComponents: true
-        }
-      }));
-    };
-    SmartPasteButton2.prototype.updateElementValue = function(element2, value) {
-      var isEjsControl = element2.classList.contains("e-control");
-      if (element2 instanceof HTMLInputElement && (element2.type === "radio" || element2.type === "checkbox")) {
-        var responseValue = value == null ? void 0 : value.toString().toLowerCase();
-        var isResponseValue = responseValue === "true" || responseValue === "yes" || responseValue === "on";
-        if (element2.checked !== isResponseValue) {
-          this.triggerBeforeChange(element2);
-          if (isEjsControl) {
-            element2["ej2_instances"][0].checked = isResponseValue;
-          } else {
-            element2.checked = isResponseValue;
-          }
-          this.triggerAfterChange(element2);
-        }
-      } else if (element2 instanceof HTMLSelectElement) {
-        var optionText_1 = value.toString();
-        var index = null;
-        var options = Array.from(element2.querySelectorAll("option"));
-        var exactMatch = options.filter(function(option) {
-          return option.textContent === optionText_1;
-        });
-        if (exactMatch.length > 0) {
-          index = options.indexOf(exactMatch[0]);
-        } else {
-          var partialMatch = options.filter(function(option) {
-            return option.textContent && option.textContent.indexOf(optionText_1) >= 0;
-          });
-          if (partialMatch.length === 1) {
-            index = options.indexOf(partialMatch[0]);
-          }
-        }
-        if (index !== null && element2.selectedIndex !== index) {
-          this.triggerBeforeChange(element2);
-          if (isEjsControl) {
-            element2["ej2_instances"][0].index = index;
-          } else {
-            element2.selectedIndex = index;
-          }
-          this.triggerAfterChange(element2);
-        }
-      } else {
-        this.triggerBeforeChange(element2);
-        if (element2.classList.contains("e-rating") || element2.classList.contains("e-colorpicker")) {
-          element2["ej2_instances"][0].value = value;
-        } else {
-          element2.value = value;
-        }
-        this.triggerAfterChange(element2);
-      }
-      element2.focus();
-    };
-    SmartPasteButton2.prototype.getFormFields = function(form) {
-      var _this = this;
-      var fields = [];
-      var uniqueCount = 0;
-      form.querySelectorAll("input, select, textarea").forEach(function(element2) {
-        if (!(element2 instanceof HTMLInputElement || element2 instanceof HTMLSelectElement || element2 instanceof HTMLTextAreaElement)) {
-          return;
-        }
-        if (element2.type === "hidden" || _this.isFieldIgnore(element2)) {
-          return;
-        }
-        var isRadioButton = element2.type === "radio";
-        var identifier = isRadioButton ? element2.name : element2.id || element2.name || "unidentified_" + ++uniqueCount;
-        if (isRadioButton && fields.find(function(field) {
-          return field.fieldName === identifier;
-        })) {
-          return;
-        }
-        var FieldDescription = null;
-        if (!isRadioButton) {
-          FieldDescription = _this.getElementDescription(form, element2);
-          if (!FieldDescription) {
-            return;
-          }
-        }
-        var fieldInfo = {
-          fieldName: element2.name,
-          description: FieldDescription,
-          element: element2,
-          type: element2.type === "checkbox" ? "boolean" : element2.type === "number" ? "number" : "string"
-        };
-        if (element2 instanceof HTMLSelectElement) {
-          var options = Array.from(element2.querySelectorAll("option")).filter(function(option) {
-            return option.value;
-          });
-          fieldInfo.allowedValues = options.map(function(option) {
-            return option.textContent;
-          });
-          fieldInfo.type = "fixed-choices";
-        } else if (isRadioButton) {
-          fieldInfo.allowedValues = [];
-          fieldInfo.type = "fixed-choices";
-          Array.from(form.querySelectorAll("input[type=radio]")).forEach(function(radio) {
-            if (radio.name === identifier) {
-              var radioDescription = _this.getElementDescription(form, radio);
-              if (radioDescription) {
-                fieldInfo.allowedValues.push(radioDescription);
-              }
-            }
-          });
-        }
-        fields.push(fieldInfo);
-      });
-      return fields;
-    };
-    SmartPasteButton2.prototype.isFieldIgnore = function(element2) {
-      return element2.hasAttribute("data-smartpaste-ignore") || element2.hasAttribute("aria-disabled") && element2.getAttribute("aria-disabled") === "true" || element2.hasAttribute("disabled") || element2.hasAttribute("readonly") || element2.hasAttribute("aria-readonly") && element2.getAttribute("aria-readonly") === "true" || element2.hasAttribute("aria-hidden") && element2.getAttribute("aria-hidden") === "true";
-    };
-    SmartPasteButton2.prototype.getElementDescription = function(form, element2) {
-      if (element2.hasAttribute("data-smartpaste-description")) {
-        return element2.getAttribute("data-smartpaste-description");
-      }
-      if ((element2 instanceof HTMLInputElement || element2 instanceof HTMLTextAreaElement) && element2.placeholder) {
-        return element2.placeholder;
-      }
-      var label = form.querySelector('label[for="' + element2.id + '"]');
-      if (label) {
-        return label.textContent.trim();
-      }
-      return element2.name || element2.id;
-    };
-    SmartPasteButton2.prototype.getClipboardContent = function() {
-      return __awaiter2(this, void 0, void 0, function() {
-        var navigatorObj, customClipboard, error_1;
-        return __generator2(this, function(_a) {
-          switch (_a.label) {
-            case 0:
-              navigatorObj = navigator;
-              customClipboard = document.getElementById("custom-clipboard");
-              if (!(customClipboard && customClipboard.value)) return [3, 1];
-              return [2, customClipboard.value];
-            case 1:
-              if (!(typeof window !== "undefined" && navigatorObj.clipboard && navigatorObj.clipboard.readText)) return [3, 6];
-              _a.label = 2;
-            case 2:
-              _a.trys.push([2, 4, , 5]);
-              return [4, navigatorObj.clipboard.readText()];
-            case 3:
-              return [2, _a.sent()];
-            case 4:
-              error_1 = _a.sent();
-              return [2, "Clipboard access failed"];
-            case 5:
-              return [3, 7];
-            case 6:
-              return [2, "Clipboard API not supported"];
-            case 7:
-              return [
-                2
-                /*return*/
-              ];
-          }
-        });
-      });
-    };
-    __decorate8([Property()], SmartPasteButton2.prototype, "aiAssistHandler", void 0);
-    return SmartPasteButton2;
-  }(Button)
-);
-
-// node_modules/@syncfusion/ej2-popups/src/common/collision.js
-var parentDocument2;
-var targetContainer;
-function fit(element2, viewPortElement, axis, position) {
-  if (viewPortElement === void 0) {
-    viewPortElement = null;
-  }
-  if (axis === void 0) {
-    axis = {
-      X: false,
-      Y: false
-    };
-  }
-  if (!axis.Y && !axis.X) {
-    return {
-      left: 0,
-      top: 0
-    };
-  }
-  var elemData = element2.getBoundingClientRect();
-  targetContainer = viewPortElement;
-  parentDocument2 = element2.ownerDocument;
-  if (!position) {
-    position = calculatePosition(element2, "left", "top");
-  }
-  if (axis.X) {
-    var containerWidth = targetContainer ? getTargetContainerWidth() : getViewPortWidth();
-    var containerLeft = ContainerLeft();
-    var containerRight = ContainerRight();
-    var overLeft = containerLeft - position.left;
-    var overRight = position.left + elemData.width - containerRight;
-    if (elemData.width > containerWidth) {
-      if (overLeft > 0 && overRight <= 0) {
-        position.left = containerRight - elemData.width;
-      } else if (overRight > 0 && overLeft <= 0) {
-        position.left = containerLeft;
-      } else {
-        position.left = overLeft > overRight ? containerRight - elemData.width : containerLeft;
-      }
-    } else if (overLeft > 0) {
-      position.left += overLeft;
-    } else if (overRight > 0) {
-      position.left -= overRight;
-    }
-  }
-  if (axis.Y) {
-    var containerHeight = targetContainer ? getTargetContainerHeight() : getViewPortHeight();
-    var containerTop = ContainerTop();
-    var containerBottom = ContainerBottom();
-    var overTop = containerTop - position.top;
-    var overBottom = position.top + elemData.height - containerBottom;
-    if (elemData.height > containerHeight) {
-      if (overTop > 0 && overBottom <= 0) {
-        position.top = containerBottom - elemData.height;
-      } else if (overBottom > 0 && overTop <= 0) {
-        position.top = containerTop;
-      } else {
-        position.top = overTop > overBottom ? containerBottom - elemData.height : containerTop;
-      }
-    } else if (overTop > 0) {
-      position.top += overTop;
-    } else if (overBottom > 0) {
-      position.top -= overBottom;
-    }
-  }
-  return position;
-}
-function isCollide(element2, viewPortElement, x, y) {
-  if (viewPortElement === void 0) {
-    viewPortElement = null;
-  }
-  var elemOffset = calculatePosition(element2, "left", "top");
-  if (x) {
-    elemOffset.left = x;
-  }
-  if (y) {
-    elemOffset.top = y;
-  }
-  var data = [];
-  targetContainer = viewPortElement;
-  parentDocument2 = element2.ownerDocument;
-  var elementRect2 = element2.getBoundingClientRect();
-  var top = elemOffset.top;
-  var left = elemOffset.left;
-  var right = elemOffset.left + elementRect2.width;
-  var bottom = elemOffset.top + elementRect2.height;
-  var yAxis = topCollideCheck(top, bottom);
-  var xAxis = leftCollideCheck(left, right);
-  if (yAxis.topSide) {
-    data.push("top");
-  }
-  if (xAxis.rightSide) {
-    data.push("right");
-  }
-  if (xAxis.leftSide) {
-    data.push("left");
-  }
-  if (yAxis.bottomSide) {
-    data.push("bottom");
-  }
-  return data;
-}
-function flip(element2, target, offsetX, offsetY, positionX, positionY, viewPortElement, axis, fixedParent2) {
-  if (viewPortElement === void 0) {
-    viewPortElement = null;
-  }
-  if (axis === void 0) {
-    axis = {
-      X: true,
-      Y: true
-    };
-  }
-  if (!target || !element2 || !positionX || !positionY || !axis.X && !axis.Y) {
-    return;
-  }
-  var tEdge = {
-    TL: null,
-    TR: null,
-    BL: null,
-    BR: null
-  }, eEdge = {
-    TL: null,
-    TR: null,
-    BL: null,
-    BR: null
-    /* eslint-enable */
-  };
-  var elementRect2;
-  if (window.getComputedStyle(element2).display === "none") {
-    var oldVisibility = element2.style.visibility;
-    element2.style.visibility = "hidden";
-    element2.style.display = "block";
-    elementRect2 = element2.getBoundingClientRect();
-    element2.style.removeProperty("display");
-    element2.style.visibility = oldVisibility;
-  } else {
-    elementRect2 = element2.getBoundingClientRect();
-  }
-  var pos = {
-    posX: positionX,
-    posY: positionY,
-    offsetX,
-    offsetY,
-    position: {
-      left: 0,
-      top: 0
-    }
-  };
-  targetContainer = viewPortElement;
-  parentDocument2 = target.ownerDocument;
-  updateElementData(target, tEdge, pos, fixedParent2, elementRect2);
-  setPosition(eEdge, pos, elementRect2);
-  if (axis.X) {
-    leftFlip(target, eEdge, tEdge, pos, elementRect2, true);
-  }
-  if (axis.Y && tEdge.TL.top > -1) {
-    topFlip(target, eEdge, tEdge, pos, elementRect2, true);
-  }
-  setPopup(element2, pos, elementRect2);
-}
-function setPopup(element2, pos, elementRect2) {
-  var left = 0;
-  var top = 0;
-  if (element2.offsetParent != null && (getComputedStyle(element2.offsetParent).position === "absolute" || getComputedStyle(element2.offsetParent).position === "relative")) {
-    var data = calculatePosition(element2.offsetParent, "left", "top", false, elementRect2);
-    left = data.left;
-    top = data.top;
-  }
-  var scaleX = 1;
-  var scaleY = 1;
-  var tranformElement = getTransformElement(element2);
-  if (tranformElement) {
-    var transformStyle = getComputedStyle(tranformElement).transform;
-    if (transformStyle !== "none") {
-      var matrix = new DOMMatrix(transformStyle);
-      scaleX = matrix.a;
-      scaleY = matrix.d;
-    }
-    var zoomStyle = getComputedStyle(tranformElement).zoom;
-    if (zoomStyle !== "none") {
-      var bodyZoom = getZoomValue(document.body);
-      scaleX = bodyZoom * scaleX;
-      scaleY = bodyZoom * scaleY;
-    }
-  }
-  element2.style.top = pos.position.top / scaleY + pos.offsetY - top / scaleY + "px";
-  element2.style.left = pos.position.left / scaleX + pos.offsetX - left / scaleX + "px";
-}
-function getZoomValue(element2) {
-  var zoomValue = getComputedStyle(element2).zoom;
-  return parseFloat(zoomValue) || 1;
-}
-function getTransformElement(element2) {
-  while (element2) {
-    var transform = window.getComputedStyle(element2).transform;
-    var zoom = getZoomValue(document.body);
-    if (transform && transform !== "none" || zoom && zoom !== 1) {
-      return element2;
-    }
-    if (element2 === document.body) {
-      return null;
-    }
-    element2 = element2.offsetParent || element2.parentElement;
-  }
-  return null;
-}
-function updateElementData(target, edge, pos, fixedParent2, elementRect2) {
-  pos.position = calculatePosition(target, pos.posX, pos.posY, fixedParent2, elementRect2);
-  edge.TL = calculatePosition(target, "left", "top", fixedParent2, elementRect2);
-  edge.TR = calculatePosition(target, "right", "top", fixedParent2, elementRect2);
-  edge.BR = calculatePosition(target, "left", "bottom", fixedParent2, elementRect2);
-  edge.BL = calculatePosition(target, "right", "bottom", fixedParent2, elementRect2);
-}
-function setPosition(eStatus, pos, elementRect2) {
-  eStatus.TL = {
-    top: pos.position.top + pos.offsetY,
-    left: pos.position.left + pos.offsetX
-  };
-  eStatus.TR = {
-    top: eStatus.TL.top,
-    left: eStatus.TL.left + elementRect2.width
-  };
-  eStatus.BL = {
-    top: eStatus.TL.top + elementRect2.height,
-    left: eStatus.TL.left
-  };
-  eStatus.BR = {
-    top: eStatus.TL.top + elementRect2.height,
-    left: eStatus.TL.left + elementRect2.width
-  };
-}
-function leftCollideCheck(left, right) {
-  var leftSide = false, rightSide = false;
-  if (left - getBodyScrollLeft2() < ContainerLeft()) {
-    leftSide = true;
-  }
-  if (right > ContainerRight()) {
-    rightSide = true;
-  }
-  return {
-    leftSide,
-    rightSide
-  };
-}
-function leftFlip(target, edge, tEdge, pos, elementRect2, deepCheck) {
-  var collideSide = leftCollideCheck(edge.TL.left, edge.TR.left);
-  if (tEdge.TL.left - getBodyScrollLeft2() <= ContainerLeft()) {
-    collideSide.leftSide = false;
-  }
-  if (tEdge.TR.left > ContainerRight()) {
-    collideSide.rightSide = false;
-  }
-  if (collideSide.leftSide && !collideSide.rightSide || !collideSide.leftSide && collideSide.rightSide) {
-    if (pos.posX === "right") {
-      pos.posX = "left";
-    } else {
-      pos.posX = "right";
-    }
-    pos.offsetX = pos.offsetX + elementRect2.width;
-    pos.offsetX = -1 * pos.offsetX;
-    pos.position = calculatePosition(target, pos.posX, pos.posY, false);
-    setPosition(edge, pos, elementRect2);
-    if (deepCheck) {
-      leftFlip(target, edge, tEdge, pos, elementRect2, false);
-    }
-  }
-}
-function topFlip(target, edge, tEdge, pos, elementRect2, deepCheck) {
-  var collideSide = topCollideCheck(edge.TL.top, edge.BL.top);
-  if (tEdge.TL.top - getBodyScrollTop2() <= ContainerTop()) {
-    collideSide.topSide = false;
-  }
-  if (tEdge.BL.top >= ContainerBottom() && target.getBoundingClientRect().bottom < window.innerHeight) {
-    collideSide.bottomSide = false;
-  }
-  if (collideSide.topSide && !collideSide.bottomSide || !collideSide.topSide && collideSide.bottomSide) {
-    if (pos.posY === "top") {
-      pos.posY = "bottom";
-    } else {
-      pos.posY = "top";
-    }
-    pos.offsetY = pos.offsetY + elementRect2.height;
-    pos.offsetY = -1 * pos.offsetY;
-    pos.position = calculatePosition(target, pos.posX, pos.posY, false, elementRect2);
-    setPosition(edge, pos, elementRect2);
-    if (deepCheck) {
-      topFlip(target, edge, tEdge, pos, elementRect2, false);
-    }
-  }
-}
-function topCollideCheck(top, bottom) {
-  var topSide = false, bottomSide = false;
-  if (top - getBodyScrollTop2() < ContainerTop()) {
-    topSide = true;
-  }
-  if (bottom > ContainerBottom()) {
-    bottomSide = true;
-  }
-  return {
-    topSide,
-    bottomSide
-  };
-}
-function getTargetContainerWidth() {
-  return targetContainer.getBoundingClientRect().width;
-}
-function getTargetContainerHeight() {
-  return targetContainer.getBoundingClientRect().height;
-}
-function getTargetContainerLeft() {
-  return targetContainer.getBoundingClientRect().left;
-}
-function getTargetContainerTop() {
-  return targetContainer.getBoundingClientRect().top;
-}
-function ContainerTop() {
-  if (targetContainer) {
-    return getTargetContainerTop();
-  }
-  return 0;
-}
-function ContainerLeft() {
-  if (targetContainer) {
-    return getTargetContainerLeft();
-  }
-  return 0;
-}
-function ContainerRight() {
-  if (targetContainer) {
-    return getBodyScrollLeft2() + getTargetContainerLeft() + getTargetContainerWidth();
-  }
-  return getBodyScrollLeft2() + getViewPortWidth();
-}
-function ContainerBottom() {
-  if (targetContainer) {
-    return getBodyScrollTop2() + getTargetContainerTop() + getTargetContainerHeight();
-  }
-  return getBodyScrollTop2() + getViewPortHeight();
-}
-function getBodyScrollTop2() {
-  return parentDocument2.documentElement.scrollTop || parentDocument2.body.scrollTop;
-}
-function getBodyScrollLeft2() {
-  return parentDocument2.documentElement.scrollLeft || parentDocument2.body.scrollLeft;
-}
-function getViewPortHeight() {
-  return window.innerHeight;
-}
-function getViewPortWidth() {
-  var windowWidth = window.innerWidth;
-  var documentReact = document.documentElement.getBoundingClientRect();
-  var offsetWidth = isNullOrUndefined(document.documentElement) ? 0 : documentReact.width;
-  return windowWidth - (windowWidth - offsetWidth);
-}
-function destroy2() {
-  targetContainer = null;
-  parentDocument2 = null;
-}
-
-// node_modules/@syncfusion/ej2-popups/src/popup/popup.js
-var __extends10 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate9 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var PositionData = (
-  /** @class */
-  function(_super) {
-    __extends10(PositionData2, _super);
-    function PositionData2() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate9([Property("left")], PositionData2.prototype, "X", void 0);
-    __decorate9([Property("top")], PositionData2.prototype, "Y", void 0);
-    return PositionData2;
-  }(ChildProperty)
-);
-var CLASSNAMES = {
-  ROOT: "e-popup",
-  RTL: "e-rtl",
-  OPEN: "e-popup-open",
-  CLOSE: "e-popup-close"
-};
-var Popup = (
-  /** @class */
-  function(_super) {
-    __extends10(Popup2, _super);
-    function Popup2(element2, options) {
-      return _super.call(this, options, element2) || this;
-    }
-    Popup2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "width":
-            setStyleAttribute(this.element, {
-              "width": formatUnit(newProp.width)
-            });
-            break;
-          case "height":
-            setStyleAttribute(this.element, {
-              "height": formatUnit(newProp.height)
-            });
-            break;
-          case "zIndex":
-            setStyleAttribute(this.element, {
-              "zIndex": newProp.zIndex
-            });
-            break;
-          case "enableRtl":
-            this.setEnableRtl();
-            break;
-          case "position":
-          case "relateTo":
-            this.refreshPosition();
-            break;
-          case "offsetX": {
-            var x = newProp.offsetX - oldProp.offsetX;
-            this.element.style.left = (parseInt(this.element.style.left, 10) + x).toString() + "px";
-            break;
-          }
-          case "offsetY": {
-            var y = newProp.offsetY - oldProp.offsetY;
-            this.element.style.top = (parseInt(this.element.style.top, 10) + y).toString() + "px";
-            break;
-          }
-          case "content":
-            this.setContent();
-            break;
-          case "actionOnScroll":
-            if (newProp.actionOnScroll !== "none") {
-              this.wireScrollEvents();
-            } else {
-              this.unwireScrollEvents();
-            }
-            break;
-        }
-      }
-    };
-    Popup2.prototype.getModuleName = function() {
-      return "popup";
-    };
-    Popup2.prototype.resolveCollision = function() {
-      this.checkCollision();
-    };
-    Popup2.prototype.getPersistData = function() {
-      return this.addOnPersist([]);
-    };
-    Popup2.prototype.destroy = function() {
-      if (this.element.classList.contains("e-popup-open")) {
-        this.unwireEvents();
-      }
-      this.element.classList.remove(CLASSNAMES.ROOT, CLASSNAMES.RTL, CLASSNAMES.OPEN, CLASSNAMES.CLOSE);
-      this.content = null;
-      this.relateTo = null;
-      destroy2();
-      _super.prototype.destroy.call(this);
-    };
-    Popup2.prototype.render = function() {
-      this.element.classList.add(CLASSNAMES.ROOT);
-      var styles = {};
-      if (this.zIndex !== 1e3) {
-        styles.zIndex = this.zIndex;
-      }
-      if (this.width !== "auto") {
-        styles.width = formatUnit(this.width);
-      }
-      if (this.height !== "auto") {
-        styles.height = formatUnit(this.height);
-      }
-      setStyleAttribute(this.element, styles);
-      this.fixedParent = false;
-      this.setEnableRtl();
-      this.setContent();
-    };
-    Popup2.prototype.wireEvents = function() {
-      if (Browser.isDevice) {
-        EventHandler.add(window, "orientationchange", this.orientationOnChange, this);
-      }
-      if (this.actionOnScroll !== "none") {
-        this.wireScrollEvents();
-      }
-    };
-    Popup2.prototype.wireScrollEvents = function() {
-      if (this.getRelateToElement()) {
-        for (var _i = 0, _a = this.getScrollableParent(this.getRelateToElement()); _i < _a.length; _i++) {
-          var parent_1 = _a[_i];
-          EventHandler.add(parent_1, "scroll", this.scrollRefresh, this);
-        }
-      }
-    };
-    Popup2.prototype.unwireEvents = function() {
-      if (Browser.isDevice) {
-        EventHandler.remove(window, "orientationchange", this.orientationOnChange);
-      }
-      if (this.actionOnScroll !== "none") {
-        this.unwireScrollEvents();
-      }
-    };
-    Popup2.prototype.unwireScrollEvents = function() {
-      if (this.getRelateToElement()) {
-        for (var _i = 0, _a = this.getScrollableParent(this.getRelateToElement()); _i < _a.length; _i++) {
-          var parent_2 = _a[_i];
-          EventHandler.remove(parent_2, "scroll", this.scrollRefresh);
-        }
-      }
-    };
-    Popup2.prototype.getRelateToElement = function() {
-      var relateToElement = this.relateTo === "" || isNullOrUndefined(this.relateTo) ? document.body : this.relateTo;
-      this.setProperties({
-        relateTo: relateToElement
-      }, true);
-      return typeof this.relateTo === "string" ? document.querySelector(this.relateTo) : this.relateTo;
-    };
-    Popup2.prototype.scrollRefresh = function(e) {
-      if (this.actionOnScroll === "reposition") {
-        if (!isNullOrUndefined(this.element) && !(this.element.offsetParent === e.target || this.element.offsetParent && this.element.offsetParent.tagName === "BODY" && e.target.parentElement == null)) {
-          this.refreshPosition();
-        }
-      } else if (this.actionOnScroll === "hide") {
-        this.hide();
-      }
-      if (this.actionOnScroll !== "none") {
-        if (this.getRelateToElement()) {
-          var targetVisible = this.isElementOnViewport(this.getRelateToElement(), e.target);
-          if (!targetVisible && !this.targetInvisibleStatus) {
-            this.trigger("targetExitViewport");
-            this.targetInvisibleStatus = true;
-          } else if (targetVisible) {
-            this.targetInvisibleStatus = false;
-          }
-        }
-      }
-    };
-    Popup2.prototype.isElementOnViewport = function(relateToElement, scrollElement) {
-      var scrollParents = this.getScrollableParent(relateToElement);
-      for (var parent_3 = 0; parent_3 < scrollParents.length; parent_3++) {
-        if (this.isElementVisible(relateToElement, scrollParents[parent_3])) {
-          continue;
-        } else {
-          return false;
-        }
-      }
-      return true;
-    };
-    Popup2.prototype.isElementVisible = function(relateToElement, scrollElement) {
-      var rect = this.checkGetBoundingClientRect(relateToElement);
-      if (!rect.height || !rect.width) {
-        return false;
-      }
-      if (!isNullOrUndefined(this.checkGetBoundingClientRect(scrollElement))) {
-        var parent_4 = scrollElement.getBoundingClientRect();
-        return !(rect.bottom < parent_4.top) && !(rect.bottom > parent_4.bottom) && !(rect.right > parent_4.right) && !(rect.left < parent_4.left);
-      } else {
-        var win = window;
-        var windowView = {
-          top: win.scrollY,
-          left: win.scrollX,
-          right: win.scrollX + win.outerWidth,
-          bottom: win.scrollY + win.outerHeight
-        };
-        var off = calculatePosition(relateToElement);
-        var ele = {
-          top: off.top,
-          left: off.left,
-          right: off.left + rect.width,
-          bottom: off.top + rect.height
-        };
-        var elementView = {
-          top: windowView.bottom - ele.top,
-          left: windowView.right - ele.left,
-          bottom: ele.bottom - windowView.top,
-          right: ele.right - windowView.left
-        };
-        return elementView.top > 0 && elementView.left > 0 && elementView.right > 0 && elementView.bottom > 0;
-      }
-    };
-    Popup2.prototype.preRender = function() {
-    };
-    Popup2.prototype.setEnableRtl = function() {
-      this.reposition();
-      if (this.enableRtl) {
-        this.element.classList.add(CLASSNAMES.RTL);
-      } else {
-        this.element.classList.remove(CLASSNAMES.RTL);
-      }
-    };
-    Popup2.prototype.setContent = function() {
-      if (!isNullOrUndefined(this.content)) {
-        this.element.innerHTML = "";
-        if (typeof this.content === "string") {
-          this.element.textContent = this.content;
-        } else {
-          var relateToElem = this.getRelateToElement();
-          var props = this.content.props;
-          if (!relateToElem.classList.contains("e-dropdown-btn") || isNullOrUndefined(props)) {
-            this.element.appendChild(this.content);
-          }
-        }
-      }
-    };
-    Popup2.prototype.orientationOnChange = function() {
-      var _this = this;
-      setTimeout(function() {
-        _this.refreshPosition();
-      }, 200);
-    };
-    Popup2.prototype.refreshPosition = function(target, collision) {
-      if (!isNullOrUndefined(target)) {
-        this.checkFixedParent(target);
-      }
-      this.reposition();
-      if (!collision) {
-        this.checkCollision();
-      }
-    };
-    Popup2.prototype.reposition = function() {
-      var pos;
-      var position;
-      var relateToElement = this.getRelateToElement();
-      if (typeof this.position.X === "number" && typeof this.position.Y === "number") {
-        pos = {
-          left: this.position.X,
-          top: this.position.Y
-        };
-      } else if (typeof this.position.X === "string" && typeof this.position.Y === "number" || typeof this.position.X === "number" && typeof this.position.Y === "string") {
-        var parentDisplay = void 0;
-        var display = this.element.style.display;
-        this.element.style.display = "block";
-        if (this.element.classList.contains("e-dlg-modal")) {
-          parentDisplay = this.element.parentElement.style.display;
-          this.element.parentElement.style.display = "block";
-        }
-        position = this.getAnchorPosition(relateToElement, this.element, this.position, this.offsetX, this.offsetY);
-        if (typeof this.position.X === "string") {
-          pos = {
-            left: position.left,
-            top: this.position.Y
-          };
-        } else {
-          pos = {
-            left: this.position.X,
-            top: position.top
-          };
-        }
-        this.element.style.display = display;
-        if (this.element.classList.contains("e-dlg-modal")) {
-          this.element.parentElement.style.display = parentDisplay;
-        }
-      } else if (relateToElement) {
-        var height = this.element.clientHeight;
-        var display = this.element.style.display;
-        this.element.style.display = "block";
-        pos = this.getAnchorPosition(relateToElement, this.element, this.position, this.offsetX, this.offsetY, height);
-        this.element.style.display = display;
-      } else {
-        pos = {
-          left: 0,
-          top: 0
-        };
-      }
-      if (!isNullOrUndefined(pos)) {
-        this.element.style.left = pos.left + "px";
-        this.element.style.top = pos.top + "px";
-      }
-    };
-    Popup2.prototype.checkGetBoundingClientRect = function(ele) {
-      var eleRect;
-      try {
-        eleRect = ele.getBoundingClientRect();
-        return eleRect;
-      } catch (error) {
-        return null;
-      }
-    };
-    Popup2.prototype.getAnchorPosition = function(anchorEle, ele, position, offsetX, offsetY, height) {
-      if (height === void 0) {
-        height = 0;
-      }
-      var eleRect = this.checkGetBoundingClientRect(ele);
-      var anchorRect = this.checkGetBoundingClientRect(anchorEle);
-      if (isNullOrUndefined(eleRect) || isNullOrUndefined(anchorRect)) {
-        return null;
-      }
-      var anchor = anchorEle;
-      var anchorPos = {
-        left: 0,
-        top: 0
-      };
-      if (ele.offsetParent && ele.offsetParent.tagName === "BODY" && anchorEle.tagName === "BODY") {
-        anchorPos = calculatePosition(anchorEle);
-      } else {
-        if (ele.classList.contains("e-dlg-modal") && anchor.tagName !== "BODY") {
-          ele = ele.parentElement;
-        }
-        anchorPos = calculateRelativeBasedPosition(anchor, ele);
-      }
-      switch (position.X) {
-        default:
-        case "left":
-          break;
-        case "center":
-          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
-            anchorPos.left += window.innerWidth / 2 - eleRect.width / 2;
-          } else if (this.targetType === "container") {
-            anchorPos.left += anchorRect.width / 2 - eleRect.width / 2;
-          } else {
-            anchorPos.left += anchorRect.width / 2;
-          }
-          break;
-        case "right":
-          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
-            anchorPos.left += window.innerWidth - eleRect.width;
-          } else if (this.targetType === "container") {
-            var scaleX = 1;
-            var tranformElement = getTransformElement(ele);
-            if (tranformElement) {
-              var transformStyle = getComputedStyle(tranformElement).transform;
-              if (transformStyle !== "none") {
-                var matrix = new DOMMatrix(transformStyle);
-                scaleX = matrix.a;
-              }
-              var zoomStyle = getComputedStyle(tranformElement).zoom;
-              if (zoomStyle !== "none") {
-                var bodyZoom = getZoomValue(document.body);
-                scaleX = bodyZoom * scaleX;
-              }
-            }
-            anchorPos.left += (anchorRect.width - eleRect.width) / scaleX;
-          } else {
-            anchorPos.left += anchorRect.width;
-          }
-          break;
-      }
-      switch (position.Y) {
-        default:
-        case "top":
-          break;
-        case "center":
-          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
-            anchorPos.top += window.innerHeight / 2 - eleRect.height / 2;
-          } else if (this.targetType === "container") {
-            anchorPos.top += anchorRect.height / 2 - eleRect.height / 2;
-          } else {
-            anchorPos.top += anchorRect.height / 2;
-          }
-          break;
-        case "bottom":
-          if (ele.classList.contains("e-dlg-modal") && anchor.tagName === "BODY" && this.targetType === "container") {
-            anchorPos.top += window.innerHeight - eleRect.height;
-          } else if (this.targetType === "container" && !ele.classList.contains("e-dialog")) {
-            anchorPos.top += anchorRect.height - eleRect.height;
-          } else if (this.targetType === "container" && ele.classList.contains("e-dialog")) {
-            anchorPos.top += anchorRect.height - height;
-          } else {
-            anchorPos.top += anchorRect.height;
-          }
-          break;
-      }
-      anchorPos.left += offsetX;
-      anchorPos.top += offsetY;
-      return anchorPos;
-    };
-    Popup2.prototype.callFlip = function(param) {
-      var relateToElement = this.getRelateToElement();
-      flip(this.element, relateToElement, this.offsetX, this.offsetY, this.position.X, this.position.Y, this.viewPortElement, param, this.fixedParent);
-    };
-    Popup2.prototype.callFit = function(param) {
-      if (isCollide(this.element, this.viewPortElement).length !== 0) {
-        if (isNullOrUndefined(this.viewPortElement)) {
-          var data = fit(this.element, this.viewPortElement, param);
-          if (param.X) {
-            this.element.style.left = data.left + "px";
-          }
-          if (param.Y) {
-            this.element.style.top = data.top + "px";
-          }
-        } else {
-          var elementRect2 = this.checkGetBoundingClientRect(this.element);
-          var viewPortRect = this.checkGetBoundingClientRect(this.viewPortElement);
-          if (isNullOrUndefined(elementRect2) || isNullOrUndefined(viewPortRect)) {
-            return null;
-          }
-          if (param && param.Y === true) {
-            if (viewPortRect.top > elementRect2.top) {
-              this.element.style.top = "0px";
-            } else if (viewPortRect.bottom < elementRect2.bottom) {
-              this.element.style.top = parseInt(this.element.style.top, 10) - (elementRect2.bottom - viewPortRect.bottom) + "px";
-            }
-          }
-          if (param && param.X === true) {
-            if (viewPortRect.right < elementRect2.right) {
-              this.element.style.left = parseInt(this.element.style.left, 10) - (elementRect2.right - viewPortRect.right) + "px";
-            } else if (viewPortRect.left > elementRect2.left) {
-              this.element.style.left = parseInt(this.element.style.left, 10) + (viewPortRect.left - elementRect2.left) + "px";
-            }
-          }
-        }
-      }
-    };
-    Popup2.prototype.checkCollision = function() {
-      var horz = this.collision.X;
-      var vert = this.collision.Y;
-      if (horz === "none" && vert === "none") {
-        return;
-      }
-      if (horz === "flip" && vert === "flip") {
-        this.callFlip({
-          X: true,
-          Y: true
-        });
-      } else if (horz === "fit" && vert === "fit") {
-        this.callFit({
-          X: true,
-          Y: true
-        });
-      } else {
-        if (horz === "flip") {
-          this.callFlip({
-            X: true,
-            Y: false
-          });
-        } else if (vert === "flip") {
-          this.callFlip({
-            Y: true,
-            X: false
-          });
-        }
-        if (horz === "fit") {
-          this.callFit({
-            X: true,
-            Y: false
-          });
-        } else if (vert === "fit") {
-          this.callFit({
-            X: false,
-            Y: true
-          });
-        }
-      }
-    };
-    Popup2.prototype.show = function(animationOptions, relativeElement) {
-      var _this = this;
-      this.wireEvents();
-      this.getRelateToElement();
-      if (this.zIndex === 1e3 || !isNullOrUndefined(relativeElement)) {
-        var zIndexElement = isNullOrUndefined(relativeElement) ? this.element : relativeElement;
-        this.zIndex = getZindexPartial(zIndexElement);
-        setStyleAttribute(this.element, {
-          "zIndex": this.zIndex
-        });
-      }
-      animationOptions = !isNullOrUndefined(animationOptions) && typeof animationOptions === "object" ? animationOptions : this.showAnimation;
-      if (this.collision.X !== "none" || this.collision.Y !== "none") {
-        removeClass([this.element], CLASSNAMES.CLOSE);
-        addClass([this.element], CLASSNAMES.OPEN);
-        this.checkCollision();
-        removeClass([this.element], CLASSNAMES.OPEN);
-        addClass([this.element], CLASSNAMES.CLOSE);
-      }
-      if (!isNullOrUndefined(animationOptions)) {
-        animationOptions.begin = function() {
-          if (!_this.isDestroyed) {
-            removeClass([_this.element], CLASSNAMES.CLOSE);
-            addClass([_this.element], CLASSNAMES.OPEN);
-          }
-        };
-        animationOptions.end = function() {
-          if (!_this.isDestroyed) {
-            _this.trigger("open");
-          }
-        };
-        new Animation(animationOptions).animate(this.element);
-      } else {
-        removeClass([this.element], CLASSNAMES.CLOSE);
-        addClass([this.element], CLASSNAMES.OPEN);
-        this.trigger("open");
-      }
-    };
-    Popup2.prototype.hide = function(animationOptions) {
-      var _this = this;
-      animationOptions = !isNullOrUndefined(animationOptions) && typeof animationOptions === "object" ? animationOptions : this.hideAnimation;
-      if (!isNullOrUndefined(animationOptions)) {
-        animationOptions.end = function() {
-          if (!_this.isDestroyed) {
-            removeClass([_this.element], CLASSNAMES.OPEN);
-            addClass([_this.element], CLASSNAMES.CLOSE);
-            _this.trigger("close");
-          }
-        };
-        new Animation(animationOptions).animate(this.element);
-      } else {
-        removeClass([this.element], CLASSNAMES.OPEN);
-        addClass([this.element], CLASSNAMES.CLOSE);
-        this.trigger("close");
-      }
-      this.unwireEvents();
-    };
-    Popup2.prototype.getScrollableParent = function(element2) {
-      this.checkFixedParent(element2);
-      return getScrollableParent(element2, this.fixedParent);
-    };
-    Popup2.prototype.checkFixedParent = function(element2) {
-      var parent = element2.parentElement;
-      while (parent && parent.tagName !== "HTML") {
-        var parentStyle = getComputedStyle(parent);
-        if ((parentStyle.position === "fixed" || parentStyle.position === "sticky") && !isNullOrUndefined(this.element) && this.element.offsetParent && this.element.offsetParent.tagName === "BODY" && getComputedStyle(this.element.offsetParent).overflow !== "hidden") {
-          this.element.style.top = window.scrollY > parseInt(this.element.style.top, 10) ? formatUnit(window.scrollY - parseInt(this.element.style.top, 10)) : formatUnit(parseInt(this.element.style.top, 10) - window.scrollY);
-          this.element.style.position = "fixed";
-          this.fixedParent = true;
-        }
-        parent = parent.parentElement;
-        if (!isNullOrUndefined(this.element) && isNullOrUndefined(this.element.offsetParent) && parentStyle.position === "fixed" && this.element.style.position === "fixed") {
-          this.fixedParent = true;
-        }
-      }
-    };
-    __decorate9([Property("auto")], Popup2.prototype, "height", void 0);
-    __decorate9([Property("auto")], Popup2.prototype, "width", void 0);
-    __decorate9([Property(null)], Popup2.prototype, "content", void 0);
-    __decorate9([Property("container")], Popup2.prototype, "targetType", void 0);
-    __decorate9([Property(null)], Popup2.prototype, "viewPortElement", void 0);
-    __decorate9([Property({
-      X: "none",
-      Y: "none"
-    })], Popup2.prototype, "collision", void 0);
-    __decorate9([Property("")], Popup2.prototype, "relateTo", void 0);
-    __decorate9([Complex({}, PositionData)], Popup2.prototype, "position", void 0);
-    __decorate9([Property(0)], Popup2.prototype, "offsetX", void 0);
-    __decorate9([Property(0)], Popup2.prototype, "offsetY", void 0);
-    __decorate9([Property(1e3)], Popup2.prototype, "zIndex", void 0);
-    __decorate9([Property(false)], Popup2.prototype, "enableRtl", void 0);
-    __decorate9([Property("reposition")], Popup2.prototype, "actionOnScroll", void 0);
-    __decorate9([Property(null)], Popup2.prototype, "showAnimation", void 0);
-    __decorate9([Property(null)], Popup2.prototype, "hideAnimation", void 0);
-    __decorate9([Event()], Popup2.prototype, "open", void 0);
-    __decorate9([Event()], Popup2.prototype, "close", void 0);
-    __decorate9([Event()], Popup2.prototype, "targetExitViewport", void 0);
-    Popup2 = __decorate9([NotifyPropertyChanges], Popup2);
-    return Popup2;
-  }(Component)
-);
-function getScrollableParent(element2, fixedParent2) {
-  var eleStyle = getComputedStyle(element2);
-  var scrollParents = [];
-  var overflowRegex = /(auto|scroll)/;
-  var parent = element2.parentElement;
-  while (parent && parent.tagName !== "HTML") {
-    var parentStyle = getComputedStyle(parent);
-    if (!(eleStyle.position === "absolute" && parentStyle.position === "static") && overflowRegex.test(parentStyle.overflow + parentStyle.overflowY + parentStyle.overflowX)) {
-      scrollParents.push(parent);
-    }
-    parent = parent.parentElement;
-  }
-  if (!fixedParent2) {
-    scrollParents.push(document);
-  }
-  return scrollParents;
-}
-function getZindexPartial(element2) {
-  var parent = element2.parentElement;
-  var parentZindex = [];
-  while (parent) {
-    if (parent.tagName !== "BODY") {
-      var index = document.defaultView.getComputedStyle(parent, null).getPropertyValue("z-index");
-      var position = document.defaultView.getComputedStyle(parent, null).getPropertyValue("position");
-      if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
-        parentZindex.push(index);
-      }
-      parent = parent.parentElement;
-    } else {
-      break;
-    }
-  }
-  var childrenZindex = [];
-  for (var i = 0; i < document.body.children.length; i++) {
-    if (!element2.isEqualNode(document.body.children[i])) {
-      var index = document.defaultView.getComputedStyle(document.body.children[i], null).getPropertyValue("z-index");
-      var position = document.defaultView.getComputedStyle(document.body.children[i], null).getPropertyValue("position");
-      if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
-        childrenZindex.push(index);
-      }
-    }
-  }
-  childrenZindex.push("999");
-  var siblingsZindex = [];
-  if (!isNullOrUndefined(element2.parentElement) && element2.parentElement.tagName !== "BODY") {
-    var childNodes = [].slice.call(element2.parentElement.children);
-    for (var i = 0; i < childNodes.length; i++) {
-      if (!element2.isEqualNode(childNodes[i])) {
-        var index = document.defaultView.getComputedStyle(childNodes[i], null).getPropertyValue("z-index");
-        var position = document.defaultView.getComputedStyle(childNodes[i], null).getPropertyValue("position");
-        if (index !== "auto" && position !== "static" && parseInt(index, 10) < 2147483647) {
-          siblingsZindex.push(index);
-        }
-      }
-    }
-  }
-  var finalValue = parentZindex.concat(childrenZindex, siblingsZindex);
-  var currentZindexValue = Math.max.apply(Math, finalValue) + 1;
-  return currentZindexValue > 2147483647 ? 2147483647 : currentZindexValue;
-}
-
-// node_modules/@syncfusion/ej2-popups/src/common/resize.js
-var elementClass = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
-var RESIZE_HANDLER = "e-resize-handle";
-var FOCUSED_HANDLER = "e-focused-handle";
-var DIALOG_RESIZABLE = "e-dlg-resizable";
-var RESTRICT_LEFT = ["e-restrict-left"];
-var RESIZE_WITHIN_VIEWPORT = "e-resize-viewport";
-var dialogBorderResize = ["north", "west", "east", "south"];
-var targetElement;
-var selectedHandler;
-var originalWidth = 0;
-var originalHeight = 0;
-var originalX = 0;
-var originalY = 0;
-var originalMouseX = 0;
-var originalMouseY = 0;
-var minHeight;
-var maxHeight;
-var minWidth;
-var maxWidth;
-var containerElement;
-var resizeStart = null;
-var resize = null;
-var resizeEnd = null;
-var resizeWestWidth;
-var resizeCount = 0;
-var setLeft = true;
-var previousWidth = 0;
-var setWidth = true;
-function createResize(args) {
-  resizeStart = args.resizeBegin;
-  resize = args.resizing;
-  resizeEnd = args.resizeComplete;
-  targetElement = getDOMElement(args.element);
-  containerElement = getDOMElement(args.boundary);
-  var directions = args.direction.split(" ");
-  for (var i = 0; i < directions.length; i++) {
-    if (dialogBorderResize.indexOf(directions[i]) >= 0 && directions[i]) {
-      setBorderResizeElm(directions[i]);
-    } else if (directions[i].trim() !== "") {
-      var resizeHandler = createElement("div", {
-        className: "e-icons " + RESIZE_HANDLER + " e-" + directions[i]
-      });
-      targetElement.appendChild(resizeHandler);
-    }
-  }
-  minHeight = args.minHeight;
-  minWidth = args.minWidth;
-  maxWidth = args.maxWidth;
-  maxHeight = args.maxHeight;
-  resizeCount++;
-  if (args.proxy && args.proxy.element && args.proxy.element.classList.contains("e-dialog")) {
-    wireEvents(args.proxy);
-  } else {
-    wireEvents();
-  }
-}
-function setBorderResizeElm(direction) {
-  calculateValues();
-  var borderBottom = createElement("span", {
-    attrs: {
-      "unselectable": "on",
-      "contenteditable": "false"
-    }
-  });
-  borderBottom.setAttribute("class", "e-dialog-border-resize e-" + direction);
-  if (direction === "south") {
-    borderBottom.style.height = "2px";
-    borderBottom.style.width = "100%";
-    borderBottom.style.bottom = "0px";
-    borderBottom.style.left = "0px";
-  }
-  if (direction === "north") {
-    borderBottom.style.height = "2px";
-    borderBottom.style.width = "100%";
-    borderBottom.style.top = "0px";
-    borderBottom.style.left = "0px";
-  }
-  if (direction === "east") {
-    borderBottom.style.height = "100%";
-    borderBottom.style.width = "2px";
-    borderBottom.style.right = "0px";
-    borderBottom.style.top = "0px";
-  }
-  if (direction === "west") {
-    borderBottom.style.height = "100%";
-    borderBottom.style.width = "2px";
-    borderBottom.style.left = "0px";
-    borderBottom.style.top = "0px";
-  }
-  targetElement.appendChild(borderBottom);
-}
-function getDOMElement(element2) {
-  var domElement;
-  if (!isNullOrUndefined(element2)) {
-    if (typeof element2 === "string") {
-      domElement = document.querySelector(element2);
-    } else {
-      domElement = element2;
-    }
-  }
-  return domElement;
-}
-function wireEvents(args) {
-  var context = args || this;
-  var resizers = targetElement.querySelectorAll("." + RESIZE_HANDLER);
-  for (var i = 0; i < resizers.length; i++) {
-    selectedHandler = resizers[i];
-    EventHandler.add(selectedHandler, "mousedown", onMouseDown, context);
-    var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
-    EventHandler.add(selectedHandler, eventName, onTouchStart, context);
-  }
-  var borderResizers = targetElement.querySelectorAll(".e-dialog-border-resize");
-  if (!isNullOrUndefined(borderResizers)) {
-    for (var i = 0; i < borderResizers.length; i++) {
-      selectedHandler = borderResizers[i];
-      EventHandler.add(selectedHandler, "mousedown", onMouseDown, context);
-      var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
-      EventHandler.add(selectedHandler, eventName, onTouchStart, context);
-    }
-  }
-}
-function getEventType(e) {
-  return e.indexOf("mouse") > -1 ? "mouse" : "touch";
-}
-function onMouseDown(e) {
-  e.preventDefault();
-  targetElement = e.target.parentElement;
-  calculateValues();
-  originalMouseX = e.pageX;
-  originalMouseY = e.pageY;
-  e.target.classList.add(FOCUSED_HANDLER);
-  if (!isNullOrUndefined(resizeStart)) {
-    var proxy_1 = this;
-    if (resizeStart(e, proxy_1) === true) {
-      return;
-    }
-  }
-  if (this.targetEle && targetElement && targetElement.querySelector("." + DIALOG_RESIZABLE)) {
-    containerElement = this.target === "body" ? null : this.targetEle;
-    maxWidth = this.targetEle.clientWidth;
-    maxHeight = this.targetEle.clientHeight;
-  }
-  var target = isNullOrUndefined(containerElement) ? document : containerElement;
-  EventHandler.add(target, "mousemove", onMouseMove, this);
-  EventHandler.add(document, "mouseup", onMouseUp, this);
-  for (var i = 0; i < RESTRICT_LEFT.length; i++) {
-    if (targetElement.classList.contains(RESTRICT_LEFT[i])) {
-      setLeft = false;
-    } else {
-      setLeft = true;
-    }
-  }
-}
-function onMouseUp(e) {
-  var touchMoveEvent = Browser.info.name === "msie" ? "pointermove" : "touchmove";
-  var touchEndEvent = Browser.info.name === "msie" ? "pointerup" : "touchend";
-  var target = isNullOrUndefined(containerElement) ? document : containerElement;
-  var eventName = Browser.info.name === "msie" ? "pointerdown" : "touchstart";
-  EventHandler.remove(target, "mousemove", onMouseMove);
-  EventHandler.remove(target, touchMoveEvent, onMouseMove);
-  EventHandler.remove(target, eventName, onMouseMove);
-  if (!isNullOrUndefined(document.body.querySelector("." + FOCUSED_HANDLER))) {
-    document.body.querySelector("." + FOCUSED_HANDLER).classList.remove(FOCUSED_HANDLER);
-  }
-  if (!isNullOrUndefined(resizeEnd)) {
-    var proxy_2 = this;
-    resizeEnd(e, proxy_2);
-  }
-  EventHandler.remove(document, "mouseup", onMouseUp);
-  EventHandler.remove(document, touchEndEvent, onMouseUp);
-}
-function calculateValues() {
-  originalWidth = parseFloat(getComputedStyle(targetElement, null).getPropertyValue("width").replace("px", ""));
-  originalHeight = parseFloat(getComputedStyle(targetElement, null).getPropertyValue("height").replace("px", ""));
-  originalX = targetElement.getBoundingClientRect().left;
-  originalY = targetElement.getBoundingClientRect().top;
-}
-function onTouchStart(e) {
-  targetElement = e.target.parentElement;
-  calculateValues();
-  var dialogResizeElement = targetElement.classList.contains("e-dialog");
-  if ((e.target.classList.contains(RESIZE_HANDLER) || e.target.classList.contains("e-dialog-border-resize")) && dialogResizeElement) {
-    e.target.classList.add(FOCUSED_HANDLER);
-  }
-  var coordinates = e.touches ? e.changedTouches[0] : e;
-  originalMouseX = coordinates.pageX;
-  originalMouseY = coordinates.pageY;
-  if (!isNullOrUndefined(resizeStart)) {
-    var proxy_3 = this;
-    if (resizeStart(e, proxy_3) === true) {
-      return;
-    }
-  }
-  var touchMoveEvent = Browser.info.name === "msie" ? "pointermove" : "touchmove";
-  var touchEndEvent = Browser.info.name === "msie" ? "pointerup" : "touchend";
-  var target = isNullOrUndefined(containerElement) ? document : containerElement;
-  EventHandler.add(target, touchMoveEvent, onMouseMove, this);
-  EventHandler.add(document, touchEndEvent, onMouseUp, this);
-}
-function onMouseMove(e) {
-  if (e.target.classList.contains(RESIZE_HANDLER) && e.target.classList.contains(FOCUSED_HANDLER)) {
-    selectedHandler = e.target;
-  } else if (!isNullOrUndefined(document.body.querySelector("." + FOCUSED_HANDLER))) {
-    selectedHandler = document.body.querySelector("." + FOCUSED_HANDLER);
-  }
-  if (!isNullOrUndefined(selectedHandler)) {
-    var resizeTowards = "";
-    for (var i = 0; i < elementClass.length; i++) {
-      if (selectedHandler.classList.contains("e-" + elementClass[i])) {
-        resizeTowards = elementClass[i];
-      }
-    }
-    if (!isNullOrUndefined(resize)) {
-      var proxy_4 = this;
-      resize(e, proxy_4);
-    }
-    switch (resizeTowards) {
-      case "south":
-        resizeSouth(e);
-        break;
-      case "north":
-        resizeNorth(e);
-        break;
-      case "west":
-        resizeWest(e);
-        break;
-      case "east":
-        resizeEast(e);
-        break;
-      case "south-east":
-        resizeSouth(e);
-        resizeEast(e);
-        break;
-      case "south-west":
-        resizeSouth(e);
-        resizeWest(e);
-        break;
-      case "north-east":
-        resizeNorth(e);
-        resizeEast(e);
-        break;
-      case "north-west":
-        resizeNorth(e);
-        resizeWest(e);
-        break;
-      default:
-        break;
-    }
-  }
-}
-function getClientRectValues(element2) {
-  return element2.getBoundingClientRect();
-}
-function resizeSouth(e) {
-  var documentHeight = document.documentElement.clientHeight;
-  var calculateValue = false;
-  var coordinates = e.touches ? e.changedTouches[0] : e;
-  var currentpageY = coordinates.pageY;
-  var targetRectValues = getClientRectValues(targetElement);
-  var containerRectValues;
-  if (!isNullOrUndefined(containerElement)) {
-    containerRectValues = getClientRectValues(containerElement);
-  }
-  if (!isNullOrUndefined(containerElement)) {
-    calculateValue = true;
-  } else if (isNullOrUndefined(containerElement) && (documentHeight - currentpageY >= 0 || targetRectValues.top < 0)) {
-    calculateValue = true;
-  }
-  var calculatedHeight = originalHeight + (currentpageY - originalMouseY);
-  calculatedHeight = calculatedHeight > minHeight ? calculatedHeight : minHeight;
-  var containerTop = 0;
-  if (!isNullOrUndefined(containerElement)) {
-    containerTop = containerRectValues.top;
-  }
-  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetHeight - containerElement.clientHeight;
-  var topWithoutborder = targetRectValues.top - containerTop - borderValue / 2;
-  topWithoutborder = topWithoutborder < 0 ? 0 : topWithoutborder;
-  if (targetRectValues.top > 0 && topWithoutborder + calculatedHeight > maxHeight) {
-    calculateValue = false;
-    if (targetElement.classList.contains(RESIZE_WITHIN_VIEWPORT)) {
-      return;
-    }
-    targetElement.style.height = maxHeight - parseInt(topWithoutborder.toString(), 10) + "px";
-    return;
-  }
-  var targetTop = 0;
-  if (calculateValue) {
-    if (targetRectValues.top < 0 && documentHeight + (targetRectValues.height + targetRectValues.top) > 0) {
-      targetTop = targetRectValues.top;
-      if (calculatedHeight + targetTop <= 30) {
-        calculatedHeight = targetRectValues.height - (targetRectValues.height + targetRectValues.top) + 30;
-      }
-    }
-    if (calculatedHeight + targetRectValues.top >= maxHeight) {
-      targetElement.style.height = targetRectValues.height + (documentHeight - (targetRectValues.height + targetRectValues.top)) + "px";
-    }
-    var calculatedTop = isNullOrUndefined(containerElement) ? targetTop : topWithoutborder;
-    if (calculatedHeight >= minHeight && calculatedHeight + calculatedTop <= maxHeight) {
-      targetElement.style.height = calculatedHeight + "px";
-    }
-  }
-}
-function resizeNorth(e) {
-  var calculateValue = false;
-  var boundaryRectValues;
-  var pageY = getEventType(e.type) === "mouse" ? e.pageY : e.touches[0].pageY;
-  var targetRectValues = getClientRectValues(targetElement);
-  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetHeight - containerElement.clientHeight;
-  if (!isNullOrUndefined(containerElement)) {
-    boundaryRectValues = getClientRectValues(containerElement);
-  }
-  if (!isNullOrUndefined(containerElement) && targetRectValues.top - boundaryRectValues.top > 0) {
-    calculateValue = true;
-  } else if (isNullOrUndefined(containerElement) && pageY > 0) {
-    calculateValue = true;
-  } else if (!isNullOrUndefined(containerElement) && Math.floor(targetRectValues.top - boundaryRectValues.top + targetRectValues.height + (boundaryRectValues.bottom - targetRectValues.bottom)) - borderValue <= maxHeight) {
-    calculateValue = true;
-  }
-  var currentHeight = originalHeight - (pageY - originalMouseY);
-  if (calculateValue) {
-    if (currentHeight >= minHeight && currentHeight <= maxHeight) {
-      var containerTop = 0;
-      if (!isNullOrUndefined(containerElement)) {
-        containerTop = boundaryRectValues.top;
-      }
-      var top_1 = originalY - containerTop + (pageY - originalMouseY);
-      top_1 = top_1 > 0 ? top_1 : 1;
-      targetElement.style.height = currentHeight + "px";
-      targetElement.style.top = top_1 + "px";
-    }
-  }
-}
-function resizeWest(e) {
-  var documentWidth = document.documentElement.clientWidth;
-  var calculateValue = false;
-  var rectValues;
-  if (!isNullOrUndefined(containerElement)) {
-    rectValues = getClientRectValues(containerElement);
-  }
-  var pageX = getEventType(e.type) === "mouse" ? e.pageX : e.touches[0].pageX;
-  var targetRectValues = getClientRectValues(targetElement);
-  var borderValue = isNullOrUndefined(containerElement) ? 0 : containerElement.offsetWidth - containerElement.clientWidth;
-  var left = isNullOrUndefined(containerElement) ? 0 : rectValues.left;
-  var containerWidth = isNullOrUndefined(containerElement) ? 0 : rectValues.width;
-  if (isNullOrUndefined(resizeWestWidth)) {
-    if (!isNullOrUndefined(containerElement)) {
-      resizeWestWidth = targetRectValues.left - left - borderValue / 2 + targetRectValues.width;
-      resizeWestWidth = resizeWestWidth + (containerWidth - borderValue - resizeWestWidth);
-    } else {
-      resizeWestWidth = documentWidth;
-    }
-  }
-  if (!isNullOrUndefined(containerElement) && Math.floor(targetRectValues.left - rectValues.left + targetRectValues.width + (rectValues.right - targetRectValues.right)) - borderValue <= maxWidth) {
-    calculateValue = true;
-  } else if (isNullOrUndefined(containerElement) && pageX >= 0) {
-    calculateValue = true;
-  }
-  var calculatedWidth = originalWidth - (pageX - originalMouseX);
-  if (setLeft) {
-    calculatedWidth = calculatedWidth > resizeWestWidth ? resizeWestWidth : calculatedWidth;
-  }
-  if (calculateValue) {
-    if (calculatedWidth >= minWidth && calculatedWidth <= maxWidth) {
-      var containerLeft = 0;
-      if (!isNullOrUndefined(containerElement)) {
-        containerLeft = rectValues.left;
-      }
-      var left_1 = originalX - containerLeft + (pageX - originalMouseX);
-      left_1 = left_1 > 0 ? left_1 : 1;
-      if (calculatedWidth !== previousWidth && setWidth) {
-        targetElement.style.width = calculatedWidth + "px";
-      }
-      if (setLeft) {
-        targetElement.style.left = left_1 + "px";
-        if (left_1 === 1) {
-          setWidth = false;
-        } else {
-          setWidth = true;
-        }
-      }
-    }
-  }
-  previousWidth = calculatedWidth;
-}
-function resizeEast(e) {
-  var documentWidth = document.documentElement.clientWidth;
-  var calculateValue = false;
-  var containerRectValues;
-  if (!isNullOrUndefined(containerElement)) {
-    containerRectValues = getClientRectValues(containerElement);
-  }
-  var coordinates = e.touches ? e.changedTouches[0] : e;
-  var pageX = coordinates.pageX;
-  var targetRectValues = getClientRectValues(targetElement);
-  if (!isNullOrUndefined(containerElement) && (targetRectValues.left - containerRectValues.left + targetRectValues.width <= maxWidth || targetRectValues.right - containerRectValues.left >= targetRectValues.width)) {
-    calculateValue = true;
-  } else if (isNullOrUndefined(containerElement) && documentWidth - pageX > 0) {
-    calculateValue = true;
-  }
-  var calculatedWidth = originalWidth + (pageX - originalMouseX);
-  var containerLeft = 0;
-  if (!isNullOrUndefined(containerElement)) {
-    containerLeft = containerRectValues.left;
-  }
-  if (targetRectValues.left - containerLeft + calculatedWidth > maxWidth) {
-    calculateValue = false;
-    if (targetElement.classList.contains(RESIZE_WITHIN_VIEWPORT)) {
-      return;
-    }
-    targetElement.style.width = maxWidth - (targetRectValues.left - containerLeft) + "px";
-  }
-  if (calculateValue) {
-    if (calculatedWidth >= minWidth && calculatedWidth <= maxWidth) {
-      targetElement.style.width = calculatedWidth + "px";
-    }
-  }
-}
-function setMinHeight(minimumHeight) {
-  minHeight = minimumHeight;
-}
-function setMaxWidth(value) {
-  maxWidth = value;
-}
-function setMaxHeight(value) {
-  maxHeight = value;
-}
-function removeResize() {
-  var handlers = targetElement.querySelectorAll("." + RESIZE_HANDLER);
-  for (var i = 0; i < handlers.length; i++) {
-    detach(handlers[i]);
-  }
-  var borderResizers = targetElement.querySelectorAll(".e-dialog-border-resize");
-  if (!isNullOrUndefined(borderResizers)) {
-    for (var i = 0; i < borderResizers.length; i++) {
-      detach(borderResizers[i]);
-    }
-  }
-}
-function resizeDestroy() {
-  resizeCount--;
-  if (resizeCount === 0) {
-    targetElement = null;
-    selectedHandler = null;
-    containerElement = null;
-    resizeWestWidth = null;
-    resizeStart = null;
-    resize = null;
-    resizeEnd = null;
-  }
-}
-
-// node_modules/@syncfusion/ej2-popups/src/dialog/dialog.js
-var __extends11 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate10 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var ButtonProps = (
-  /** @class */
-  function(_super) {
-    __extends11(ButtonProps2, _super);
-    function ButtonProps2() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate10([Property(true)], ButtonProps2.prototype, "isFlat", void 0);
-    __decorate10([Property()], ButtonProps2.prototype, "buttonModel", void 0);
-    __decorate10([Property("Button")], ButtonProps2.prototype, "type", void 0);
-    __decorate10([Event()], ButtonProps2.prototype, "click", void 0);
-    return ButtonProps2;
-  }(ChildProperty)
-);
-var AnimationSettings = (
-  /** @class */
-  function(_super) {
-    __extends11(AnimationSettings3, _super);
-    function AnimationSettings3() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate10([Property("Fade")], AnimationSettings3.prototype, "effect", void 0);
-    __decorate10([Property(400)], AnimationSettings3.prototype, "duration", void 0);
-    __decorate10([Property(0)], AnimationSettings3.prototype, "delay", void 0);
-    return AnimationSettings3;
-  }(ChildProperty)
-);
-var ROOT = "e-dialog";
-var RTL4 = "e-rtl";
-var DLG_HEADER_CONTENT = "e-dlg-header-content";
-var DLG_HEADER = "e-dlg-header";
-var DLG_FOOTER_CONTENT = "e-footer-content";
-var MODAL_DLG = "e-dlg-modal";
-var DLG_CONTENT = "e-dlg-content";
-var DLG_CLOSE_ICON = "e-icon-dlg-close";
-var DLG_OVERLAY = "e-dlg-overlay";
-var DLG_TARGET = "e-dlg-target";
-var DLG_CONTAINER = "e-dlg-container";
-var SCROLL_DISABLED = "e-scroll-disabled";
-var DLG_PRIMARY_BUTTON = "e-primary";
-var ICON = "e-icons";
-var POPUP_ROOT = "e-popup";
-var DEVICE = "e-device";
-var FULLSCREEN = "e-dlg-fullscreen";
-var DLG_CLOSE_ICON_BTN = "e-dlg-closeicon-btn";
-var DLG_HIDE = "e-popup-close";
-var DLG_SHOW = "e-popup-open";
-var DLG_UTIL_DEFAULT_TITLE = "Information";
-var DLG_UTIL_ROOT = "e-scroll-disabled";
-var DLG_UTIL_ALERT = "e-alert-dialog";
-var DLG_UTIL_CONFIRM = "e-confirm-dialog";
-var DLG_RESIZABLE = "e-dlg-resizable";
-var DLG_RESTRICT_LEFT_VALUE = "e-restrict-left";
-var DLG_RESTRICT_WIDTH_VALUE = "e-resize-viewport";
-var DLG_REF_ELEMENT = "e-dlg-ref-element";
-var DLG_USER_ACTION_CLOSED = "user action";
-var DLG_CLOSE_ICON_CLOSED = "close icon";
-var DLG_ESCAPE_CLOSED = "escape";
-var DLG_OVERLAYCLICK_CLOSED = "overlayClick";
-var DLG_DRAG = "e-draggable";
-var FOCUSABLE_ELEMENTS_SELECTOR = 'input,select,textarea,button:enabled,a,[contenteditable="true"],[tabindex]';
-var MODAL_COUNT_ATTR = "data-e-dlg-open-count";
-var Dialog = (
-  /** @class */
-  function(_super) {
-    __extends11(Dialog2, _super);
-    function Dialog2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.needsID = true;
-      return _this;
-    }
-    Dialog2.prototype.render = function() {
-      this.initialize();
-      this.initRender();
-      this.wireEvents();
-      if (this.width === "100%") {
-        this.element.style.width = "";
-      }
-      if (this.minHeight !== "") {
-        this.element.style.minHeight = formatUnit(this.minHeight);
-      }
-      if (this.enableResize) {
-        this.setResize();
-        if (this.isModal) {
-          this.isModelResize = true;
-        }
-        if (this.animationSettings.effect === "None") {
-          this.getMinHeight();
-        }
-      }
-      this.renderComplete();
-    };
-    Dialog2.prototype.initializeValue = function() {
-      this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
-    };
-    Dialog2.prototype.preRender = function() {
-      var _this = this;
-      this.initializeValue();
-      this.headerContent = null;
-      this.allowMaxHeight = true;
-      this.preventVisibility = true;
-      this.clonedEle = this.element.cloneNode(true);
-      this.closeIconClickEventHandler = function(event2) {
-        _this.dlgClosedBy = DLG_CLOSE_ICON_CLOSED;
-        _this.hide(event2);
-      };
-      this.dlgOverlayClickEventHandler = function(event2) {
-        _this.dlgClosedBy = DLG_OVERLAYCLICK_CLOSED;
-        event2.preventFocus = false;
-        _this.trigger("overlayClick", event2, function(overlayClickEventArgs) {
-          if (!overlayClickEventArgs.preventFocus) {
-            _this.focusContent();
-          }
-          _this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
-        });
-      };
-      var localeText = {
-        close: "Close"
-      };
-      this.l10n = new L10n("dialog", localeText, this.locale);
-      this.checkPositionData();
-      if (isNullOrUndefined(this.target)) {
-        var prevOnChange = this.isProtectedOnChange;
-        this.isProtectedOnChange = true;
-        this.target = document.body;
-        this.isProtectedOnChange = prevOnChange;
-      }
-    };
-    Dialog2.prototype.incrementModalCount = function(element2) {
-      var targetElement2 = element2 || document.body;
-      var count = parseInt(targetElement2.getAttribute(MODAL_COUNT_ATTR) || "0", 10);
-      count = isNaN(count) ? 1 : count + 1;
-      targetElement2.setAttribute(MODAL_COUNT_ATTR, count.toString());
-      if (count === 1) {
-        addClass([targetElement2], [DLG_TARGET, SCROLL_DISABLED]);
-      }
-    };
-    Dialog2.prototype.decrementModalCount = function(element2) {
-      var targetElement2 = element2 || document.body;
-      var count = parseInt(targetElement2.getAttribute(MODAL_COUNT_ATTR) || "0", 10);
-      count = isNaN(count) ? 0 : Math.max(0, count - 1);
-      if (count === 0) {
-        targetElement2.removeAttribute(MODAL_COUNT_ATTR);
-        removeClass([targetElement2], [DLG_TARGET, SCROLL_DISABLED]);
-      } else {
-        targetElement2.setAttribute(MODAL_COUNT_ATTR, count.toString());
-      }
-    };
-    Dialog2.prototype.updatePersistData = function() {
-      if (this.enablePersistence) {
-        this.setProperties({
-          width: parseFloat(this.element.style.width),
-          height: parseFloat(this.element.style.height),
-          position: {
-            X: parseFloat(this.dragObj.element.style.left),
-            Y: parseFloat(this.dragObj.element.style.top)
-          }
-        }, true);
-      }
-    };
-    Dialog2.prototype.isNumberValue = function(value) {
-      var isNumber = /^[-+]?\d*\.?\d+$/.test(value);
-      return isNumber;
-    };
-    Dialog2.prototype.checkPositionData = function() {
-      if (!isNullOrUndefined(this.position)) {
-        if (!isNullOrUndefined(this.position.X) && typeof this.position.X !== "number") {
-          var isNumber = this.isNumberValue(this.position.X);
-          if (isNumber) {
-            var prevOnChange = this.isProtectedOnChange;
-            this.isProtectedOnChange = true;
-            this.position.X = parseFloat(this.position.X);
-            this.isProtectedOnChange = prevOnChange;
-          }
-        }
-        if (!isNullOrUndefined(this.position.Y) && typeof this.position.Y !== "number") {
-          var isNumber = this.isNumberValue(this.position.Y);
-          if (isNumber) {
-            var prevOnChange = this.isProtectedOnChange;
-            this.isProtectedOnChange = true;
-            this.position.Y = parseFloat(this.position.Y);
-            this.isProtectedOnChange = prevOnChange;
-          }
-        }
-      }
-    };
-    Dialog2.prototype.getEle = function(list, selector) {
-      var element2 = void 0;
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].classList.contains(selector)) {
-          element2 = list[i];
-          break;
-        }
-      }
-      return element2;
-    };
-    Dialog2.prototype.getMinHeight = function() {
-      var computedHeaderHeight = "0px";
-      var computedFooterHeight = "0px";
-      if (!isNullOrUndefined(this.element.querySelector("." + DLG_HEADER_CONTENT))) {
-        computedHeaderHeight = getComputedStyle(this.headerContent).height;
-      }
-      var footerEle = this.getEle(this.element.children, DLG_FOOTER_CONTENT);
-      if (!isNullOrUndefined(footerEle)) {
-        computedFooterHeight = getComputedStyle(footerEle).height;
-      }
-      var headerHeight = parseInt(computedHeaderHeight.slice(0, computedHeaderHeight.indexOf("p")), 10);
-      var footerHeight = parseInt(computedFooterHeight.slice(0, computedFooterHeight.indexOf("p")), 10);
-      setMinHeight(headerHeight + 30 + (isNaN(footerHeight) ? 0 : footerHeight));
-      return headerHeight + 30 + footerHeight;
-    };
-    Dialog2.prototype.onResizeStart = function(args, dialogObj) {
-      dialogObj.trigger("resizeStart", args);
-      if (!args.cancel && this.isModelResize && !isNullOrUndefined(this.dlgContainer) && this.dlgContainer.classList.contains("e-dlg-" + this.position.X + "-" + this.position.Y)) {
-        this.setPopupPosition();
-        this.dlgContainer.classList.remove("e-dlg-" + this.position.X + "-" + this.position.Y);
-        var targetType = this.getTargetContainer(this.target);
-        if (targetType instanceof Element) {
-          var computedStyle = window.getComputedStyle(targetType);
-          if (computedStyle.getPropertyValue("direction") === "rtl") {
-            this.element.style.position = "absolute";
-          } else {
-            this.element.style.position = "relative";
-          }
-        } else {
-          this.element.style.position = "relative";
-        }
-        if (this.element.classList.contains(DLG_RESTRICT_LEFT_VALUE)) {
-          this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
-        }
-        this.isModelResize = false;
-      }
-      return args.cancel;
-    };
-    Dialog2.prototype.onResizing = function(args, dialogObj) {
-      dialogObj.trigger("resizing", args);
-    };
-    Dialog2.prototype.onResizeComplete = function(args, dialogObj) {
-      dialogObj.trigger("resizeStop", args);
-      this.updatePersistData();
-    };
-    Dialog2.prototype.setResize = function() {
-      if (this.enableResize) {
-        this.element.classList.add(DLG_RESIZABLE);
-        var computedHeight = getComputedStyle(this.element).minHeight;
-        var computedWidth = getComputedStyle(this.element).minWidth;
-        var direction = "";
-        for (var i = 0; i < this.resizeHandles.length; i++) {
-          if (this.resizeHandles[i] === "All") {
-            direction = "south north east west north-east north-west south-east south-west";
-            break;
-          } else {
-            var directionValue = "";
-            switch (this.resizeHandles[i].toString()) {
-              case "SouthEast":
-                directionValue = "south-east";
-                break;
-              case "SouthWest":
-                directionValue = "south-west";
-                break;
-              case "NorthEast":
-                directionValue = "north-east";
-                break;
-              case "NorthWest":
-                directionValue = "north-west";
-                break;
-              default:
-                directionValue = this.resizeHandles[i].toString();
-                break;
-            }
-            direction += directionValue.toLocaleLowerCase() + " ";
-          }
-        }
-        if (this.enableRtl && direction.trim() === "south-east") {
-          direction = "south-west";
-        } else if (this.enableRtl && direction.trim() === "south-west") {
-          direction = "south-east";
-        }
-        if (this.isModal && this.enableRtl) {
-          this.element.classList.add(DLG_RESTRICT_LEFT_VALUE);
-        } else if (this.isModal && this.target === document.body) {
-          this.element.classList.add(DLG_RESTRICT_WIDTH_VALUE);
-        }
-        createResize({
-          element: this.element,
-          direction,
-          minHeight: parseInt(computedHeight.slice(0, computedWidth.indexOf("p")), 10),
-          maxHeight: this.targetEle.clientHeight,
-          minWidth: parseInt(computedWidth.slice(0, computedWidth.indexOf("p")), 10),
-          maxWidth: this.targetEle.clientWidth,
-          boundary: this.target === document.body ? null : this.targetEle,
-          resizeBegin: this.onResizeStart.bind(this),
-          resizeComplete: this.onResizeComplete.bind(this),
-          resizing: this.onResizing.bind(this),
-          proxy: this
-        });
-        this.wireWindowResizeEvent();
-      } else {
-        removeResize();
-        this.unWireWindowResizeEvent();
-        if (this.isModal) {
-          this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
-        } else {
-          this.element.classList.remove(DLG_RESTRICT_WIDTH_VALUE);
-        }
-        this.element.classList.remove(DLG_RESIZABLE);
-      }
-    };
-    Dialog2.prototype.isActiveBtn = function(btnArray, isButton) {
-      var buttonObj;
-      if (!isNullOrUndefined(btnArray) && btnArray.length > 0) {
-        for (var i = 0; i < btnArray.length; i++) {
-          var btn = btnArray[i];
-          if (btn) {
-            var isDisabled = isButton ? btn.element.disabled : btn.disabled;
-            var isHidden = isButton ? btn.element.hidden : btn.hidden;
-            if (!isDisabled && !isHidden) {
-              buttonObj = btn;
-            }
-          }
-        }
-      }
-      return buttonObj;
-    };
-    Dialog2.prototype.getFocusElement = function(target) {
-      var items = target.querySelectorAll(FOCUSABLE_ELEMENTS_SELECTOR);
-      return {
-        element: this.isActiveBtn(items, false)
-      };
-    };
-    Dialog2.prototype.keyDown = function(event2) {
-      var _this = this;
-      if (event2.keyCode === 9) {
-        if (this.isModal) {
-          var buttonObj = void 0;
-          if (!isNullOrUndefined(this.btnObj)) {
-            buttonObj = this.isActiveBtn(this.btnObj, true);
-          }
-          if (isNullOrUndefined(this.btnObj) && !isNullOrUndefined(this.ftrTemplateContent)) {
-            buttonObj = this.getFocusElement(this.ftrTemplateContent);
-            if (isNullOrUndefined(this.btnObj) && (!buttonObj || isNullOrUndefined(buttonObj.element))) {
-              var focusableItems = this.element.querySelectorAll(FOCUSABLE_ELEMENTS_SELECTOR);
-              if (focusableItems.length > 0) {
-                var validFocusableItems = [];
-                for (var i = 0; i < focusableItems.length; i++) {
-                  if (!(focusableItems[i].hasAttribute("tabindex") && focusableItems[i].getAttribute("tabindex") === "-1")) {
-                    validFocusableItems.push(focusableItems[i]);
-                  }
-                }
-                if (validFocusableItems.length > 0 && document.activeElement === validFocusableItems[validFocusableItems.length - 1]) {
-                  event2.preventDefault();
-                  this.focusableElements(this.element).focus();
-                }
-              }
-            }
-          }
-          if (isNullOrUndefined(this.btnObj) && isNullOrUndefined(this.ftrTemplateContent) && !isNullOrUndefined(this.contentEle)) {
-            buttonObj = this.getFocusElement(this.contentEle);
-          }
-          if (!event2.shiftKey && (!isNullOrUndefined(this.btnObj) && isNullOrUndefined(buttonObj) || isNullOrUndefined(this.btnObj) && isNullOrUndefined(buttonObj.element) || document.activeElement === buttonObj.element || isNullOrUndefined(buttonObj))) {
-            event2.preventDefault();
-            this.focusableElements(this.element).focus();
-          }
-          if (document.activeElement === this.focusableElements(this.element) && event2.shiftKey) {
-            event2.preventDefault();
-            if (!isNullOrUndefined(buttonObj)) {
-              buttonObj.element.focus();
-            }
-          }
-        }
-      }
-      var element2 = document.activeElement;
-      var isTagName = ["input", "textarea"].indexOf(element2.tagName.toLowerCase()) > -1;
-      var isContentEdit = false;
-      if (!isTagName) {
-        isContentEdit = element2.hasAttribute("contenteditable") && element2.getAttribute("contenteditable") === "true";
-      }
-      if (event2.keyCode === 27 && this.closeOnEscape) {
-        this.dlgClosedBy = DLG_ESCAPE_CLOSED;
-        var query = document.querySelector(".e-popup-open:not(.e-dialog)");
-        if (!(!isNullOrUndefined(query) && !query.classList.contains("e-toolbar-pop") && !query.classList.contains("e-slider-tooltip"))) {
-          this.hide(event2);
-        }
-      }
-      if (event2.keyCode === 13 && !event2.ctrlKey && element2.tagName.toLowerCase() !== "textarea" && isTagName && !isNullOrUndefined(this.primaryButtonEle) || event2.keyCode === 13 && event2.ctrlKey && (element2.tagName.toLowerCase() === "textarea" || isContentEdit) && !isNullOrUndefined(this.primaryButtonEle)) {
-        var buttonIndex_1;
-        var firstPrimary = this.buttons.some(function(data, index) {
-          buttonIndex_1 = index;
-          var buttonModel = data.buttonModel;
-          return !isNullOrUndefined(buttonModel) && buttonModel.isPrimary === true;
-        });
-        if (firstPrimary && typeof this.buttons[buttonIndex_1].click === "function" && !this.primaryButtonEle.disabled) {
-          setTimeout(function() {
-            _this.buttons[buttonIndex_1].click.call(_this, event2);
-          });
-        }
-      }
-    };
-    Dialog2.prototype.initialize = function() {
-      if (!isNullOrUndefined(this.target)) {
-        this.targetEle = typeof this.target === "string" ? document.querySelector(this.target) : this.target;
-      }
-      if (!this.isBlazorServerRender()) {
-        addClass([this.element], ROOT);
-      }
-      if (Browser.isDevice) {
-        addClass([this.element], DEVICE);
-      }
-      if (!this.isBlazorServerRender()) {
-        this.setCSSClass();
-      }
-      this.setMaxHeight();
-    };
-    Dialog2.prototype.initRender = function() {
-      var _this = this;
-      this.initialRender = true;
-      if (!this.isBlazorServerRender()) {
-        attributes(this.element, {
-          role: "dialog"
-        });
-      }
-      if (this.zIndex === 1e3) {
-        this.setzIndex(this.element, false);
-        this.calculatezIndex = true;
-      } else {
-        this.calculatezIndex = false;
-      }
-      this.setTargetContent();
-      if (this.header !== "" && !isNullOrUndefined(this.header)) {
-        this.setHeader();
-      }
-      this.renderCloseIcon();
-      this.setContent();
-      if (this.footerTemplate !== "" && !isNullOrUndefined(this.footerTemplate)) {
-        this.setFooterTemplate();
-      } else if (!isNullOrUndefined(this.buttons[0]) && !isNullOrUndefined(this.buttons[0].buttonModel)) {
-        this.setButton();
-      }
-      if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
-        this.setAllowDragging();
-      }
-      attributes(this.element, {
-        "aria-modal": this.isModal ? "true" : "false"
-      });
-      if (this.isModal) {
-        this.setIsModal();
-      }
-      if (this.element.classList.contains(DLG_UTIL_ALERT) !== true && this.element.classList.contains(DLG_UTIL_CONFIRM) !== true && !isNullOrUndefined(this.element.parentElement)) {
-        var parentEle = this.isModal ? this.dlgContainer.parentElement : this.element.parentElement;
-        this.refElement = this.createElement("div", {
-          className: DLG_REF_ELEMENT
-        });
-        parentEle.insertBefore(this.refElement, this.isModal ? this.dlgContainer : this.element);
-      }
-      if (!isNullOrUndefined(this.targetEle)) {
-        if (this.isModal) {
-          this.targetEle.appendChild(this.dlgContainer);
-        } else {
-          this.targetEle.appendChild(this.element);
-        }
-      }
-      this.popupObj = new Popup(this.element, {
-        height: this.height,
-        width: this.width,
-        zIndex: this.zIndex,
-        relateTo: this.target,
-        actionOnScroll: "none",
-        enableRtl: this.enableRtl,
-        // eslint-disable-next-line
-        open: function(event2) {
-          var eventArgs = {
-            container: _this.isModal ? _this.dlgContainer : _this.element,
-            element: _this.element,
-            target: _this.target,
-            preventFocus: false
-          };
-          if (_this.enableResize) {
-            _this.resetResizeIcon();
-          }
-          _this.trigger("open", eventArgs, function(openEventArgs) {
-            if (!openEventArgs.preventFocus) {
-              _this.focusContent();
-            }
-          });
-        },
-        // eslint-disable-next-line
-        close: function(event2) {
-          if (_this.isModal) {
-            addClass([_this.dlgOverlay], "e-fade");
-          }
-          _this.unBindEvent(_this.element);
-          if (_this.isModal) {
-            _this.dlgContainer.style.display = "none";
-          }
-          var activeEle = document.activeElement;
-          if (!isNullOrUndefined(activeEle) && !isNullOrUndefined(activeEle.blur)) {
-            activeEle.blur();
-          }
-          _this.trigger("close", _this.closeArgs);
-          if (!isNullOrUndefined(_this.storeActiveElement) && !isNullOrUndefined(_this.storeActiveElement.focus) && !_this.closeArgs.preventFocus) {
-            _this.storeActiveElement.focus();
-          }
-        }
-      });
-      this.positionChange();
-      this.setEnableRTL();
-      if (!this.isBlazorServerRender()) {
-        addClass([this.element], DLG_HIDE);
-        if (this.isModal) {
-          this.setOverlayZindex();
-        }
-      }
-      if (this.visible) {
-        this.show();
-        if (this.isModal) {
-          var targetType = this.getTargetContainer(this.target);
-          if (targetType instanceof Element) {
-            var computedStyle = window.getComputedStyle(targetType);
-            if (computedStyle.getPropertyValue("direction") === "rtl") {
-              this.setPopupPosition();
-            }
-          }
-        }
-      } else {
-        if (this.isModal) {
-          this.dlgOverlay.style.display = "none";
-        }
-      }
-      this.initialRender = false;
-    };
-    Dialog2.prototype.getTargetContainer = function(targetValue) {
-      var targetElement2 = null;
-      if (typeof targetValue === "string") {
-        if (targetValue.startsWith("#")) {
-          targetElement2 = document.getElementById(targetValue.substring(1));
-        } else if (targetValue.startsWith(".")) {
-          var elements = document.getElementsByClassName(targetValue.substring(1));
-          targetElement2 = elements.length > 0 ? elements[0] : null;
-        } else {
-          if (!(targetValue instanceof HTMLElement) && targetValue !== document.body) {
-            targetElement2 = document.querySelector(targetValue);
-          }
-        }
-      } else if (targetValue instanceof HTMLElement) {
-        targetElement2 = targetValue;
-      }
-      return targetElement2;
-    };
-    Dialog2.prototype.resetResizeIcon = function() {
-      var dialogConHeight = this.getMinHeight();
-      if (this.targetEle.offsetHeight < dialogConHeight) {
-        var className = this.enableRtl ? "e-south-west" : "e-south-east";
-        var resizeIcon = this.element.querySelector("." + className);
-        if (!isNullOrUndefined(resizeIcon)) {
-          resizeIcon.style.bottom = "-" + dialogConHeight.toString() + "px";
-        }
-      }
-    };
-    Dialog2.prototype.setOverlayZindex = function(zIndexValue) {
-      var zIndex;
-      if (isNullOrUndefined(zIndexValue)) {
-        zIndex = parseInt(this.element.style.zIndex, 10) ? parseInt(this.element.style.zIndex, 10) : this.zIndex;
-      } else {
-        zIndex = zIndexValue;
-      }
-      this.dlgOverlay.style.zIndex = (zIndex - 1).toString();
-      this.dlgContainer.style.zIndex = zIndex.toString();
-    };
-    Dialog2.prototype.positionChange = function() {
-      if (this.isModal) {
-        if (!isNaN(parseFloat(this.position.X)) && !isNaN(parseFloat(this.position.Y))) {
-          this.setPopupPosition();
-        } else if (!isNaN(parseFloat(this.position.X)) && isNaN(parseFloat(this.position.Y)) || isNaN(parseFloat(this.position.X)) && !isNaN(parseFloat(this.position.Y))) {
-          this.setPopupPosition();
-        } else {
-          this.element.style.top = "0px";
-          this.element.style.left = "0px";
-          this.dlgContainer.classList.add("e-dlg-" + this.position.X + "-" + this.position.Y);
-        }
-      } else {
-        this.setPopupPosition();
-      }
-    };
-    Dialog2.prototype.setPopupPosition = function() {
-      this.popupObj.setProperties({
-        position: {
-          X: this.position.X,
-          Y: this.position.Y
-        }
-      });
-    };
-    Dialog2.prototype.setAllowDragging = function() {
-      var _this = this;
-      var handleContent = "." + DLG_HEADER_CONTENT;
-      if (!this.element.classList.contains(DLG_DRAG)) {
-        this.dragObj = new Draggable(this.element, {
-          clone: false,
-          isDragScroll: true,
-          abort: ".e-dlg-closeicon-btn",
-          handle: handleContent,
-          dragStart: function(event2) {
-            _this.trigger("dragStart", event2, function(dragEventArgs) {
-              if (isBlazor()) {
-                dragEventArgs.bindEvents(event2.dragElement);
-              }
-            });
-          },
-          dragStop: function(event2) {
-            if (_this.isModal) {
-              _this.IsDragStop = true;
-              if (!isNullOrUndefined(_this.position)) {
-                _this.dlgContainer.classList.remove("e-dlg-" + _this.position.X + "-" + _this.position.Y);
-              }
-              var targetType = _this.getTargetContainer(_this.target);
-              if (targetType instanceof Element) {
-                var computedStyle = window.getComputedStyle(targetType);
-                if (computedStyle.getPropertyValue("direction") === "rtl") {
-                  _this.element.style.position = "absolute";
-                } else {
-                  _this.element.style.position = "relative";
-                }
-              } else {
-                _this.element.style.position = "relative";
-              }
-            }
-            _this.trigger("dragStop", event2);
-            _this.isModelResize = false;
-            _this.element.classList.remove(DLG_RESTRICT_LEFT_VALUE);
-            _this.updatePersistData();
-          },
-          drag: function(event2) {
-            _this.trigger("drag", event2);
-          }
-        });
-        if (!isNullOrUndefined(this.targetEle)) {
-          this.dragObj.dragArea = this.targetEle;
-        }
-      }
-    };
-    Dialog2.prototype.setButton = function() {
-      if (!this.isBlazorServerRender()) {
-        this.buttonContent = [];
-        this.btnObj = [];
-        for (var i = 0; i < this.buttons.length; i++) {
-          if (isNullOrUndefined(this.buttons[i].buttonModel)) {
-            continue;
-          }
-          var buttonType = !isNullOrUndefined(this.buttons[i].type) ? this.buttons[i].type.toLowerCase() : "button";
-          var btn = this.createElement("button", {
-            className: this.cssClass,
-            attrs: {
-              type: buttonType,
-              tabindex: "0"
-            }
-          });
-          this.buttonContent.push(btn.outerHTML);
-        }
-        this.setFooterTemplate();
-      }
-      var footerBtn;
-      for (var i = 0, childNodes = this.element.children; i < childNodes.length; i++) {
-        if (childNodes[i].classList.contains(DLG_FOOTER_CONTENT)) {
-          footerBtn = childNodes[i].querySelectorAll("button");
-        }
-      }
-      for (var i = 0; i < this.buttons.length; i++) {
-        if (isNullOrUndefined(this.buttons[i].buttonModel)) {
-          continue;
-        }
-        if (!this.isBlazorServerRender()) {
-          this.btnObj[i] = new Button(this.buttons[i].buttonModel);
-        }
-        if (!isNullOrUndefined(this.ftrTemplateContent) && footerBtn.length > 0) {
-          if (typeof this.buttons[i].click === "function") {
-            EventHandler.add(footerBtn[i], "click", this.buttons[i].click, this);
-          }
-          if (typeof this.buttons[i].click === "object") {
-            EventHandler.add(footerBtn[i], "click", this.buttonClickHandler.bind(this, i), this);
-          }
-        }
-        if (!this.isBlazorServerRender() && !isNullOrUndefined(this.ftrTemplateContent)) {
-          this.btnObj[i].appendTo(this.ftrTemplateContent.children[i]);
-          if (this.buttons[i].isFlat) {
-            this.btnObj[i].element.classList.add("e-flat");
-          }
-          this.primaryButtonEle = this.element.getElementsByClassName("e-primary")[0];
-        }
-      }
-    };
-    Dialog2.prototype.buttonClickHandler = function(index) {
-      this.trigger("buttons[" + index + "].click", {});
-    };
-    Dialog2.prototype.setContent = function() {
-      this.contentEle = this.createElement("div", {
-        className: DLG_CONTENT,
-        id: this.element.id + "_dialog-content"
-      });
-      if (this.headerEle) {
-        attributes(this.element, {
-          "aria-describedby": this.element.id + "_title " + this.element.id + "_dialog-content"
-        });
-      } else {
-        attributes(this.element, {
-          "aria-describedby": this.element.id + "_dialog-content"
-        });
-      }
-      if (this.innerContentElement) {
-        this.contentEle.appendChild(this.innerContentElement);
-      } else if (!isNullOrUndefined(this.content) && this.content !== "" || !this.initialRender) {
-        if (typeof this.content === "string" && !isBlazor()) {
-          this.setTemplate(this.content, this.contentEle, "content");
-        } else if (this.content instanceof HTMLElement) {
-          this.contentEle.appendChild(this.content);
-        } else {
-          this.setTemplate(this.content, this.contentEle, "content");
-        }
-      }
-      if (!isNullOrUndefined(this.headerContent)) {
-        this.element.insertBefore(this.contentEle, this.element.children[1]);
-      } else {
-        this.element.insertBefore(this.contentEle, this.element.children[0]);
-      }
-      if (this.height === "auto") {
-        if (!this.isBlazorServerRender() && Browser.isIE && this.element.style.width === "" && !isNullOrUndefined(this.width)) {
-          this.element.style.width = formatUnit(this.width);
-        }
-        this.setMaxHeight();
-      }
-    };
-    Dialog2.prototype.setTemplate = function(template, toElement, prop) {
-      var templateFn;
-      var templateProps;
-      if (toElement.classList.contains(DLG_HEADER)) {
-        templateProps = this.element.id + "header";
-      } else if (toElement.classList.contains(DLG_FOOTER_CONTENT)) {
-        templateProps = this.element.id + "footerTemplate";
-      } else {
-        templateProps = this.element.id + "content";
-      }
-      var templateValue;
-      if (!isNullOrUndefined(template.outerHTML)) {
-        toElement.appendChild(template);
-      } else if (typeof template === "string" || typeof template !== "string" || isBlazor() && !this.isStringTemplate) {
-        if (typeof template === "string") {
-          template = this.sanitizeHelper(template);
-        }
-        if (this.isVue || typeof template !== "string") {
-          templateFn = compile(template);
-          templateValue = template;
-        } else {
-          toElement.innerHTML = template;
-        }
-      }
-      var fromElements = [];
-      if (!isNullOrUndefined(templateFn)) {
-        var isString = isBlazor() && !this.isStringTemplate && templateValue.indexOf("<div>Blazor") === 0 ? this.isStringTemplate : true;
-        for (var _i = 0, _a = templateFn({}, this, prop, templateProps, isString); _i < _a.length; _i++) {
-          var item = _a[_i];
-          fromElements.push(item);
-        }
-        append([].slice.call(fromElements), toElement);
-      }
-    };
-    Dialog2.prototype.sanitizeHelper = function(value) {
-      if (this.enableHtmlSanitizer) {
-        var dialogItem = SanitizeHtmlHelper.beforeSanitize();
-        var beforeEvent = {
-          cancel: false,
-          helper: null
-        };
-        extend(dialogItem, dialogItem, beforeEvent);
-        this.trigger("beforeSanitizeHtml", dialogItem);
-        if (dialogItem.cancel && !isNullOrUndefined(dialogItem.helper)) {
-          value = dialogItem.helper(value);
-        } else if (!dialogItem.cancel) {
-          value = SanitizeHtmlHelper.serializeValue(dialogItem, value);
-        }
-      }
-      return value;
-    };
-    Dialog2.prototype.setMaxHeight = function() {
-      if (!this.allowMaxHeight) {
-        return;
-      }
-      var display = this.element.style.display;
-      this.element.style.display = "none";
-      this.element.style.maxHeight = !isNullOrUndefined(this.target) && this.targetEle.offsetHeight < window.innerHeight ? this.targetEle.offsetHeight - 20 + "px" : window.innerHeight - 20 + "px";
-      this.element.style.display = display;
-      if (Browser.isIE && this.height === "auto" && !isNullOrUndefined(this.contentEle) && this.element.offsetHeight < this.contentEle.offsetHeight) {
-        this.element.style.height = "inherit";
-      }
-    };
-    Dialog2.prototype.setEnableRTL = function() {
-      if (!this.isBlazorServerRender()) {
-        if (this.enableRtl) {
-          addClass([this.element], RTL4);
-        } else {
-          removeClass([this.element], RTL4);
-        }
-      }
-      if (!isNullOrUndefined(this.element.querySelector(".e-resize-handle"))) {
-        removeResize();
-        this.setResize();
-      }
-    };
-    Dialog2.prototype.setTargetContent = function() {
-      var _this = this;
-      if (isNullOrUndefined(this.content) || this.content === "") {
-        var isContent = this.element.innerHTML.replace(/\s|<(\/?|\/?)(!--!--)>/g, "") !== "";
-        if (this.element.children.length > 0 || isContent) {
-          this.innerContentElement = document.createDocumentFragment();
-          [].slice.call(this.element.childNodes).forEach(function(el) {
-            if (el.nodeType !== 8) {
-              _this.innerContentElement.appendChild(el);
-            }
-          });
-        }
-      }
-    };
-    Dialog2.prototype.setHeader = function() {
-      if (this.headerEle) {
-        this.headerEle.innerHTML = "";
-      } else {
-        this.headerEle = this.createElement("div", {
-          id: this.element.id + "_title",
-          className: DLG_HEADER
-        });
-      }
-      this.createHeaderContent();
-      this.headerContent.appendChild(this.headerEle);
-      this.setTemplate(this.header, this.headerEle, "header");
-      attributes(this.element, {
-        "aria-describedby": this.element.id + "_title"
-      });
-      attributes(this.element, {
-        "aria-labelledby": this.element.id + "_dialog-header"
-      });
-      this.element.insertBefore(this.headerContent, this.element.children[0]);
-      if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
-        this.setAllowDragging();
-      }
-    };
-    Dialog2.prototype.setFooterTemplate = function() {
-      if (this.ftrTemplateContent) {
-        this.ftrTemplateContent.innerHTML = "";
-      } else {
-        this.ftrTemplateContent = this.createElement("div", {
-          className: DLG_FOOTER_CONTENT
-        });
-      }
-      if (this.footerTemplate !== "" && !isNullOrUndefined(this.footerTemplate)) {
-        this.setTemplate(this.footerTemplate, this.ftrTemplateContent, "footerTemplate");
-      } else {
-        this.ftrTemplateContent.innerHTML = this.buttonContent.join("");
-      }
-      this.element.appendChild(this.ftrTemplateContent);
-    };
-    Dialog2.prototype.createHeaderContent = function() {
-      if (isNullOrUndefined(this.headerContent)) {
-        this.headerContent = this.createElement("div", {
-          id: this.element.id + "_dialog-header",
-          className: DLG_HEADER_CONTENT
-        });
-      }
-    };
-    Dialog2.prototype.renderCloseIcon = function() {
-      if (this.showCloseIcon) {
-        this.closeIcon = this.createElement("button", {
-          className: DLG_CLOSE_ICON_BTN,
-          attrs: {
-            type: "button"
-          }
-        });
-        this.closeIconBtnObj = new Button({
-          cssClass: "e-flat",
-          iconCss: DLG_CLOSE_ICON + " " + ICON
-        });
-        this.closeIconTitle();
-        if (!isNullOrUndefined(this.headerContent)) {
-          prepend([this.closeIcon], this.headerContent);
-        } else {
-          this.createHeaderContent();
-          prepend([this.closeIcon], this.headerContent);
-          this.element.insertBefore(this.headerContent, this.element.children[0]);
-        }
-        this.closeIconBtnObj.appendTo(this.closeIcon);
-      }
-    };
-    Dialog2.prototype.closeIconTitle = function() {
-      this.l10n.setLocale(this.locale);
-      var closeIconTitle = this.l10n.getConstant("close");
-      this.closeIcon.setAttribute("title", closeIconTitle);
-      this.closeIcon.setAttribute("aria-label", closeIconTitle);
-    };
-    Dialog2.prototype.setCSSClass = function(oldCSSClass) {
-      if (oldCSSClass) {
-        removeClass([this.element], oldCSSClass.split(" "));
-        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
-          removeClass([this.dlgContainer], oldCSSClass.split(" "));
-        }
-      }
-      if (this.cssClass) {
-        addClass([this.element], this.cssClass.split(" "));
-        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
-          addClass([this.dlgContainer], this.cssClass.split(" "));
-        }
-      }
-    };
-    Dialog2.prototype.setIsModal = function() {
-      this.dlgContainer = this.createElement("div", {
-        className: DLG_CONTAINER
-      });
-      this.setCSSClass();
-      this.element.classList.remove(DLG_SHOW);
-      this.element.parentNode.insertBefore(this.dlgContainer, this.element);
-      this.dlgContainer.appendChild(this.element);
-      addClass([this.element], MODAL_DLG);
-      this.dlgOverlay = this.createElement("div", {
-        className: DLG_OVERLAY
-      });
-      this.dlgOverlay.style.zIndex = (this.zIndex - 1).toString();
-      this.dlgContainer.appendChild(this.dlgOverlay);
-    };
-    Dialog2.prototype.getValidFocusNode = function(items) {
-      var node;
-      for (var u = 0; u < items.length; u++) {
-        node = items[u];
-        if ((node.clientHeight > 0 || node.tagName.toLowerCase() === "a" && node.hasAttribute("href")) && node.tabIndex > -1 && !node.disabled && !this.disableElement(node, '[disabled],[aria-disabled="true"],[type="hidden"]')) {
-          return node;
-        } else {
-          node = null;
-        }
-      }
-      return node;
-    };
-    Dialog2.prototype.focusableElements = function(content) {
-      if (!isNullOrUndefined(content)) {
-        var value = 'input,select,textarea,button,a,[contenteditable="true"],[tabindex]';
-        var items = content.querySelectorAll(value);
-        return this.getValidFocusNode(items);
-      }
-      return null;
-    };
-    Dialog2.prototype.getAutoFocusNode = function(container) {
-      var node = container.querySelector("." + DLG_CLOSE_ICON_BTN);
-      var value = "[autofocus]";
-      var items = container.querySelectorAll(value);
-      var validNode = this.getValidFocusNode(items);
-      if (isBlazor()) {
-        this.primaryButtonEle = this.element.getElementsByClassName("e-primary")[0];
-      }
-      if (!isNullOrUndefined(validNode)) {
-        node = validNode;
-      } else {
-        validNode = this.focusableElements(this.contentEle);
-        if (!isNullOrUndefined(validNode)) {
-          return node = validNode;
-        } else if (!isNullOrUndefined(this.primaryButtonEle)) {
-          return this.element.querySelector("." + DLG_PRIMARY_BUTTON);
-        }
-      }
-      return node;
-    };
-    Dialog2.prototype.disableElement = function(element2, t) {
-      var elementMatch = element2 ? element2.matches : null;
-      if (elementMatch) {
-        for (; element2; element2 = element2.parentNode) {
-          if (element2 instanceof Element && elementMatch.call(element2, t)) {
-            return element2;
-          }
-        }
-      }
-      return null;
-    };
-    Dialog2.prototype.focusContent = function() {
-      var element2 = this.getAutoFocusNode(this.element);
-      var node = !isNullOrUndefined(element2) ? element2 : this.element;
-      var userAgent = Browser.userAgent;
-      if (userAgent.indexOf("MSIE ") > 0 || userAgent.indexOf("Trident/") > 0) {
-        this.element.focus();
-      }
-      node.focus();
-      this.unBindEvent(this.element);
-      this.bindEvent(this.element);
-    };
-    Dialog2.prototype.bindEvent = function(element2) {
-      EventHandler.add(element2, "keydown", this.keyDown, this);
-    };
-    Dialog2.prototype.unBindEvent = function(element2) {
-      EventHandler.remove(element2, "keydown", this.keyDown);
-    };
-    Dialog2.prototype.updateSanitizeContent = function() {
-      if (!this.isBlazorServerRender()) {
-        this.contentEle.innerHTML = this.sanitizeHelper(this.content);
-      }
-    };
-    Dialog2.prototype.isBlazorServerRender = function() {
-      return isBlazor() && this.isServerRendered;
-    };
-    Dialog2.prototype.getModuleName = function() {
-      return "dialog";
-    };
-    Dialog2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      if (!this.element.classList.contains(ROOT)) {
-        return;
-      }
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "content":
-            if (!isNullOrUndefined(this.content) && this.content !== "") {
-              if (this.isBlazorServerRender()) {
-                this.contentEle = this.element.querySelector(".e-dlg-content");
-              }
-              if (!isNullOrUndefined(this.contentEle) && this.contentEle.getAttribute("role") !== "dialog") {
-                if (!this.isBlazorServerRender()) {
-                  this.contentEle.innerHTML = "";
-                }
-                if (typeof this.content === "function") {
-                  this.clearTemplate(["content"]);
-                  detach(this.contentEle);
-                  this.contentEle = null;
-                  this.setContent();
-                } else {
-                  if (typeof this.content === "string") {
-                    this.updateSanitizeContent();
-                  } else {
-                    this.contentEle.appendChild(this.content);
-                  }
-                }
-                this.setMaxHeight();
-              } else {
-                this.setContent();
-              }
-            } else if (!isNullOrUndefined(this.contentEle)) {
-              detach(this.contentEle);
-              this.contentEle = null;
-            }
-            break;
-          case "header":
-            if (this.header === "" || isNullOrUndefined(this.header)) {
-              if (this.headerEle) {
-                detach(this.headerEle);
-                this.headerEle = null;
-              }
-            } else {
-              this.setHeader();
-            }
-            break;
-          case "footerTemplate":
-            if (this.footerTemplate === "" || isNullOrUndefined(this.footerTemplate)) {
-              if (!this.ftrTemplateContent) {
-                return;
-              }
-              detach(this.ftrTemplateContent);
-              this.ftrTemplateContent = null;
-              this.buttons = [{}];
-            } else {
-              this.setFooterTemplate();
-              this.buttons = [{}];
-            }
-            break;
-          case "showCloseIcon":
-            if (this.element.getElementsByClassName(DLG_CLOSE_ICON).length > 0) {
-              if (!this.showCloseIcon && (this.header === "" || isNullOrUndefined(this.header))) {
-                detach(this.headerContent);
-                this.headerContent = null;
-              } else if (!this.showCloseIcon) {
-                detach(this.closeIcon);
-              }
-            } else {
-              this.renderCloseIcon();
-              this.wireEvents();
-            }
-            break;
-          case "locale":
-            if (this.showCloseIcon) {
-              this.closeIconTitle();
-            }
-            break;
-          case "visible":
-            if (this.visible) {
-              this.show();
-            } else {
-              this.hide();
-            }
-            break;
-          case "isModal":
-            this.updateIsModal();
-            break;
-          case "height":
-            setStyleAttribute(this.element, {
-              "height": formatUnit(newProp.height)
-            });
-            this.updatePersistData();
-            break;
-          case "width":
-            setStyleAttribute(this.element, {
-              "width": formatUnit(newProp.width)
-            });
-            this.updatePersistData();
-            break;
-          case "zIndex":
-            this.popupObj.zIndex = this.zIndex;
-            if (this.isModal) {
-              this.setOverlayZindex(this.zIndex);
-            }
-            if (this.element.style.zIndex !== this.zIndex.toString()) {
-              this.calculatezIndex = false;
-            }
-            break;
-          case "cssClass":
-            this.setCSSClass(oldProp.cssClass);
-            break;
-          case "buttons": {
-            this.unWireButtonEvents();
-            this.destroyButtons();
-            if (!isNullOrUndefined(this.ftrTemplateContent)) {
-              detach(this.ftrTemplateContent);
-              this.ftrTemplateContent = null;
-            }
-            this.footerTemplate = "";
-            this.setButton();
-            break;
-          }
-          case "allowDragging":
-            if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
-              this.setAllowDragging();
-            } else {
-              this.dragObj.destroy();
-            }
-            break;
-          case "target":
-            this.setTarget(newProp.target);
-            break;
-          case "position":
-            this.checkPositionData();
-            if (this.isModal) {
-              var positionX = this.position.X;
-              var positionY = this.position.Y;
-              if (!isNullOrUndefined(oldProp.position)) {
-                if (!isNullOrUndefined(oldProp.position.X)) {
-                  positionX = oldProp.position.X;
-                }
-                if (!isNullOrUndefined(oldProp.position.Y)) {
-                  positionY = oldProp.position.Y;
-                }
-              }
-              if (this.dlgContainer.classList.contains("e-dlg-" + positionX + "-" + positionY)) {
-                this.dlgContainer.classList.remove("e-dlg-" + positionX + "-" + positionY);
-              }
-            }
-            this.positionChange();
-            this.updatePersistData();
-            break;
-          case "enableRtl":
-            this.setEnableRTL();
-            break;
-          case "enableResize":
-            this.setResize();
-            this.isModelResize = this.enableResize && this.isModal;
-            if (this.enableResize && this.dialogOpen) {
-              this.resetResizeIcon();
-            }
-            break;
-          case "minHeight":
-            if (this.minHeight !== "") {
-              this.element.style.minHeight = formatUnit(this.minHeight);
-            }
-            break;
-        }
-      }
-    };
-    Dialog2.prototype.setTarget = function(target) {
-      this.popupObj.relateTo = target;
-      this.target = target;
-      this.targetEle = typeof this.target === "string" ? document.querySelector(this.target) : this.target;
-      if (this.dragObj) {
-        this.dragObj.dragArea = this.targetEle;
-      }
-      this.setMaxHeight();
-      if (this.isModal) {
-        this.updateIsModal();
-      }
-      if (this.enableResize) {
-        this.setResize();
-      }
-      if (!isNullOrUndefined(this.targetEle)) {
-        if (this.isModal && !isNullOrUndefined(this.dlgContainer)) {
-          this.targetEle.appendChild(this.dlgContainer);
-        } else if (!isNullOrUndefined(this.element)) {
-          this.targetEle.appendChild(this.element);
-        }
-      }
-    };
-    Dialog2.prototype.updateIsModal = function() {
-      this.element.setAttribute("aria-modal", this.isModal ? "true" : "false");
-      if (this.isModal) {
-        if (isNullOrUndefined(this.dlgOverlay)) {
-          this.setIsModal();
-          this.element.style.top = "0px";
-          this.element.style.left = "0px";
-          if (!isNullOrUndefined(this.targetEle)) {
-            this.targetEle.appendChild(this.dlgContainer);
-          }
-        }
-      } else {
-        removeClass([this.element], MODAL_DLG);
-        this.decrementModalCount(document.body);
-        detach(this.dlgOverlay);
-        while (this.dlgContainer.firstChild) {
-          this.dlgContainer.parentElement.insertBefore(this.dlgContainer.firstChild, this.dlgContainer);
-        }
-        this.dlgContainer.parentElement.removeChild(this.dlgContainer);
-      }
-      if (this.visible) {
-        this.show();
-      }
-      this.positionChange();
-      if (this.isModal && this.dlgOverlay) {
-        EventHandler.add(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler, this);
-      }
-    };
-    Dialog2.prototype.setzIndex = function(zIndexElement, setPopupZindex) {
-      var prevOnChange = this.isProtectedOnChange;
-      this.isProtectedOnChange = true;
-      var currentzIndex = getZindexPartial(zIndexElement);
-      this.zIndex = currentzIndex > this.zIndex ? currentzIndex : this.zIndex;
-      this.isProtectedOnChange = prevOnChange;
-      if (setPopupZindex) {
-        this.popupObj.zIndex = this.zIndex;
-      }
-    };
-    Dialog2.prototype.windowResizeHandler = function() {
-      setMaxWidth(this.targetEle.clientWidth);
-      setMaxHeight(this.targetEle.clientHeight);
-      this.setMaxHeight();
-    };
-    Dialog2.prototype.getPersistData = function() {
-      return this.addOnPersist(["width", "height", "position"]);
-    };
-    Dialog2.prototype.removeAllChildren = function(element2) {
-      while (element2.children[0]) {
-        this.removeAllChildren(element2.children[0]);
-        element2.removeChild(element2.children[0]);
-      }
-    };
-    Dialog2.prototype.destroy = function() {
-      if (this.isDestroyed) {
-        return;
-      }
-      var classArray = [RTL4, MODAL_DLG, DLG_RESIZABLE, DLG_RESTRICT_LEFT_VALUE, FULLSCREEN, DEVICE];
-      var attrs = ["role", "aria-modal", "aria-labelledby", "aria-describedby", "aria-grabbed", "tabindex", "style"];
-      this.decrementModalCount(this.targetEle);
-      if (!isNullOrUndefined(this.element) && this.element.classList.contains(FULLSCREEN)) {
-        this.decrementModalCount(document.body);
-      }
-      if (this.isModal) {
-        this.decrementModalCount(!isNullOrUndefined(this.targetEle) ? this.targetEle : document.body);
-      }
-      this.unWireEvents();
-      this.unWireButtonEvents();
-      this.destroyButtons();
-      if (!isNullOrUndefined(this.closeIconBtnObj)) {
-        this.closeIconBtnObj.destroy();
-      }
-      if (!isNullOrUndefined(this.dragObj)) {
-        this.dragObj.destroy();
-      }
-      if (!isNullOrUndefined(this.popupObj.element) && this.popupObj.element.classList.contains(POPUP_ROOT)) {
-        this.popupObj.destroy();
-      }
-      removeClass([this.element], classArray);
-      if (!isNullOrUndefined(this.cssClass) && this.cssClass !== "") {
-        removeClass([this.element], this.cssClass.split(" "));
-      }
-      if (!isNullOrUndefined(this.refElement) && !isNullOrUndefined(this.refElement.parentElement)) {
-        this.refElement.parentElement.insertBefore(this.isModal ? this.dlgContainer : this.element, this.refElement);
-        detach(this.refElement);
-        this.refElement = void 0;
-      }
-      if (this.isModal) {
-        detach(this.dlgOverlay);
-        this.dlgContainer.parentNode.insertBefore(this.element, this.dlgContainer);
-        detach(this.dlgContainer);
-      }
-      this.element.innerHTML = this.clonedEle.innerHTML;
-      for (var i = 0; i < attrs.length; i++) {
-        this.element.removeAttribute(attrs[i]);
-      }
-      this.ftrTemplateContent = null;
-      this.headerContent = null;
-      if (!this.isReact && !this.isVue && !isNullOrUndefined(this.contentEle)) {
-        this.removeAllChildren(this.contentEle);
-      }
-      this.contentEle = null;
-      if (this.enableResize) {
-        resizeDestroy();
-      }
-      _super.prototype.destroy.call(this);
-      if (this.isReact) {
-        this.clearTemplate();
-      }
-    };
-    Dialog2.prototype.wireWindowResizeEvent = function() {
-      this.boundWindowResizeHandler = this.windowResizeHandler.bind(this);
-      window.addEventListener("resize", this.boundWindowResizeHandler);
-    };
-    Dialog2.prototype.unWireWindowResizeEvent = function() {
-      window.removeEventListener("resize", this.boundWindowResizeHandler);
-      this.boundWindowResizeHandler = null;
-    };
-    Dialog2.prototype.wireEvents = function() {
-      if (this.showCloseIcon) {
-        EventHandler.add(this.closeIcon, "click", this.closeIconClickEventHandler, this);
-      }
-      if (this.isModal && this.dlgOverlay) {
-        EventHandler.add(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler, this);
-      }
-    };
-    Dialog2.prototype.unWireEvents = function() {
-      if (this.showCloseIcon) {
-        EventHandler.remove(this.closeIcon, "click", this.closeIconClickEventHandler);
-      }
-      if (this.isModal) {
-        EventHandler.remove(this.dlgOverlay, "click", this.dlgOverlayClickEventHandler);
-      }
-    };
-    Dialog2.prototype.refreshPosition = function() {
-      this.popupObj.refreshPosition();
-      if (this.element.classList.contains(MODAL_DLG)) {
-        this.positionChange();
-      }
-    };
-    Dialog2.prototype.getDimension = function() {
-      var dialogWidth = this.element.offsetWidth;
-      var dialogHeight = this.element.offsetHeight;
-      return {
-        width: dialogWidth,
-        height: dialogHeight
-      };
-    };
-    Dialog2.prototype.show = function(isFullScreen) {
-      var _this = this;
-      if (!this.element.classList.contains(ROOT)) {
-        return;
-      }
-      if (this.enableResize && this.isModal) {
-        this.isModelResize = true;
-      }
-      if (!this.element.classList.contains(DLG_SHOW) || !isNullOrUndefined(isFullScreen)) {
-        if (!isNullOrUndefined(isFullScreen)) {
-          this.fullScreen(isFullScreen);
-        }
-        var eventArgs_1 = isBlazor() ? {
-          cancel: false,
-          element: this.element,
-          container: this.isModal ? this.dlgContainer : this.element,
-          maxHeight: this.element.style.maxHeight
-        } : {
-          cancel: false,
-          element: this.element,
-          container: this.isModal ? this.dlgContainer : this.element,
-          target: this.target,
-          maxHeight: this.element.style.maxHeight
-        };
-        this.trigger("beforeOpen", eventArgs_1, function(beforeOpenArgs) {
-          if (!beforeOpenArgs.cancel) {
-            if (_this.element.style.maxHeight !== eventArgs_1.maxHeight) {
-              _this.allowMaxHeight = false;
-              _this.element.style.maxHeight = eventArgs_1.maxHeight;
-            }
-            if (_this.enableResize && _this.boundWindowResizeHandler == null && !_this.initialRender) {
-              _this.wireWindowResizeEvent();
-            }
-            if (_this.allowDragging && !isNullOrUndefined(_this.headerContent)) {
-              _this.refreshPosition();
-            }
-            _this.storeActiveElement = document.activeElement;
-            _this.element.tabIndex = -1;
-            if (_this.isModal && !isNullOrUndefined(_this.dlgOverlay)) {
-              _this.dlgOverlay.style.display = "block";
-              _this.dlgContainer.style.display = "flex";
-              removeClass([_this.dlgOverlay], "e-fade");
-              if (!isNullOrUndefined(_this.targetEle)) {
-                if (_this.targetEle === document.body) {
-                  _this.dlgContainer.style.position = "fixed";
-                } else {
-                  _this.dlgContainer.style.position = "absolute";
-                }
-                _this.dlgOverlay.style.position = "absolute";
-                var targetType = _this.getTargetContainer(_this.target);
-                if (targetType instanceof Element) {
-                  var computedStyle = window.getComputedStyle(targetType);
-                  if (computedStyle.getPropertyValue("direction") === "rtl") {
-                    _this.element.style.position = "absolute";
-                  } else {
-                    _this.element.style.position = "relative";
-                  }
-                } else {
-                  _this.element.style.position = "relative";
-                }
-                _this.incrementModalCount(_this.targetEle);
-              } else {
-                _this.incrementModalCount(document.body);
-              }
-            }
-            var openAnimation = {
-              name: _this.animationSettings.effect === "None" && animationMode === "Enable" ? "ZoomIn" : _this.animationSettings.effect + "In",
-              duration: _this.animationSettings.duration,
-              delay: _this.animationSettings.delay
-            };
-            var zIndexElement = _this.isModal ? _this.element.parentElement : _this.element;
-            if (_this.calculatezIndex) {
-              _this.setzIndex(zIndexElement, true);
-              setStyleAttribute(_this.element, {
-                "zIndex": _this.zIndex
-              });
-              if (_this.isModal) {
-                _this.setOverlayZindex(_this.zIndex);
-              }
-            }
-            _this.animationSettings.effect === "None" && animationMode === "Enable" ? _this.popupObj.show(openAnimation) : _this.animationSettings.effect === "None" ? _this.popupObj.show() : _this.popupObj.show(openAnimation);
-            if (_this.isModal) {
-              var targetType = _this.getTargetContainer(_this.target);
-              if (targetType instanceof Element) {
-                var computedStyle = window.getComputedStyle(targetType);
-                if (computedStyle.getPropertyValue("direction") === "rtl" && !_this.IsDragStop) {
-                  _this.setPopupPosition();
-                }
-              }
-            }
-            _this.dialogOpen = true;
-            var prevOnChange = _this.isProtectedOnChange;
-            _this.isProtectedOnChange = true;
-            _this.visible = true;
-            _this.preventVisibility = true;
-            _this.isProtectedOnChange = prevOnChange;
-            if (_this.isModelResize && !isNullOrUndefined(_this.dlgContainer) && _this.dlgContainer.classList.contains("e-dlg-" + _this.position.X + "-" + _this.position.Y)) {
-              _this.setPopupPosition();
-              _this.dlgContainer.classList.remove("e-dlg-" + _this.position.X + "-" + _this.position.Y);
-            }
-          }
-        });
-      }
-      if (this.isReact) {
-        this.renderReactTemplates();
-      }
-    };
-    Dialog2.prototype.hide = function(event2) {
-      var _this = this;
-      if (!this.element.classList.contains(ROOT)) {
-        return;
-      }
-      if (this.preventVisibility) {
-        var eventArgs = isBlazor() ? {
-          cancel: false,
-          isInteracted: event2 ? true : false,
-          element: this.element,
-          container: this.isModal ? this.dlgContainer : this.element,
-          event: event2,
-          preventFocus: false
-        } : {
-          cancel: false,
-          isInteracted: event2 ? true : false,
-          element: this.element,
-          target: this.target,
-          container: this.isModal ? this.dlgContainer : this.element,
-          event: event2,
-          preventFocus: false,
-          closedBy: this.dlgClosedBy
-        };
-        this.closeArgs = eventArgs;
-        this.trigger("beforeClose", eventArgs, function(beforeCloseArgs) {
-          if (!beforeCloseArgs.cancel) {
-            if (_this.enableResize) {
-              _this.unWireWindowResizeEvent();
-            }
-            var closeAnimation = {
-              name: _this.animationSettings.effect === "None" && animationMode === "Enable" ? "ZoomOut" : _this.animationSettings.effect + "Out",
-              duration: _this.animationSettings.duration,
-              delay: _this.animationSettings.delay
-            };
-            if (_this.animationSettings.effect === "None" && animationMode === "Enable") {
-              _this.popupObj.hide(closeAnimation);
-            } else if (_this.animationSettings.effect === "None") {
-              _this.popupObj.hide();
-            } else {
-              _this.popupObj.hide(closeAnimation);
-            }
-            setTimeout(function() {
-              if (_this.isModal) {
-                if (!isNullOrUndefined(_this.targetEle) && _this.targetEle.classList.contains(DLG_TARGET) && _this.targetEle.classList.contains(SCROLL_DISABLED)) {
-                  _this.decrementModalCount(_this.targetEle);
-                }
-              }
-              if (document.body.classList.contains(DLG_TARGET) && document.body.classList.contains(SCROLL_DISABLED)) {
-                _this.decrementModalCount(document.body);
-              }
-            }, _this.animationSettings.duration + _this.animationSettings.delay);
-            _this.dialogOpen = false;
-            var prevOnChange = _this.isProtectedOnChange;
-            _this.isProtectedOnChange = true;
-            _this.visible = false;
-            _this.preventVisibility = false;
-            _this.isProtectedOnChange = prevOnChange;
-          }
-          _this.dlgClosedBy = DLG_USER_ACTION_CLOSED;
-        });
-      }
-    };
-    Dialog2.prototype.fullScreen = function(args) {
-      var top = this.element.offsetTop;
-      var left = this.element.offsetLeft;
-      if (args) {
-        if (!this.isModal) {
-          this.element.style.top = document.scrollingElement.scrollTop + "px";
-        }
-        addClass([this.element], FULLSCREEN);
-        var display = this.element.style.display;
-        this.element.style.display = "none";
-        this.element.style.maxHeight = !isNullOrUndefined(this.target) ? this.targetEle.offsetHeight + "px" : window.innerHeight + "px";
-        this.element.style.display = display;
-        this.incrementModalCount(document.body);
-        if (this.allowDragging && !isNullOrUndefined(this.dragObj)) {
-          this.dragObj.destroy();
-        }
-      } else {
-        removeClass([this.element], FULLSCREEN);
-        this.decrementModalCount(document.body);
-        if (this.allowDragging && !isNullOrUndefined(this.headerContent)) {
-          this.setAllowDragging();
-        }
-      }
-      return args;
-    };
-    Dialog2.prototype.getButtons = function(index) {
-      if (!isNullOrUndefined(index)) {
-        return this.btnObj[index];
-      }
-      return this.btnObj;
-    };
-    Dialog2.prototype.unWireButtonEvents = function() {
-      if (this.buttons.length > 0 && this.footerTemplate === "" && this.ftrTemplateContent) {
-        for (var i = 0; i < this.buttons.length; i++) {
-          if (this.buttons[i].click && typeof this.buttons[i].click === "function" && this.ftrTemplateContent.children[i]) {
-            EventHandler.remove(this.ftrTemplateContent.children[i], "click", this.buttons[i].click);
-          }
-        }
-      }
-    };
-    Dialog2.prototype.destroyButtons = function() {
-      if (!isNullOrUndefined(this.btnObj)) {
-        for (var i = 0; i < this.btnObj.length; i++) {
-          if (this.btnObj[i] && !this.btnObj[i].isDestroyed) {
-            this.btnObj[i].destroy();
-          }
-        }
-      }
-    };
-    __decorate10([Property("")], Dialog2.prototype, "content", void 0);
-    __decorate10([Property(true)], Dialog2.prototype, "enableHtmlSanitizer", void 0);
-    __decorate10([Property(false)], Dialog2.prototype, "enablePersistence", void 0);
-    __decorate10([Property(false)], Dialog2.prototype, "showCloseIcon", void 0);
-    __decorate10([Property(false)], Dialog2.prototype, "isModal", void 0);
-    __decorate10([Property("")], Dialog2.prototype, "header", void 0);
-    __decorate10([Property(true)], Dialog2.prototype, "visible", void 0);
-    __decorate10([Property(false)], Dialog2.prototype, "enableResize", void 0);
-    __decorate10([Property(["South-East"])], Dialog2.prototype, "resizeHandles", void 0);
-    __decorate10([Property("auto")], Dialog2.prototype, "height", void 0);
-    __decorate10([Property("")], Dialog2.prototype, "minHeight", void 0);
-    __decorate10([Property("100%")], Dialog2.prototype, "width", void 0);
-    __decorate10([Property("")], Dialog2.prototype, "cssClass", void 0);
-    __decorate10([Property(1e3)], Dialog2.prototype, "zIndex", void 0);
-    __decorate10([Property(null)], Dialog2.prototype, "target", void 0);
-    __decorate10([Property("")], Dialog2.prototype, "footerTemplate", void 0);
-    __decorate10([Property(false)], Dialog2.prototype, "allowDragging", void 0);
-    __decorate10([Collection([{}], ButtonProps)], Dialog2.prototype, "buttons", void 0);
-    __decorate10([Property(true)], Dialog2.prototype, "closeOnEscape", void 0);
-    __decorate10([Complex({}, AnimationSettings)], Dialog2.prototype, "animationSettings", void 0);
-    __decorate10([Complex({
-      X: "center",
-      Y: "center"
-    }, PositionData)], Dialog2.prototype, "position", void 0);
-    __decorate10([Event()], Dialog2.prototype, "created", void 0);
-    __decorate10([Event()], Dialog2.prototype, "open", void 0);
-    __decorate10([Event()], Dialog2.prototype, "beforeSanitizeHtml", void 0);
-    __decorate10([Event()], Dialog2.prototype, "beforeOpen", void 0);
-    __decorate10([Event()], Dialog2.prototype, "close", void 0);
-    __decorate10([Event()], Dialog2.prototype, "beforeClose", void 0);
-    __decorate10([Event()], Dialog2.prototype, "dragStart", void 0);
-    __decorate10([Event()], Dialog2.prototype, "dragStop", void 0);
-    __decorate10([Event()], Dialog2.prototype, "drag", void 0);
-    __decorate10([Event()], Dialog2.prototype, "overlayClick", void 0);
-    __decorate10([Event()], Dialog2.prototype, "resizeStart", void 0);
-    __decorate10([Event()], Dialog2.prototype, "resizing", void 0);
-    __decorate10([Event()], Dialog2.prototype, "resizeStop", void 0);
-    __decorate10([Event()], Dialog2.prototype, "destroyed", void 0);
-    Dialog2 = __decorate10([NotifyPropertyChanges], Dialog2);
-    return Dialog2;
-  }(Component)
-);
-var DialogUtility;
-(function(DialogUtility2) {
-  function alert(args) {
-    var dialogElement = createElement("div", {
-      "className": DLG_UTIL_ALERT
-    });
-    document.body.appendChild(dialogElement);
-    var alertDialogObj;
-    var okButtonModel = [{
-      buttonModel: {
-        isPrimary: true,
-        content: "OK"
-      },
-      click: function() {
-        this.hide();
-      }
-    }];
-    if (typeof args === "string") {
-      alertDialogObj = createDialog({
-        content: args,
-        position: {
-          X: "center",
-          Y: "top"
-        },
-        isModal: true,
-        header: DLG_UTIL_DEFAULT_TITLE,
-        buttons: okButtonModel
-      }, dialogElement);
-    } else {
-      alertDialogObj = createDialog(alertOptions(args), dialogElement);
-    }
-    alertDialogObj.close = function() {
-      if (args && args.close) {
-        args.close.apply(alertDialogObj);
-      }
-      alertDialogObj.destroy();
-      if (alertDialogObj.element.classList.contains("e-dlg-modal")) {
-        alertDialogObj.element.parentElement.remove();
-        alertDialogObj.target.classList.remove(DLG_UTIL_ROOT);
-      } else {
-        alertDialogObj.element.remove();
-      }
-    };
-    return alertDialogObj;
-  }
-  DialogUtility2.alert = alert;
-  function confirm(args) {
-    var dialogElement = createElement("div", {
-      "className": DLG_UTIL_CONFIRM
-    });
-    document.body.appendChild(dialogElement);
-    var confirmDialogObj;
-    var okCancelButtonModel = [{
-      buttonModel: {
-        isPrimary: true,
-        content: "OK"
-      },
-      click: function() {
-        this.hide();
-      }
-    }, {
-      buttonModel: {
-        content: "Cancel"
-      },
-      click: function() {
-        this.hide();
-      }
-    }];
-    if (typeof args === "string") {
-      confirmDialogObj = createDialog({
-        position: {
-          X: "center",
-          Y: "top"
-        },
-        content: args,
-        isModal: true,
-        header: DLG_UTIL_DEFAULT_TITLE,
-        buttons: okCancelButtonModel
-      }, dialogElement);
-    } else {
-      confirmDialogObj = createDialog(confirmOptions(args), dialogElement);
-    }
-    confirmDialogObj.close = function() {
-      if (args && args.close) {
-        args.close.apply(confirmDialogObj);
-      }
-      confirmDialogObj.destroy();
-      if (confirmDialogObj.element.classList.contains("e-dlg-modal")) {
-        confirmDialogObj.element.parentElement.remove();
-        confirmDialogObj.target.classList.remove(DLG_UTIL_ROOT);
-      } else {
-        confirmDialogObj.element.remove();
-      }
-    };
-    return confirmDialogObj;
-  }
-  DialogUtility2.confirm = confirm;
-  function createDialog(options, element2) {
-    var dialogObject = new Dialog(options);
-    dialogObject.appendTo(element2);
-    return dialogObject;
-  }
-  function alertOptions(option) {
-    var options = {};
-    options.buttons = [];
-    options = formOptions(options, option);
-    options = setAlertButtonModel(options, option);
-    return options;
-  }
-  function confirmOptions(option) {
-    var options = {};
-    options.buttons = [];
-    options = formOptions(options, option);
-    options = setConfirmButtonModel(options, option);
-    return options;
-  }
-  function formOptions(options, option) {
-    options.header = !isNullOrUndefined(option.title) ? option.title : null;
-    options.content = !isNullOrUndefined(option.content) ? option.content : "";
-    options.isModal = !isNullOrUndefined(option.isModal) ? option.isModal : true;
-    options.showCloseIcon = !isNullOrUndefined(option.showCloseIcon) ? option.showCloseIcon : false;
-    options.allowDragging = !isNullOrUndefined(option.isDraggable) ? option.isDraggable : false;
-    options.closeOnEscape = !isNullOrUndefined(option.closeOnEscape) ? option.closeOnEscape : false;
-    options.position = !isNullOrUndefined(option.position) ? option.position : {
-      X: "center",
-      Y: "top"
-    };
-    options.animationSettings = !isNullOrUndefined(option.animationSettings) ? option.animationSettings : {
-      effect: "Fade",
-      duration: 400,
-      delay: 0
-    };
-    options.cssClass = !isNullOrUndefined(option.cssClass) ? option.cssClass : "";
-    options.zIndex = !isNullOrUndefined(option.zIndex) ? option.zIndex : 1e3;
-    options.open = !isNullOrUndefined(option.open) ? option.open : null;
-    options.width = !isNullOrUndefined(option.width) ? option.width : "auto";
-    options.height = !isNullOrUndefined(option.height) ? option.height : "auto";
-    return options;
-  }
-  function setAlertButtonModel(options, option) {
-    var alertButtonModel = [{
-      buttonModel: {
-        isPrimary: true,
-        content: "OK"
-      },
-      click: function() {
-        this.hide();
-      }
-    }];
-    if (!isNullOrUndefined(option.okButton)) {
-      options.buttons[0] = formButtonModel(options.buttons[0], option.okButton, alertButtonModel[0]);
-    } else {
-      options.buttons = alertButtonModel;
-    }
-    return options;
-  }
-  function setConfirmButtonModel(options, option) {
-    var okButtonModel = {
-      buttonModel: {
-        isPrimary: true,
-        content: "OK"
-      },
-      click: function() {
-        this.hide();
-      }
-    };
-    var cancelButtonModel = {
-      buttonModel: {
-        content: "Cancel"
-      },
-      click: function() {
-        this.hide();
-      }
-    };
-    if (!isNullOrUndefined(option.okButton)) {
-      options.buttons[0] = formButtonModel(options.buttons[0], option.okButton, okButtonModel);
-    } else {
-      options.buttons[0] = okButtonModel;
-    }
-    if (!isNullOrUndefined(option.cancelButton)) {
-      options.buttons[1] = formButtonModel(options.buttons[1], option.cancelButton, cancelButtonModel);
-    } else {
-      options.buttons[1] = cancelButtonModel;
-    }
-    return options;
-  }
-  function formButtonModel(buttonModel, option, buttonPropModel) {
-    var buttonProps = buttonPropModel;
-    if (!isNullOrUndefined(option.text)) {
-      buttonProps.buttonModel.content = option.text;
-    }
-    if (!isNullOrUndefined(option.icon)) {
-      buttonProps.buttonModel.iconCss = option.icon;
-    }
-    if (!isNullOrUndefined(option.cssClass)) {
-      buttonProps.buttonModel.cssClass = option.cssClass;
-    }
-    if (!isNullOrUndefined(option.click)) {
-      buttonProps.click = option.click;
-    }
-    if (!isNullOrUndefined(option.isFlat)) {
-      buttonProps.isFlat = option.isFlat;
-    }
-    return buttonProps;
-  }
-})(DialogUtility || (DialogUtility = {}));
-
-// node_modules/@syncfusion/ej2-popups/src/tooltip/tooltip.js
-var __extends12 = /* @__PURE__ */ function() {
-  var extendStatics = function(d, b) {
-    extendStatics = Object.setPrototypeOf || {
-      __proto__: []
-    } instanceof Array && function(d2, b2) {
-      d2.__proto__ = b2;
-    } || function(d2, b2) {
-      for (var p in b2) if (b2.hasOwnProperty(p)) d2[p] = b2[p];
-    };
-    return extendStatics(d, b);
-  };
-  return function(d, b) {
-    extendStatics(d, b);
-    function __() {
-      this.constructor = d;
-    }
-    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-  };
-}();
-var __decorate11 = function(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var TOUCHEND_HIDE_DELAY = 1500;
-var TAPHOLD_THRESHOLD = 500;
-var SHOW_POINTER_TIP_GAP = 0;
-var HIDE_POINTER_TIP_GAP = 8;
-var MOUSE_TRAIL_GAP = 2;
-var POINTER_ADJUST = 2;
-var ROOT2 = "e-tooltip";
-var RTL5 = "e-rtl";
-var DEVICE2 = "e-bigger";
-var ICON2 = "e-icons";
-var CLOSE = "e-tooltip-close";
-var TOOLTIP_WRAP = "e-tooltip-wrap";
-var CONTENT = "e-tip-content";
-var ARROW_TIP = "e-arrow-tip";
-var ARROW_TIP_OUTER = "e-arrow-tip-outer";
-var ARROW_TIP_INNER = "e-arrow-tip-inner";
-var TIP_BOTTOM = "e-tip-bottom";
-var TIP_TOP = "e-tip-top";
-var TIP_LEFT = "e-tip-left";
-var TIP_RIGHT = "e-tip-right";
-var POPUP_ROOT2 = "e-popup";
-var POPUP_OPEN = "e-popup-open";
-var POPUP_CLOSE = "e-popup-close";
-var POPUP_LIB = "e-lib";
-var HIDE_POPUP = "e-hidden";
-var POPUP_CONTAINER = "e-tooltip-popup-container";
-var Animation2 = (
-  /** @class */
-  function(_super) {
-    __extends12(Animation3, _super);
-    function Animation3() {
-      return _super !== null && _super.apply(this, arguments) || this;
-    }
-    __decorate11([Property({
-      effect: "FadeIn",
-      duration: 150,
-      delay: 0
-    })], Animation3.prototype, "open", void 0);
-    __decorate11([Property({
-      effect: "FadeOut",
-      duration: 150,
-      delay: 0
-    })], Animation3.prototype, "close", void 0);
-    return Animation3;
-  }(ChildProperty)
-);
-var Tooltip = (
-  /** @class */
-  function(_super) {
-    __extends12(Tooltip2, _super);
-    function Tooltip2(options, element2) {
-      var _this = _super.call(this, options, element2) || this;
-      _this.mouseMoveEvent = null;
-      _this.mouseMoveTarget = null;
-      _this.containerElement = null;
-      _this.isBodyContainer = true;
-      return _this;
-    }
-    Tooltip2.prototype.initialize = function() {
-      this.formatPosition();
-      addClass([this.element], ROOT2);
-    };
-    Tooltip2.prototype.formatPosition = function() {
-      var _a, _b;
-      if (!this.position) {
-        return;
-      }
-      if (this.position.indexOf("Top") === 0 || this.position.indexOf("Bottom") === 0) {
-        _a = this.position.split(/(?=[A-Z])/), this.tooltipPositionY = _a[0], this.tooltipPositionX = _a[1];
-      } else {
-        _b = this.position.split(/(?=[A-Z])/), this.tooltipPositionX = _b[0], this.tooltipPositionY = _b[1];
-      }
-    };
-    Tooltip2.prototype.renderArrow = function() {
-      this.setTipClass(this.position);
-      var tip = this.createElement("div", {
-        className: ARROW_TIP + " " + this.tipClass
-      });
-      tip.appendChild(this.createElement("div", {
-        className: ARROW_TIP_OUTER + " " + this.tipClass
-      }));
-      tip.appendChild(this.createElement("div", {
-        className: ARROW_TIP_INNER + " " + this.tipClass
-      }));
-      this.tooltipEle.appendChild(tip);
-    };
-    Tooltip2.prototype.setTipClass = function(position) {
-      if (position.indexOf("Right") === 0) {
-        this.tipClass = TIP_LEFT;
-      } else if (position.indexOf("Bottom") === 0) {
-        this.tipClass = TIP_TOP;
-      } else if (position.indexOf("Left") === 0) {
-        this.tipClass = TIP_RIGHT;
-      } else {
-        this.tipClass = TIP_BOTTOM;
-      }
-    };
-    Tooltip2.prototype.renderPopup = function(target) {
-      var elePos = this.mouseTrail ? {
-        top: 0,
-        left: 0
-      } : this.getTooltipPosition(target);
-      this.tooltipEle.classList.remove(POPUP_LIB);
-      this.popupObj = new Popup(this.tooltipEle, {
-        height: this.height,
-        width: this.width,
-        position: {
-          X: elePos.left,
-          Y: elePos.top
-        },
-        enableRtl: this.enableRtl,
-        open: this.openPopupHandler.bind(this),
-        close: this.closePopupHandler.bind(this)
-      });
-    };
-    Tooltip2.prototype.getScalingFactor = function(target) {
-      if (!target) {
-        return {
-          x: 1,
-          y: 1
-        };
-      }
-      var scalingFactors = {
-        x: 1,
-        y: 1
-      };
-      var elementsWithTransform = target.closest('[style*="transform: scale"]');
-      if (elementsWithTransform && elementsWithTransform !== this.tooltipEle && elementsWithTransform.contains(this.tooltipEle)) {
-        var computedStyle = window.getComputedStyle(elementsWithTransform);
-        var transformValue = computedStyle.getPropertyValue("transform");
-        var matrixValues = transformValue.match(/matrix\(([^)]+)\)/)[1].split(",").map(parseFloat);
-        scalingFactors.x = matrixValues[0];
-        scalingFactors.y = matrixValues[3];
-      }
-      return scalingFactors;
-    };
-    Tooltip2.prototype.getTooltipPosition = function(target) {
-      this.tooltipEle.style.display = "block";
-      var parentWithZoomStyle = this.element.closest('[style*="zoom"]');
-      if (parentWithZoomStyle) {
-        if (!parentWithZoomStyle.contains(this.tooltipEle)) {
-          this.tooltipEle.style.zoom = getComputedStyle(parentWithZoomStyle).zoom;
-        }
-      }
-      var pos = calculatePosition(target, this.tooltipPositionX, this.tooltipPositionY, !this.isBodyContainer, this.isBodyContainer ? null : this.containerElement.getBoundingClientRect());
-      var scalingFactors = this.getScalingFactor(target);
-      var offsetPos = this.calculateTooltipOffset(this.position, scalingFactors.x, scalingFactors.y);
-      var collisionPosition = this.calculateElementPosition(pos, offsetPos);
-      var collisionLeft = collisionPosition[0];
-      var collisionTop = collisionPosition[1];
-      var elePos = this.collisionFlipFit(target, collisionLeft, collisionTop);
-      elePos.left = elePos.left / scalingFactors.x;
-      elePos.top = elePos.top / scalingFactors.y;
-      this.tooltipEle.style.display = "";
-      return elePos;
-    };
-    Tooltip2.prototype.windowResize = function() {
-      this.reposition(this.findTarget());
-    };
-    Tooltip2.prototype.reposition = function(target) {
-      if (this.popupObj && target) {
-        var elePos = this.getTooltipPosition(target);
-        this.popupObj.position = {
-          X: elePos.left,
-          Y: elePos.top
-        };
-        this.popupObj.dataBind();
-      }
-    };
-    Tooltip2.prototype.openPopupHandler = function() {
-      if (!this.mouseTrail && this.needTemplateReposition()) {
-        this.reposition(this.findTarget());
-      }
-      this.trigger("afterOpen", this.tooltipEventArgs);
-      this.tooltipEventArgs = null;
-    };
-    Tooltip2.prototype.closePopupHandler = function() {
-      if (this.isReact && !(this.opensOn === "Click" || typeof this.content === "function")) {
-        this.clearTemplate(["content"]);
-      }
-      this.clear();
-      var tooltipAfterCloseEventArgs = {
-        type: this.tooltipEventArgs.event ? this.tooltipEventArgs.event.type : null,
-        cancel: false,
-        target: this.tooltipEventArgs.target,
-        event: this.tooltipEventArgs.event ? this.tooltipEventArgs.event : null,
-        element: this.tooltipEle,
-        isInteracted: !isNullOrUndefined(this.tooltipEventArgs.event)
-      };
-      this.trigger("afterClose", tooltipAfterCloseEventArgs);
-      tooltipAfterCloseEventArgs = null;
-    };
-    Tooltip2.prototype.calculateTooltipOffset = function(position, xScalingFactor, yScalingFactor) {
-      if (xScalingFactor === void 0) {
-        xScalingFactor = 1;
-      }
-      if (yScalingFactor === void 0) {
-        yScalingFactor = 1;
-      }
-      var pos = {
-        top: 0,
-        left: 0
-      };
-      var tipWidth;
-      var tipHeight;
-      var tooltipEleWidth;
-      var tooltipEleHeight;
-      var arrowEle;
-      var tipAdjust;
-      var tipHeightAdjust;
-      var tipWidthAdjust;
-      if (xScalingFactor !== 1 || yScalingFactor !== 1) {
-        var tooltipEleRect = this.tooltipEle.getBoundingClientRect();
-        var arrowEleRect = void 0;
-        tooltipEleWidth = Math.round(tooltipEleRect.width);
-        tooltipEleHeight = Math.round(tooltipEleRect.height);
-        arrowEle = select("." + ARROW_TIP, this.tooltipEle);
-        if (arrowEle) {
-          arrowEleRect = arrowEle.getBoundingClientRect();
-        }
-        tipWidth = arrowEle ? Math.round(arrowEleRect.width) : 0;
-        tipHeight = arrowEle ? Math.round(arrowEleRect.height) : 0;
-        tipAdjust = this.showTipPointer ? SHOW_POINTER_TIP_GAP : HIDE_POINTER_TIP_GAP;
-        tipHeightAdjust = tipHeight / 2 + POINTER_ADJUST + (tooltipEleHeight - this.tooltipEle.clientHeight * yScalingFactor);
-        tipWidthAdjust = tipWidth / 2 + POINTER_ADJUST + (tooltipEleWidth - this.tooltipEle.clientWidth * xScalingFactor);
-      } else {
-        tooltipEleWidth = this.tooltipEle.offsetWidth;
-        tooltipEleHeight = this.tooltipEle.offsetHeight;
-        arrowEle = select("." + ARROW_TIP, this.tooltipEle);
-        tipWidth = arrowEle ? arrowEle.offsetWidth : 0;
-        tipHeight = arrowEle ? arrowEle.offsetHeight : 0;
-        tipAdjust = this.showTipPointer ? SHOW_POINTER_TIP_GAP : HIDE_POINTER_TIP_GAP;
-        tipHeightAdjust = tipHeight / 2 + POINTER_ADJUST + (this.tooltipEle.offsetHeight - this.tooltipEle.clientHeight);
-        tipWidthAdjust = tipWidth / 2 + POINTER_ADJUST + (this.tooltipEle.offsetWidth - this.tooltipEle.clientWidth);
-      }
-      if (this.mouseTrail) {
-        tipAdjust += MOUSE_TRAIL_GAP;
-      }
-      switch (position) {
-        case "RightTop":
-          pos.left += tipWidth + tipAdjust;
-          pos.top -= tooltipEleHeight - tipHeightAdjust;
-          break;
-        case "RightCenter":
-          pos.left += tipWidth + tipAdjust;
-          pos.top -= tooltipEleHeight / 2;
-          break;
-        case "RightBottom":
-          pos.left += tipWidth + tipAdjust;
-          pos.top -= tipHeightAdjust;
-          break;
-        case "BottomRight":
-          pos.top += tipHeight + tipAdjust;
-          pos.left -= tipWidthAdjust;
-          break;
-        case "BottomCenter":
-          pos.top += tipHeight + tipAdjust;
-          pos.left -= tooltipEleWidth / 2;
-          break;
-        case "BottomLeft":
-          pos.top += tipHeight + tipAdjust;
-          pos.left -= tooltipEleWidth - tipWidthAdjust;
-          break;
-        case "LeftBottom":
-          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
-          pos.top -= tipHeightAdjust;
-          break;
-        case "LeftCenter":
-          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
-          pos.top -= tooltipEleHeight / 2;
-          break;
-        case "LeftTop":
-          pos.left -= tipWidth + tooltipEleWidth + tipAdjust;
-          pos.top -= tooltipEleHeight - tipHeightAdjust;
-          break;
-        case "TopLeft":
-          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
-          pos.left -= tooltipEleWidth - tipWidthAdjust;
-          break;
-        case "TopRight":
-          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
-          pos.left -= tipWidthAdjust;
-          break;
-        default:
-          pos.top -= tooltipEleHeight + tipHeight + tipAdjust;
-          pos.left -= tooltipEleWidth / 2;
-          break;
-      }
-      pos.left += this.offsetX;
-      pos.top += this.offsetY;
-      return pos;
-    };
-    Tooltip2.prototype.updateTipPosition = function(position) {
-      var selEle = selectAll("." + ARROW_TIP + ",." + ARROW_TIP_OUTER + ",." + ARROW_TIP_INNER, this.tooltipEle);
-      var removeList = [TIP_BOTTOM, TIP_TOP, TIP_LEFT, TIP_RIGHT];
-      removeClass(selEle, removeList);
-      this.setTipClass(position);
-      addClass(selEle, this.tipClass);
-    };
-    Tooltip2.prototype.adjustArrow = function(target, position, tooltipPositionX, tooltipPositionY) {
-      var arrowEle = select("." + ARROW_TIP, this.tooltipEle);
-      if (this.showTipPointer === false || arrowEle === null) {
-        return;
-      }
-      this.updateTipPosition(position);
-      var leftValue;
-      var topValue;
-      this.tooltipEle.style.display = "block";
-      var tooltipWidth = this.tooltipEle.clientWidth;
-      var tooltipHeight = this.tooltipEle.clientHeight;
-      var arrowInnerELe = select("." + ARROW_TIP_INNER, this.tooltipEle);
-      var tipWidth = arrowEle.offsetWidth;
-      var tipHeight = arrowEle.offsetHeight;
-      this.tooltipEle.style.display = "";
-      if (this.tipClass === TIP_BOTTOM || this.tipClass === TIP_TOP) {
-        if (this.tipClass === TIP_BOTTOM) {
-          topValue = "99.9%";
-          arrowInnerELe.style.top = "-" + (tipHeight - 2) + "px";
-        } else {
-          topValue = -(tipHeight - 1) + "px";
-          arrowInnerELe.style.top = "-" + (tipHeight - 6) + "px";
-        }
-        if (target) {
-          var tipPosExclude = tooltipPositionX !== "Center" || tooltipWidth > target.offsetWidth || this.mouseTrail;
-          if (tipPosExclude && tooltipPositionX === "Left" || !tipPosExclude && this.tipPointerPosition === "End") {
-            leftValue = tooltipWidth - tipWidth - POINTER_ADJUST + "px";
-          } else if (tipPosExclude && tooltipPositionX === "Right" || !tipPosExclude && this.tipPointerPosition === "Start") {
-            leftValue = POINTER_ADJUST + "px";
-          } else if (tipPosExclude && (this.tipPointerPosition === "End" || this.tipPointerPosition === "Start")) {
-            leftValue = this.tipPointerPosition === "End" ? target.offsetWidth + (this.tooltipEle.offsetWidth - target.offsetWidth) / 2 - tipWidth / 2 - POINTER_ADJUST + "px" : (this.tooltipEle.offsetWidth - target.offsetWidth) / 2 - tipWidth / 2 + POINTER_ADJUST + "px";
-          } else {
-            leftValue = tooltipWidth / 2 - tipWidth / 2 + "px";
-          }
-        }
-      } else {
-        if (this.tipClass === TIP_RIGHT) {
-          leftValue = "99.9%";
-          arrowInnerELe.style.left = "-" + (tipWidth - 2) + "px";
-        } else {
-          leftValue = -(tipWidth - 1) + "px";
-          arrowInnerELe.style.left = -tipWidth + (tipWidth - 2) + "px";
-        }
-        var tipPosExclude = tooltipPositionY !== "Center" || tooltipHeight > target.offsetHeight || this.mouseTrail;
-        if (tipPosExclude && tooltipPositionY === "Top" || !tipPosExclude && this.tipPointerPosition === "End") {
-          topValue = tooltipHeight - tipHeight - POINTER_ADJUST + "px";
-        } else if (tipPosExclude && tooltipPositionY === "Bottom" || !tipPosExclude && this.tipPointerPosition === "Start") {
-          topValue = POINTER_ADJUST + "px";
-        } else {
-          topValue = tooltipHeight / 2 - tipHeight / 2 + "px";
-        }
-      }
-      arrowEle.style.top = topValue;
-      arrowEle.style.left = leftValue;
-    };
-    Tooltip2.prototype.renderContent = function(target) {
-      var _this = this;
-      var tooltipContent = select("." + CONTENT, this.tooltipEle);
-      if (this.cssClass) {
-        addClass([this.tooltipEle], this.cssClass.split(" "));
-      }
-      if (target && !isNullOrUndefined(target.getAttribute("title"))) {
-        target.setAttribute("data-content", target.getAttribute("title"));
-        target.removeAttribute("title");
-      }
-      if (!isNullOrUndefined(this.content)) {
-        tooltipContent.innerHTML = "";
-        if (this.content instanceof HTMLElement) {
-          tooltipContent.appendChild(this.content);
-        } else if (typeof this.content === "string") {
-          if (this.isAngular) {
-            this.setProperties({
-              content: this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content
-            }, true);
-          } else {
-            this.content = this.enableHtmlSanitizer ? SanitizeHtmlHelper.sanitize(this.content) : this.content;
-          }
-          if (this.enableHtmlParse) {
-            var tempFunction = compile(this.content);
-            var tempArr = tempFunction({}, this, "content", this.element.id + "content", void 0, void 0, tooltipContent, this.root);
-            if (tempArr) {
-              append(tempArr, tooltipContent);
-            }
-          } else {
-            tooltipContent["textContent"] = this.content;
-          }
-        } else {
-          var templateFunction = compile(this.content);
-          var tempArr = templateFunction({}, this, "content", this.element.id + "content", void 0, void 0, tooltipContent);
-          if (tempArr) {
-            if (this.isAngular && this.animation.open.effect === "ZoomIn") {
-              setTimeout(function() {
-                _this.reposition(target);
-              }, 1);
-            }
-            append(tempArr, tooltipContent);
-          }
-          this.renderReactTemplates();
-        }
-      } else {
-        if (target && !isNullOrUndefined(target.getAttribute("data-content"))) {
-          tooltipContent.innerHTML = target.getAttribute("data-content");
-        }
-      }
-    };
-    Tooltip2.prototype.renderCloseIcon = function() {
-      if (!this.isSticky) {
-        var existingCloseIcon = this.tooltipEle.querySelector("." + ICON2 + "." + CLOSE);
-        if (existingCloseIcon) {
-          remove(existingCloseIcon);
-        }
-        return;
-      }
-      var tipClose = this.createElement("div", {
-        className: ICON2 + " " + CLOSE,
-        attrs: {
-          role: "button",
-          "aria-label": "Press escape to close the Tooltip"
-        }
-      });
-      this.tooltipEle.appendChild(tipClose);
-      EventHandler.add(tipClose, Browser.touchStartEvent, this.onStickyClose, this);
-    };
-    Tooltip2.prototype.addDescribedBy = function(target, id) {
-      var describedby = (target.getAttribute("aria-describedby") || "").split(/\s+/);
-      if (describedby.indexOf(id) < 0) {
-        describedby.push(id);
-      }
-      attributes(target, {
-        "aria-describedby": describedby.join(" ").trim(),
-        "data-tooltip-id": id
-      });
-    };
-    Tooltip2.prototype.removeDescribedBy = function(target) {
-      var id = target.getAttribute("data-tooltip-id");
-      var describedby = (target.getAttribute("aria-describedby") || "").split(/\s+/);
-      var index = describedby.indexOf(id);
-      if (index !== -1) {
-        describedby.splice(index, 1);
-      }
-      target.removeAttribute("data-tooltip-id");
-      var orgdescribedby = describedby.join(" ").trim();
-      if (orgdescribedby) {
-        target.setAttribute("aria-describedby", orgdescribedby);
-      } else {
-        target.removeAttribute("aria-describedby");
-      }
-    };
-    Tooltip2.prototype.tapHoldHandler = function(evt) {
-      clearTimeout(this.autoCloseTimer);
-      this.targetHover(evt.originalEvent);
-    };
-    Tooltip2.prototype.touchEndHandler = function() {
-      var _this = this;
-      if (this.isSticky) {
-        return;
-      }
-      var close = function() {
-        _this.close();
-      };
-      this.autoCloseTimer = setTimeout(close, TOUCHEND_HIDE_DELAY);
-    };
-    Tooltip2.prototype.targetClick = function(e) {
-      var target;
-      if (this.target) {
-        target = closest(e.target, this.target);
-      } else {
-        target = this.element;
-      }
-      if (isNullOrUndefined(target)) {
-        return;
-      }
-      var mouseEvent = e;
-      if (target.getAttribute("data-tooltip-id") === null) {
-        if (!(mouseEvent.type === "mousedown" && mouseEvent.button === 2)) {
-          this.targetHover(e);
-        }
-      } else if (!this.isSticky) {
-        this.hideTooltip(this.animation.close, e, target);
-      }
-    };
-    Tooltip2.prototype.targetHover = function(e) {
-      var target;
-      if (this.target) {
-        target = closest(e.target, this.target);
-      } else {
-        target = this.element;
-      }
-      if (isNullOrUndefined(target) || target.getAttribute("data-tooltip-id") !== null && this.closeDelay === 0) {
-        return;
-      }
-      if (!isNullOrUndefined(this.tooltipEle) && this.tooltipEle.getAttribute("e-animation-id")) {
-        Animation.stop(this.tooltipEle);
-        this.clear();
-      }
-      var targetList = [].slice.call(selectAll('[data-tooltip-id= "' + this.ctrlId + '_content"]', document));
-      for (var _i = 0, targetList_1 = targetList; _i < targetList_1.length; _i++) {
-        var target_1 = targetList_1[_i];
-        this.restoreElement(target_1);
-      }
-      this.showTooltip(target, this.animation.open, e);
-    };
-    Tooltip2.prototype.mouseMoveBeforeOpen = function(e) {
-      this.mouseMoveEvent = e;
-    };
-    Tooltip2.prototype.mouseMoveBeforeRemove = function() {
-      if (this.mouseMoveTarget) {
-        EventHandler.remove(this.mouseMoveTarget, "mousemove touchstart", this.mouseMoveBeforeOpen);
-      }
-    };
-    Tooltip2.prototype.showTooltip = function(target, showAnimation, e) {
-      var _this = this;
-      clearTimeout(this.showTimer);
-      clearTimeout(this.hideTimer);
-      if (this.openDelay && this.mouseTrail) {
-        this.mouseMoveBeforeRemove();
-        this.mouseMoveTarget = target;
-        EventHandler.add(this.mouseMoveTarget, "mousemove touchstart", this.mouseMoveBeforeOpen, this);
-      }
-      this.tooltipEventArgs = {
-        type: e ? e.type : null,
-        cancel: false,
-        target,
-        event: e ? e : null,
-        element: this.tooltipEle,
-        isInteracted: !isNullOrUndefined(e)
-      };
-      var observeCallback = function(beforeRenderArgs) {
-        _this.beforeRenderCallback(beforeRenderArgs, target, e, showAnimation);
-      };
-      this.trigger("beforeRender", this.tooltipEventArgs, observeCallback.bind(this));
-    };
-    Tooltip2.prototype.beforeRenderCallback = function(beforeRenderArgs, target, e, showAnimation) {
-      if (beforeRenderArgs.cancel) {
-        this.isHidden = true;
-        this.clear();
-        this.mouseMoveBeforeRemove();
-      } else {
-        this.isHidden = false;
-        if (isNullOrUndefined(this.tooltipEle)) {
-          this.ctrlId = this.element.getAttribute("id") ? getUniqueID(this.element.getAttribute("id")) : getUniqueID("tooltip");
-          this.tooltipEle = this.createElement("div", {
-            className: TOOLTIP_WRAP + " " + POPUP_ROOT2 + " " + POPUP_LIB,
-            attrs: {
-              role: "tooltip",
-              "aria-hidden": "false",
-              "id": this.ctrlId + "_content"
-            }
-          });
-          this.tooltipEle.style.width = formatUnit(this.width);
-          this.tooltipEle.style.height = formatUnit(this.height);
-          this.tooltipEle.style.position = "absolute";
-          this.tooltipBeforeRender(target, this);
-          this.tooltipAfterRender(target, e, showAnimation, this);
-        } else {
-          if (target) {
-            this.adjustArrow(target, this.position, this.tooltipPositionX, this.tooltipPositionY);
-            this.addDescribedBy(target, this.ctrlId + "_content");
-            this.renderContent(target);
-            Animation.stop(this.tooltipEle);
-            this.reposition(target);
-            this.tooltipAfterRender(target, e, showAnimation, this);
-          }
-        }
-      }
-    };
-    Tooltip2.prototype.appendContainer = function(ctrlObj) {
-      if (typeof this.container == "string") {
-        if (this.container === "body") {
-          this.containerElement = document.body;
-        } else {
-          this.isBodyContainer = false;
-          this.containerElement = select(this.container, document);
-        }
-      } else if (this.container instanceof HTMLElement) {
-        this.containerElement = this.container;
-        this.isBodyContainer = this.containerElement.tagName === "BODY";
-      }
-      if (!this.isBodyContainer) {
-        addClass([this.containerElement], POPUP_CONTAINER);
-      }
-      this.containerElement.appendChild(ctrlObj.tooltipEle);
-    };
-    Tooltip2.prototype.tooltipBeforeRender = function(target, ctrlObj) {
-      if (target) {
-        if (Browser.isDevice) {
-          addClass([ctrlObj.tooltipEle], DEVICE2);
-        }
-        if (ctrlObj.width !== "auto") {
-          ctrlObj.tooltipEle.style.maxWidth = formatUnit(ctrlObj.width);
-        }
-        ctrlObj.tooltipEle.appendChild(ctrlObj.createElement("div", {
-          className: CONTENT
-        }));
-        this.appendContainer(ctrlObj);
-        removeClass([ctrlObj.tooltipEle], HIDE_POPUP);
-        ctrlObj.addDescribedBy(target, ctrlObj.ctrlId + "_content");
-        ctrlObj.renderContent(target);
-        addClass([ctrlObj.tooltipEle], POPUP_OPEN);
-        if (ctrlObj.showTipPointer) {
-          ctrlObj.renderArrow();
-        }
-        ctrlObj.renderCloseIcon();
-        ctrlObj.renderPopup(target);
-        ctrlObj.adjustArrow(target, ctrlObj.position, ctrlObj.tooltipPositionX, ctrlObj.tooltipPositionY);
-        Animation.stop(ctrlObj.tooltipEle);
-        ctrlObj.reposition(target);
-      }
-    };
-    Tooltip2.prototype.tooltipAfterRender = function(target, e, showAnimation, ctrlObj) {
-      if (target) {
-        removeClass([ctrlObj.tooltipEle], POPUP_OPEN);
-        addClass([ctrlObj.tooltipEle], POPUP_CLOSE);
-        ctrlObj.tooltipEventArgs = {
-          type: e ? e.type : null,
-          cancel: false,
-          target,
-          event: e ? e : null,
-          element: ctrlObj.tooltipEle,
-          isInteracted: !isNullOrUndefined(e)
-        };
-        if (ctrlObj.needTemplateReposition() && !ctrlObj.mouseTrail && (showAnimation.effect === "None" || showAnimation.effect === "FadeIn" || // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        this.isReact && typeof ctrlObj.content != "string")) {
-          ctrlObj.tooltipEle.style.display = "none";
-        }
-        var observeCallback = function(observedArgs) {
-          ctrlObj.beforeOpenCallback(observedArgs, target, showAnimation, e);
-        };
-        ctrlObj.trigger("beforeOpen", ctrlObj.tooltipEventArgs, observeCallback.bind(ctrlObj));
-      }
-    };
-    Tooltip2.prototype.beforeOpenCallback = function(observedArgs, target, showAnimation, e) {
-      var _this = this;
-      if (observedArgs.cancel) {
-        this.isHidden = true;
-        this.clear();
-        this.mouseMoveBeforeRemove();
-        this.restoreElement(target);
-      } else {
-        var openAnimation_1 = {
-          name: showAnimation.effect === "None" && animationMode === "Enable" ? "FadeIn" : this.animation.open.effect,
-          duration: showAnimation.duration,
-          delay: showAnimation.delay,
-          timingFunction: "easeOut"
-        };
-        if (showAnimation.effect === "None") {
-          openAnimation_1 = void 0;
-        }
-        if (this.openDelay > 0) {
-          var show = function() {
-            if (_this.mouseTrail) {
-              EventHandler.add(target, "mousemove touchstart mouseenter", _this.onMouseMove, _this);
-            }
-            if (_this.popupObj) {
-              _this.popupObj.show(openAnimation_1, target);
-              if (_this.mouseMoveEvent && _this.mouseTrail) {
-                _this.onMouseMove(_this.mouseMoveEvent);
-              }
-            }
-          };
-          this.showTimer = setTimeout(show, this.openDelay);
-        } else {
-          if (this.popupObj) {
-            this.popupObj.show(openAnimation_1, target);
-          }
-        }
-      }
-      if (e) {
-        this.wireMouseEvents(e, target);
-      }
-    };
-    Tooltip2.prototype.needTemplateReposition = function() {
-      var tooltip = this;
-      return !isNullOrUndefined(tooltip.viewContainerRef) && typeof tooltip.viewContainerRef !== "string" || this.isReact;
-    };
-    Tooltip2.prototype.checkCollision = function(target, x, y) {
-      var elePos = {
-        left: x,
-        top: y,
-        position: this.position,
-        horizontal: this.tooltipPositionX,
-        vertical: this.tooltipPositionY
-      };
-      var affectedPos = isCollide(this.tooltipEle, this.checkCollideTarget(), x, y);
-      if (affectedPos.length > 0) {
-        elePos.horizontal = affectedPos.indexOf("left") >= 0 ? "Right" : affectedPos.indexOf("right") >= 0 ? "Left" : this.tooltipPositionX;
-        elePos.vertical = affectedPos.indexOf("top") >= 0 ? "Bottom" : affectedPos.indexOf("bottom") >= 0 ? "Top" : this.tooltipPositionY;
-      }
-      return elePos;
-    };
-    Tooltip2.prototype.calculateElementPosition = function(pos, offsetPos) {
-      return [this.isBodyContainer ? pos.left + offsetPos.left : pos.left - this.containerElement.getBoundingClientRect().left + offsetPos.left + window.pageXOffset + this.containerElement.scrollLeft, this.isBodyContainer ? pos.top + offsetPos.top : pos.top - this.containerElement.getBoundingClientRect().top + offsetPos.top + window.pageYOffset + this.containerElement.scrollTop];
-    };
-    Tooltip2.prototype.collisionFlipFit = function(target, x, y) {
-      var elePos = this.checkCollision(target, x, y);
-      var newpos = elePos.position;
-      if (this.tooltipPositionY !== elePos.vertical) {
-        newpos = this.position.indexOf("Bottom") === 0 || this.position.indexOf("Top") === 0 ? elePos.vertical + this.tooltipPositionX : this.tooltipPositionX + elePos.vertical;
-      }
-      if (this.tooltipPositionX !== elePos.horizontal) {
-        if (newpos.indexOf("Left") === 0) {
-          elePos.vertical = newpos === "LeftTop" || newpos === "LeftCenter" ? "Top" : "Bottom";
-          newpos = elePos.vertical + "Left";
-        }
-        if (newpos.indexOf("Right") === 0) {
-          elePos.vertical = newpos === "RightTop" || newpos === "RightCenter" ? "Top" : "Bottom";
-          newpos = elePos.vertical + "Right";
-        }
-        elePos.horizontal = this.tooltipPositionX;
-      }
-      this.tooltipEventArgs = {
-        type: null,
-        cancel: false,
-        target,
-        event: null,
-        element: this.tooltipEle,
-        collidedPosition: newpos
-      };
-      this.trigger("beforeCollision", this.tooltipEventArgs);
-      if (this.tooltipEventArgs.cancel) {
-        newpos = this.position;
-      } else {
-        var elePosVertical = elePos.vertical;
-        var elePosHorizontal = elePos.horizontal;
-        if (elePos.position !== newpos) {
-          var pos = calculatePosition(target, elePosHorizontal, elePosVertical, !this.isBodyContainer, this.isBodyContainer ? null : this.containerElement.getBoundingClientRect());
-          this.adjustArrow(target, newpos, elePosHorizontal, elePosVertical);
-          var scalingFactors = this.getScalingFactor(target);
-          var offsetPos = this.calculateTooltipOffset(newpos, scalingFactors.x, scalingFactors.y);
-          offsetPos.top -= this.getOffSetPosition("TopBottom", newpos, this.offsetY);
-          offsetPos.left -= this.getOffSetPosition("RightLeft", newpos, this.offsetX);
-          elePos.position = newpos;
-          var elePosition = this.calculateElementPosition(pos, offsetPos);
-          elePos.left = elePosition[0];
-          elePos.top = elePosition[1];
-        } else {
-          this.adjustArrow(target, newpos, elePosHorizontal, elePosVertical);
-        }
-      }
-      var eleOffset = {
-        left: elePos.left,
-        top: elePos.top
-      };
-      var position = this.isBodyContainer ? fit(this.tooltipEle, this.checkCollideTarget(), {
-        X: true,
-        Y: this.windowCollision
-      }, eleOffset) : eleOffset;
-      this.tooltipEle.style.display = "block";
-      var arrowEle = select("." + ARROW_TIP, this.tooltipEle);
-      if (this.showTipPointer && arrowEle != null && (newpos.indexOf("Bottom") === 0 || newpos.indexOf("Top") === 0)) {
-        var arrowleft = parseInt(arrowEle.style.left, 10) - (position.left - elePos.left);
-        if (arrowleft < 0) {
-          arrowleft = 0;
-        } else if (arrowleft + arrowEle.offsetWidth > this.tooltipEle.clientWidth) {
-          arrowleft = this.tooltipEle.clientWidth - arrowEle.offsetWidth;
-        }
-        arrowEle.style.left = arrowleft.toString() + "px";
-      }
-      this.tooltipEle.style.display = "";
-      eleOffset.left = position.left;
-      eleOffset.top = position.top;
-      return eleOffset;
-    };
-    Tooltip2.prototype.getOffSetPosition = function(positionString, newPos, offsetType) {
-      return positionString.indexOf(this.position.split(/(?=[A-Z])/)[0]) !== -1 && positionString.indexOf(newPos.split(/(?=[A-Z])/)[0]) !== -1 ? 2 * offsetType : 0;
-    };
-    Tooltip2.prototype.checkCollideTarget = function() {
-      return !this.windowCollision && this.target ? this.element : null;
-    };
-    Tooltip2.prototype.hideTooltip = function(hideAnimation, e, targetElement2) {
-      var _this = this;
-      if (this.closeDelay > 0) {
-        clearTimeout(this.hideTimer);
-        clearTimeout(this.showTimer);
-        var hide = function() {
-          if (_this.closeDelay && _this.tooltipEle && _this.isTooltipOpen) {
-            return;
-          }
-          _this.tooltipHide(hideAnimation, e, targetElement2);
-        };
-        this.hideTimer = setTimeout(hide, this.closeDelay);
-      } else {
-        this.tooltipHide(hideAnimation, e, targetElement2);
-      }
-    };
-    Tooltip2.prototype.tooltipHide = function(hideAnimation, e, targetElement2) {
-      var _this = this;
-      var target;
-      if (e) {
-        target = this.target ? targetElement2 || e.target : this.element;
-      } else {
-        target = select('[data-tooltip-id= "' + this.ctrlId + '_content"]', document);
-      }
-      this.tooltipEventArgs = {
-        type: e ? e.type : null,
-        cancel: false,
-        target,
-        event: e ? e : null,
-        element: this.tooltipEle,
-        isInteracted: !isNullOrUndefined(e)
-      };
-      this.trigger("beforeClose", this.tooltipEventArgs, function(observedArgs) {
-        if (!observedArgs.cancel) {
-          _this.mouseMoveBeforeRemove();
-          _this.popupHide(hideAnimation, target, e);
-        } else {
-          _this.isHidden = false;
-        }
-      });
-    };
-    Tooltip2.prototype.popupHide = function(hideAnimation, target, e) {
-      if (target && e) {
-        this.restoreElement(target);
-      }
-      this.isHidden = true;
-      var closeAnimation = {
-        name: hideAnimation.effect === "None" && animationMode === "Enable" ? "FadeOut" : this.animation.close.effect,
-        duration: hideAnimation.duration,
-        delay: hideAnimation.delay,
-        timingFunction: "easeIn"
-      };
-      if (hideAnimation.effect === "None") {
-        closeAnimation = void 0;
-      }
-      if (this.popupObj) {
-        this.popupObj.hide(closeAnimation);
-      }
-    };
-    Tooltip2.prototype.restoreElement = function(target) {
-      this.unwireMouseEvents(target);
-      if (!isNullOrUndefined(target.getAttribute("data-content"))) {
-        target.setAttribute("title", target.getAttribute("data-content"));
-        target.removeAttribute("data-content");
-      }
-      this.removeDescribedBy(target);
-    };
-    Tooltip2.prototype.clear = function() {
-      var target = this.findTarget();
-      if (target) {
-        this.restoreElement(target);
-      }
-      if (this.tooltipEle) {
-        removeClass([this.tooltipEle], POPUP_CLOSE);
-        addClass([this.tooltipEle], POPUP_OPEN);
-      }
-      if (this.isHidden) {
-        if (this.popupObj) {
-          this.popupObj.destroy();
-        }
-        if (this.tooltipEle) {
-          remove(this.tooltipEle);
-        }
-        this.tooltipEle = null;
-        this.popupObj = null;
-      }
-    };
-    Tooltip2.prototype.tooltipHover = function() {
-      if (this.tooltipEle) {
-        this.isTooltipOpen = true;
-      }
-    };
-    Tooltip2.prototype.tooltipMouseOut = function(e) {
-      this.isTooltipOpen = false;
-      this.hideTooltip(this.animation.close, e, this.findTarget());
-    };
-    Tooltip2.prototype.onMouseOut = function(e) {
-      var enteredElement = e.relatedTarget;
-      if (enteredElement && !this.mouseTrail) {
-        var checkForTooltipElement = closest(enteredElement, "." + TOOLTIP_WRAP + "." + POPUP_LIB + "." + POPUP_ROOT2);
-        if (checkForTooltipElement) {
-          EventHandler.add(checkForTooltipElement, "mouseleave", this.tooltipElementMouseOut, this);
-        } else {
-          this.hideTooltip(this.animation.close, e, this.findTarget());
-          if (this.closeDelay === 0 && (this.animation.close.effect === "None" || this.isReact && typeof this.content != "string")) {
-            this.clear();
-          }
-        }
-      } else {
-        this.hideTooltip(this.animation.close, e, this.findTarget());
-        this.clear();
-      }
-      if (this.popupObj && !this.popupObj.element.classList.contains(POPUP_OPEN)) {
-        this.clear();
-      }
-    };
-    Tooltip2.prototype.tooltipElementMouseOut = function(e) {
-      this.hideTooltip(this.animation.close, e, this.findTarget());
-      EventHandler.remove(this.element, "mouseleave", this.tooltipElementMouseOut);
-      this.clear();
-    };
-    Tooltip2.prototype.onStickyClose = function() {
-      this.close();
-    };
-    Tooltip2.prototype.onMouseMove = function(event2) {
-      var eventPageX = 0;
-      var eventPageY = 0;
-      if (event2.type.indexOf("touch") > -1) {
-        event2.preventDefault();
-        eventPageX = event2.touches[0].pageX;
-        eventPageY = event2.touches[0].pageY;
-      } else {
-        eventPageX = event2.pageX;
-        eventPageY = event2.pageY;
-      }
-      if (isNullOrUndefined(this.tooltipEle)) {
-        return;
-      }
-      Animation.stop(this.tooltipEle);
-      removeClass([this.tooltipEle], POPUP_CLOSE);
-      addClass([this.tooltipEle], POPUP_OPEN);
-      this.adjustArrow(event2.target, this.position, this.tooltipPositionX, this.tooltipPositionY);
-      var scalingFactors = this.getScalingFactor(event2.target);
-      var pos = this.calculateTooltipOffset(this.position, scalingFactors.x, scalingFactors.y);
-      var x = eventPageX + pos.left + this.offsetX;
-      var y = eventPageY + pos.top + this.offsetY;
-      var elePos = this.checkCollision(event2.target, x, y);
-      if (this.tooltipPositionX !== elePos.horizontal || this.tooltipPositionY !== elePos.vertical) {
-        var newpos = this.position.indexOf("Bottom") === 0 || this.position.indexOf("Top") === 0 ? elePos.vertical + elePos.horizontal : elePos.horizontal + elePos.vertical;
-        elePos.position = newpos;
-        this.adjustArrow(event2.target, elePos.position, elePos.horizontal, elePos.vertical);
-        var colpos = this.calculateTooltipOffset(elePos.position, scalingFactors.x, scalingFactors.y);
-        elePos.left = eventPageX + colpos.left - this.offsetX;
-        elePos.top = eventPageY + colpos.top - this.offsetY;
-      }
-      this.tooltipEle.style.left = elePos.left + "px";
-      this.tooltipEle.style.top = elePos.top + "px";
-    };
-    Tooltip2.prototype.keyDown = function(event2) {
-      if (this.tooltipEle && event2.keyCode === 27) {
-        this.close();
-      }
-    };
-    Tooltip2.prototype.touchEnd = function(e) {
-      if (this.tooltipEle && closest(e.target, "." + ROOT2) === null && !this.isSticky) {
-        this.close();
-      }
-    };
-    Tooltip2.prototype.scrollHandler = function(e) {
-      if (this.tooltipEle && !this.isSticky) {
-        if (!closest(e.target, "." + TOOLTIP_WRAP + "." + POPUP_LIB + "." + POPUP_ROOT2) && !this.isSticky) {
-          this.close();
-        }
-      }
-    };
-    Tooltip2.prototype.render = function() {
-      this.initialize();
-      this.wireEvents(this.opensOn);
-      this.renderComplete();
-    };
-    Tooltip2.prototype.preRender = function() {
-      this.tipClass = TIP_BOTTOM;
-      this.tooltipPositionX = "Center";
-      this.tooltipPositionY = "Top";
-      this.isHidden = true;
-    };
-    Tooltip2.prototype.wireEvents = function(trigger) {
-      var triggerList = this.getTriggerList(trigger);
-      for (var _i = 0, triggerList_1 = triggerList; _i < triggerList_1.length; _i++) {
-        var opensOn = triggerList_1[_i];
-        if (opensOn === "Custom") {
-          return;
-        }
-        if (opensOn === "Focus") {
-          this.wireFocusEvents();
-        }
-        if (opensOn === "Click" && (Browser.isIos7 || Browser.isIos)) {
-          EventHandler.add(this.element, "mousedown", this.targetClick, this);
-        }
-        if (opensOn === "Click" && !(Browser.isIos7 || Browser.isIos)) {
-          EventHandler.add(this.element, Browser.touchStartEvent, this.targetClick, this);
-        }
-        if (opensOn === "Hover") {
-          if (Browser.isDevice) {
-            this.touchModule = new Touch(this.element, {
-              tapHoldThreshold: TAPHOLD_THRESHOLD,
-              tapHold: this.tapHoldHandler.bind(this)
-            });
-            EventHandler.add(this.element, Browser.touchEndEvent, this.touchEndHandler, this);
-          } else {
-            EventHandler.add(this.element, "mouseover", this.targetHover, this);
-          }
-        }
-      }
-      this.windowResizeBound = this.windowResize.bind(this);
-      this.keyDownBound = this.keyDown.bind(this);
-      this.touchEndBound = this.touchEnd.bind(this);
-      this.scrollWheelBound = this.scrollHandler.bind(this);
-      document.addEventListener("wheel", this.scrollWheelBound);
-      document.addEventListener("scroll", this.scrollWheelBound);
-      document.addEventListener("touchend", this.touchEndBound);
-      document.addEventListener("keydown", this.keyDownBound);
-      window.addEventListener("resize", this.windowResizeBound);
-    };
-    Tooltip2.prototype.getTriggerList = function(trigger) {
-      if (!trigger) {
-        return [];
-      }
-      if (trigger === "Auto") {
-        trigger = Browser.isDevice ? "Hover" : "Hover Focus";
-      }
-      return trigger.split(" ");
-    };
-    Tooltip2.prototype.wireFocusEvents = function() {
-      if (!isNullOrUndefined(this.target)) {
-        var targetList = [].slice.call(selectAll(this.target, this.element));
-        this.targetsList = targetList;
-        if (!isNullOrUndefined(this.targetsList) && this.targetsList.length > 0) {
-          for (var _i = 0, targetList_2 = targetList; _i < targetList_2.length; _i++) {
-            var target = targetList_2[_i];
-            EventHandler.add(target, "focus", this.targetHover, this);
-          }
-        } else {
-          EventHandler.add(this.element, "focusin", this.targetHover, this);
-        }
-      } else {
-        EventHandler.add(this.element, "focusin", this.targetHover, this);
-      }
-    };
-    Tooltip2.prototype.wireMouseEvents = function(e, target) {
-      if (this.tooltipEle) {
-        if (!this.isSticky) {
-          if (e.type === "focus") {
-            EventHandler.add(target, "blur", this.onMouseOut, this);
-          }
-          if (e.type === "focusin") {
-            EventHandler.add(target, "focusout", this.onMouseOut, this);
-          }
-          if (e.type === "mouseover") {
-            EventHandler.add(target, "mouseleave", this.onMouseOut, this);
-          }
-          if (this.closeDelay) {
-            EventHandler.add(this.tooltipEle, "mouseenter", this.tooltipHover, this);
-            EventHandler.add(this.tooltipEle, "mouseleave", this.tooltipMouseOut, this);
-          }
-        }
-        if (this.mouseTrail && this.openDelay === 0) {
-          EventHandler.add(target, "mousemove touchstart mouseenter", this.onMouseMove, this);
-        }
-      }
-    };
-    Tooltip2.prototype.unwireEvents = function(trigger) {
-      var triggerList = this.getTriggerList(trigger);
-      for (var _i = 0, triggerList_2 = triggerList; _i < triggerList_2.length; _i++) {
-        var opensOn = triggerList_2[_i];
-        if (opensOn === "Custom") {
-          return;
-        }
-        if (opensOn === "Focus") {
-          this.unwireFocusEvents();
-        }
-        if (opensOn === "Click") {
-          EventHandler.remove(this.element, Browser.touchStartEvent, this.targetClick);
-        }
-        if (opensOn === "Hover") {
-          if (Browser.isDevice) {
-            if (this.touchModule) {
-              this.touchModule.destroy();
-            }
-            EventHandler.remove(this.element, Browser.touchEndEvent, this.touchEndHandler);
-          } else {
-            EventHandler.remove(this.element, "mouseover", this.targetHover);
-          }
-        }
-      }
-      document.removeEventListener("touchend", this.touchEndBound);
-      this.touchEndBound = null;
-      document.removeEventListener("wheel", this.scrollWheelBound);
-      document.removeEventListener("scroll", this.scrollWheelBound);
-      this.scrollWheelBound = null;
-      window.removeEventListener("resize", this.windowResizeBound);
-      this.windowResizeBound = null;
-      document.removeEventListener("keydown", this.keyDownBound);
-      this.keyDownBound = null;
-    };
-    Tooltip2.prototype.unwireFocusEvents = function() {
-      if (!isNullOrUndefined(this.target)) {
-        var targetList = [].slice.call(selectAll(this.target, this.element));
-        if (!isNullOrUndefined(this.targetsList) && this.targetsList.length > 0) {
-          for (var _i = 0, targetList_3 = targetList; _i < targetList_3.length; _i++) {
-            var target = targetList_3[_i];
-            EventHandler.remove(target, "focus", this.targetHover);
-          }
-        } else {
-          EventHandler.remove(this.element, "focusin", this.targetHover);
-        }
-      } else {
-        EventHandler.remove(this.element, "focusin", this.targetHover);
-      }
-    };
-    Tooltip2.prototype.unwireMouseEvents = function(target) {
-      if (!this.isSticky) {
-        var triggerList = this.getTriggerList(this.opensOn);
-        for (var _i = 0, triggerList_3 = triggerList; _i < triggerList_3.length; _i++) {
-          var opensOn = triggerList_3[_i];
-          if (opensOn === "Focus") {
-            EventHandler.remove(target, "blur", this.onMouseOut);
-            EventHandler.remove(target, "focusout", this.onMouseOut);
-          }
-          if (opensOn === "Hover" && !Browser.isDevice) {
-            EventHandler.remove(target, "mouseleave", this.onMouseOut);
-          }
-        }
-        if (this.closeDelay) {
-          EventHandler.remove(target, "mouseenter", this.tooltipHover);
-          EventHandler.remove(target, "mouseleave", this.tooltipMouseOut);
-        }
-      }
-      if (this.mouseTrail) {
-        EventHandler.remove(target, "mousemove touchstart mouseenter", this.onMouseMove);
-      }
-    };
-    Tooltip2.prototype.findTarget = function() {
-      var target = select('[data-tooltip-id= "' + this.ctrlId + '_content"]', document);
-      return target;
-    };
-    Tooltip2.prototype.getModuleName = function() {
-      return "tooltip";
-    };
-    Tooltip2.prototype.getPersistData = function() {
-      return this.addOnPersist([]);
-    };
-    Tooltip2.prototype.onPropertyChanged = function(newProp, oldProp) {
-      var targetElement2 = this.findTarget();
-      for (var _i = 0, _a = Object.keys(newProp); _i < _a.length; _i++) {
-        var prop = _a[_i];
-        switch (prop) {
-          case "width":
-            if (this.tooltipEle && targetElement2) {
-              this.tooltipEle.style.width = this.tooltipEle.style.maxWidth = formatUnit(newProp.width);
-              this.reposition(targetElement2);
-            }
-            break;
-          case "height":
-            if (this.tooltipEle && targetElement2) {
-              this.tooltipEle.style.height = formatUnit(newProp.height);
-              this.reposition(targetElement2);
-            }
-            break;
-          case "content":
-            if (this.tooltipEle) {
-              this.renderContent();
-            }
-            break;
-          case "opensOn":
-            this.unwireEvents(oldProp.opensOn);
-            this.wireEvents(newProp.opensOn);
-            break;
-          case "position":
-            this.formatPosition();
-            if (this.tooltipEle && targetElement2) {
-              var arrowInnerELe = select("." + ARROW_TIP_INNER, this.tooltipEle);
-              if (arrowInnerELe) {
-                arrowInnerELe.style.top = arrowInnerELe.style.left = null;
-              }
-              this.reposition(targetElement2);
-            }
-            break;
-          case "tipPointerPosition":
-            if (this.tooltipEle && targetElement2) {
-              this.reposition(targetElement2);
-            }
-            break;
-          case "offsetX":
-            if (this.tooltipEle) {
-              var x = newProp.offsetX - oldProp.offsetX;
-              this.tooltipEle.style.left = (parseInt(this.tooltipEle.style.left, 10) + x).toString() + "px";
-            }
-            break;
-          case "offsetY":
-            if (this.tooltipEle) {
-              var y = newProp.offsetY - oldProp.offsetY;
-              this.tooltipEle.style.top = (parseInt(this.tooltipEle.style.top, 10) + y).toString() + "px";
-            }
-            break;
-          case "cssClass":
-            if (this.tooltipEle) {
-              if (oldProp.cssClass) {
-                removeClass([this.tooltipEle], oldProp.cssClass.split(" "));
-              }
-              if (newProp.cssClass) {
-                addClass([this.tooltipEle], newProp.cssClass.split(" "));
-              }
-            }
-            break;
-          case "enableRtl":
-            if (this.tooltipEle) {
-              if (this.enableRtl) {
-                addClass([this.tooltipEle], RTL5);
-              } else {
-                removeClass([this.tooltipEle], RTL5);
-              }
-            }
-            break;
-          case "isSticky":
-            if (this.tooltipEle && targetElement2) {
-              this.renderCloseIcon();
-              this.reposition(targetElement2);
-            }
-            break;
-          case "container":
-            if (!isNullOrUndefined(this.containerElement)) {
-              removeClass([this.containerElement], POPUP_CONTAINER);
-            }
-            this.container = newProp.container;
-            if (this.tooltipEle && targetElement2) {
-              this.appendContainer(this);
-              this.reposition(targetElement2);
-            }
-        }
-      }
-    };
-    Tooltip2.prototype.open = function(element2, animation) {
-      if (isNullOrUndefined(animation)) {
-        animation = this.animation.open;
-      }
-      if (isNullOrUndefined(element2)) {
-        element2 = this.element;
-      }
-      if (element2.style.display === "none") {
-        return;
-      }
-      this.showTooltip(element2, animation);
-    };
-    Tooltip2.prototype.close = function(animation) {
-      if (!animation) {
-        animation = this.animation.close;
-      }
-      this.hideTooltip(animation);
-    };
-    Tooltip2.prototype.refresh = function(target) {
-      if (this.tooltipEle) {
-        this.renderContent(target);
-      }
-      if (this.popupObj && target) {
-        this.reposition(target);
-      }
-      if (!isNullOrUndefined(this.targetsList) && !isNullOrUndefined(this.target)) {
-        var target_2 = selectAll(this.target, this.element);
-        if (target_2.length !== this.targetsList.length) {
-          this.unwireEvents(this.opensOn);
-          this.wireEvents(this.opensOn);
-        }
-      }
-    };
-    Tooltip2.prototype.destroy = function() {
-      _super.prototype.destroy.call(this);
-      if (this.tooltipEle) {
-        remove(this.tooltipEle);
-      }
-      if (this.popupObj) {
-        this.popupObj.destroy();
-      }
-      destroy2();
-      removeClass([this.element], ROOT2);
-      this.unwireEvents(this.opensOn);
-      this.unwireMouseEvents(this.element);
-      this.tooltipEle = null;
-      this.popupObj = null;
-      var currentTarget = selectAll('[data-tooltip-id= "' + this.ctrlId + '_content"]', this.element);
-      for (var _i = 0, currentTarget_1 = currentTarget; _i < currentTarget_1.length; _i++) {
-        var target = currentTarget_1[_i];
-        this.restoreElement(target);
-      }
-      this.containerElement = null;
-      this.tipClass = null;
-      this.tooltipPositionX = null;
-      this.tooltipPositionY = null;
-      this.ctrlId = null;
-      this.tooltipEventArgs = null;
-      this.touchModule = null;
-      this.mouseMoveEvent = null;
-      this.mouseMoveTarget = null;
-      this.containerElement = null;
-      this.targetsList = null;
-    };
-    __decorate11([Property("auto")], Tooltip2.prototype, "width", void 0);
-    __decorate11([Property("auto")], Tooltip2.prototype, "height", void 0);
-    __decorate11([Property()], Tooltip2.prototype, "content", void 0);
-    __decorate11([Property("body")], Tooltip2.prototype, "container", void 0);
-    __decorate11([Property()], Tooltip2.prototype, "target", void 0);
-    __decorate11([Property("TopCenter")], Tooltip2.prototype, "position", void 0);
-    __decorate11([Property(0)], Tooltip2.prototype, "offsetX", void 0);
-    __decorate11([Property(0)], Tooltip2.prototype, "offsetY", void 0);
-    __decorate11([Property(true)], Tooltip2.prototype, "showTipPointer", void 0);
-    __decorate11([Property(true)], Tooltip2.prototype, "enableHtmlParse", void 0);
-    __decorate11([Property(false)], Tooltip2.prototype, "windowCollision", void 0);
-    __decorate11([Property("Auto")], Tooltip2.prototype, "tipPointerPosition", void 0);
-    __decorate11([Property("Auto")], Tooltip2.prototype, "opensOn", void 0);
-    __decorate11([Property(false)], Tooltip2.prototype, "mouseTrail", void 0);
-    __decorate11([Property(false)], Tooltip2.prototype, "isSticky", void 0);
-    __decorate11([Complex({}, Animation2)], Tooltip2.prototype, "animation", void 0);
-    __decorate11([Property(0)], Tooltip2.prototype, "openDelay", void 0);
-    __decorate11([Property(0)], Tooltip2.prototype, "closeDelay", void 0);
-    __decorate11([Property()], Tooltip2.prototype, "cssClass", void 0);
-    __decorate11([Property(true)], Tooltip2.prototype, "enableHtmlSanitizer", void 0);
-    __decorate11([Property("")], Tooltip2.prototype, "htmlAttributes", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "beforeRender", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "beforeOpen", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "afterOpen", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "beforeClose", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "afterClose", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "beforeCollision", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "created", void 0);
-    __decorate11([Event()], Tooltip2.prototype, "destroyed", void 0);
-    Tooltip2 = __decorate11([NotifyPropertyChanges], Tooltip2);
-    return Tooltip2;
-  }(Component)
-);
-
-// node_modules/@syncfusion/ej2-popups/src/spinner/spinner.js
-var globalTimeOut = {};
-var DEFT_MAT_WIDTH = 30;
-var DEFT_MAT3_WIDTH = 30;
-var DEFT_FAB_WIDTH = 30;
-var DEFT_FLUENT_WIDTH = 30;
-var DEFT_FLUENT2_WIDTH = 30;
-var DEFT_BOOT_WIDTH = 30;
-var DEFT_BOOT4_WIDTH = 36;
-var DEFT_BOOT5_WIDTH = 36;
-var CLS_SHOWSPIN = "e-spin-show";
-var CLS_HIDESPIN = "e-spin-hide";
-var CLS_MATERIALSPIN = "e-spin-material";
-var CLS_MATERIAL3SPIN = "e-spin-material3";
-var CLS_TAILWIND3SPIN = "e-spin-tailwind3";
-var CLS_FABRICSPIN = "e-spin-fabric";
-var CLS_FLUENTSPIN = "e-spin-fluent";
-var CLS_FLUENT2SPIN = "e-spin-fluent2";
-var CLS_TAILWINDSPIN = "e-spin-tailwind";
-var CLS_BOOTSPIN = "e-spin-bootstrap";
-var CLS_BOOT4SPIN = "e-spin-bootstrap4";
-var CLS_BOOT5SPIN = "e-spin-bootstrap5";
-var CLS_HIGHCONTRASTSPIN = "e-spin-high-contrast";
-var CLS_SPINWRAP = "e-spinner-pane";
-var CLS_SPININWRAP = "e-spinner-inner";
-var CLS_SPINCIRCLE = "e-path-circle";
-var CLS_SPINARC = "e-path-arc";
-var CLS_SPINLABEL = "e-spin-label";
-var CLS_SPINTEMPLATE = "e-spin-template";
-var spinTemplate = null;
-var spinCSSClass = null;
-function createSpinner(args, internalCreateElement) {
-  var _a;
-  if (!args.target) {
-    return;
-  }
-  var radius;
-  var makeElement = !isNullOrUndefined(internalCreateElement) ? internalCreateElement : createElement;
-  var container = create_spinner_container(args.target, makeElement);
-  if (!isNullOrUndefined(args.cssClass)) {
-    var classNames5 = args.cssClass.split(" ").filter(function(className) {
-      return className.trim() !== "";
-    });
-    (_a = container.wrap.classList).add.apply(_a, classNames5);
-  }
-  if (!isNullOrUndefined(args.template) || !isNullOrUndefined(spinTemplate)) {
-    var template = !isNullOrUndefined(args.template) ? args.template : spinTemplate;
-    container.wrap.classList.add(CLS_SPINTEMPLATE);
-    replaceContent(container.wrap, template, spinCSSClass);
-  } else {
-    var theme = !isNullOrUndefined(args.type) ? args.type : getTheme(container.wrap);
-    var width = !isNullOrUndefined(args.width) ? args.width : void 0;
-    radius = calculateRadius(width, theme);
-    setTheme(theme, container.wrap, radius, makeElement);
-    if (!isNullOrUndefined(args.label)) {
-      createLabel(container.inner_wrap, args.label, makeElement);
-    }
-  }
-  container.wrap.classList.add(CLS_HIDESPIN);
-  container = null;
-}
-function createLabel(container, label, makeElement) {
-  var labelEle = makeElement("div", {});
-  labelEle.classList.add(CLS_SPINLABEL);
-  labelEle.innerHTML = label;
-  container.appendChild(labelEle);
-  return labelEle;
-}
-function createMaterialSpinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Material",
-    radius
-  };
-  create_material_element(container, uniqueID, makeElement, CLS_MATERIALSPIN);
-  mat_calculate_attributes(radius, container, "Material", CLS_MATERIALSPIN);
-}
-function createTailwind3Spinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Tailwind3",
-    radius
-  };
-  create_material_element(container, uniqueID, makeElement, CLS_TAILWIND3SPIN);
-  mat_calculate_attributes(radius, container, "Tailwind3", CLS_TAILWIND3SPIN);
-}
-function createMaterial3Spinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Material3",
-    radius
-  };
-  create_material_element(container, uniqueID, makeElement, CLS_MATERIAL3SPIN);
-  mat_calculate_attributes(radius, container, "Material3", CLS_MATERIAL3SPIN);
-}
-function createBootstrap4Spinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Bootstrap4",
-    radius
-  };
-  create_material_element(container, uniqueID, makeElement, CLS_BOOT4SPIN);
-  mat_calculate_attributes(radius, container, "Bootstrap4", CLS_BOOT4SPIN);
-}
-function createBootstrap5Spinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Bootstrap5",
-    radius
-  };
-  create_material_element(container, uniqueID, makeElement, CLS_BOOT5SPIN);
-  mat_calculate_attributes(radius, container, "Bootstrap5", CLS_BOOT5SPIN);
-}
-function startMatAnimate(container, uniqueID, radius) {
-  var globalObject = {};
-  var timeOutVar = 0;
-  globalTimeOut["" + uniqueID].timeOut = 0;
-  globalObject["" + uniqueID] = globalVariables(uniqueID, radius, 0, 0);
-  var spinnerInfo = {
-    uniqueID,
-    container,
-    globalInfo: globalObject,
-    timeOutVar
-  };
-  animateMaterial(spinnerInfo);
-}
-function createFabricSpinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Fabric",
-    radius
-  };
-  create_fabric_element(container, uniqueID, CLS_FABRICSPIN, makeElement);
-  fb_calculate_attributes(radius, container, CLS_FABRICSPIN);
-}
-function createFluentSpinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Fluent",
-    radius
-  };
-  create_fabric_element(container, uniqueID, CLS_FLUENTSPIN, makeElement);
-  fb_calculate_attributes(radius, container, CLS_FLUENTSPIN);
-}
-function createFluent2Spinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Fluent2",
-    radius
-  };
-  create_fabric_element(container, uniqueID, CLS_FLUENT2SPIN, makeElement);
-  fb_calculate_attributes(radius, container, CLS_FLUENT2SPIN);
-}
-function createTailwindSpinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Tailwind",
-    radius
-  };
-  create_fabric_element(container, uniqueID, CLS_TAILWINDSPIN, makeElement);
-  fb_calculate_attributes(radius, container, CLS_TAILWINDSPIN);
-}
-function createHighContrastSpinner(container, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "HighContrast",
-    radius
-  };
-  create_fabric_element(container, uniqueID, CLS_HIGHCONTRASTSPIN, makeElement);
-  fb_calculate_attributes(radius, container, CLS_HIGHCONTRASTSPIN);
-}
-function getTheme(container) {
-  var theme = window.getComputedStyle(container, ":after").getPropertyValue("content");
-  return theme.replace(/['"]+/g, "");
-}
-function setTheme(theme, container, radius, makeElement) {
-  var innerContainer = container.querySelector("." + CLS_SPININWRAP);
-  var svg = innerContainer.querySelector("svg");
-  if (!isNullOrUndefined(svg)) {
-    innerContainer.removeChild(svg);
-  }
-  switch (theme) {
-    case "Material":
-      createMaterialSpinner(innerContainer, radius, makeElement);
-      break;
-    case "Material3":
-      createMaterial3Spinner(innerContainer, radius, makeElement);
-      break;
-    case "Fabric":
-      createFabricSpinner(innerContainer, radius, makeElement);
-      break;
-    case "Fluent":
-      createFluentSpinner(innerContainer, radius, makeElement);
-      break;
-    case "Fluent2":
-      createFluent2Spinner(innerContainer, radius, makeElement);
-      break;
-    case "Bootstrap":
-      createBootstrapSpinner(innerContainer, radius, makeElement);
-      break;
-    case "HighContrast":
-      createHighContrastSpinner(innerContainer, radius, makeElement);
-      break;
-    case "Bootstrap4":
-      createBootstrap4Spinner(innerContainer, radius, makeElement);
-      break;
-    case "Bootstrap5":
-      createBootstrap5Spinner(innerContainer, radius, makeElement);
-      break;
-    case "Tailwind":
-    case "Tailwind-dark":
-      createTailwindSpinner(innerContainer, radius, makeElement);
-      break;
-    case "Tailwind3":
-      createTailwind3Spinner(innerContainer, radius, makeElement);
-      break;
-  }
-}
-function createBootstrapSpinner(innerContainer, radius, makeElement) {
-  var uniqueID = random_generator();
-  globalTimeOut["" + uniqueID] = {
-    timeOut: 0,
-    type: "Bootstrap",
-    radius
-  };
-  create_bootstrap_element(innerContainer, uniqueID, makeElement);
-  boot_calculate_attributes(innerContainer, radius);
-}
-function create_bootstrap_element(innerContainer, uniqueID, makeElement) {
-  var svgBoot = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  var viewBoxValue = 64;
-  var trans = 32;
-  var defaultRadius = 2;
-  svgBoot.setAttribute("id", uniqueID);
-  svgBoot.setAttribute("class", CLS_BOOTSPIN);
-  svgBoot.setAttribute("viewBox", "0 0 " + viewBoxValue + " " + viewBoxValue);
-  innerContainer.insertBefore(svgBoot, innerContainer.firstChild);
-  for (var item = 0; item <= 7; item++) {
-    var bootCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    bootCircle.setAttribute("class", CLS_SPINCIRCLE + "_" + item);
-    bootCircle.setAttribute("r", defaultRadius + "");
-    bootCircle.setAttribute("transform", "translate(" + trans + "," + trans + ")");
-    svgBoot.appendChild(bootCircle);
-  }
-}
-function boot_calculate_attributes(innerContainer, radius) {
-  var svg = innerContainer.querySelector("svg.e-spin-bootstrap");
-  var x = 0;
-  var y = 0;
-  var rad = 24;
-  svg.style.width = svg.style.height = radius + "px";
-  var startArc = 90;
-  for (var item = 0; item <= 7; item++) {
-    var start = defineArcPoints(x, y, rad, startArc);
-    var circleEle = svg.querySelector("." + CLS_SPINCIRCLE + "_" + item);
-    circleEle.setAttribute("cx", start.x + "");
-    circleEle.setAttribute("cy", start.y + "");
-    startArc = startArc >= 360 ? 0 : startArc;
-    startArc = startArc + 45;
-  }
-}
-function generateSeries(begin, stop) {
-  var series = [];
-  var start = begin;
-  var end = stop;
-  var increment = false;
-  var count = 1;
-  formSeries(start);
-  function formSeries(i) {
-    series.push(i);
-    if (i !== end || count === 1) {
-      if (i <= start && i > 1 && !increment) {
-        i = parseFloat((i - 0.2).toFixed(2));
-      } else if (i === 1) {
-        i = 7;
-        i = parseFloat((i + 0.2).toFixed(2));
-        increment = true;
-      } else if (i < 8 && increment) {
-        i = parseFloat((i + 0.2).toFixed(2));
-        if (i === 8) {
-          increment = false;
-        }
-      } else if (i <= 8 && !increment) {
-        i = parseFloat((i - 0.2).toFixed(2));
-      }
-      ++count;
-      formSeries(i);
-    }
-  }
-  return series;
-}
-function animateBootstrap(innerContainer) {
-  var svg = innerContainer.querySelector("svg.e-spin-bootstrap");
-  var id = svg.getAttribute("id");
-  for (var i = 1; i <= 8; i++) {
-    var circleEle = innerContainer.getElementsByClassName("e-path-circle_" + (i === 8 ? 0 : i))[0];
-    rotation(circleEle, i, i, generateSeries(i, i), id);
-  }
-  function rotation(circle, start, end, series, id2) {
-    var count = 0;
-    boot_animate(start);
-    function boot_animate(radius) {
-      if (globalTimeOut["" + id2].isAnimate) {
-        ++count;
-        circle.setAttribute("r", radius + "");
-        if (count >= series.length) {
-          count = 0;
-        }
-        globalTimeOut[id2].timeOut = setTimeout(boot_animate.bind(null, series[count]), 18);
-      }
-    }
-  }
-}
-function replaceContent(container, template, cssClass2) {
-  if (!isNullOrUndefined(cssClass2)) {
-    container.classList.add(cssClass2);
-  }
-  var inner = container.querySelector(".e-spinner-inner");
-  inner.innerHTML = template;
-}
-function calculateRadius(width, theme) {
-  var defaultSize;
-  switch (theme) {
-    case "Material":
-      defaultSize = DEFT_MAT_WIDTH;
-      break;
-    case "Material3":
-      defaultSize = DEFT_MAT3_WIDTH;
-      break;
-    case "Fabric":
-      defaultSize = DEFT_FAB_WIDTH;
-      break;
-    case "Tailwind":
-    case "Tailwind-dark":
-    case "Tailwind3":
-      defaultSize = DEFT_FAB_WIDTH;
-      break;
-    case "Fluent":
-      defaultSize = DEFT_FLUENT_WIDTH;
-      break;
-    case "Fluent2":
-      defaultSize = DEFT_FLUENT2_WIDTH;
-      break;
-    case "Bootstrap4":
-      defaultSize = DEFT_BOOT4_WIDTH;
-      break;
-    case "Bootstrap5":
-      defaultSize = DEFT_BOOT5_WIDTH;
-      break;
-    default:
-      defaultSize = DEFT_BOOT_WIDTH;
-  }
-  width = width ? parseFloat(width + "") : defaultSize;
-  return theme === "Bootstrap" ? width : width / 2;
-}
-function globalVariables(id, radius, count, previousId) {
-  return {
-    radius,
-    count,
-    previousId
-  };
-}
-function secureRandom() {
-  var array = new Uint32Array(1);
-  window.crypto.getRandomValues(array);
-  return array[0] / (4294967295 + 1);
-}
-function random_generator() {
-  var random = "";
-  var combine = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  for (var i = 0; i < 5; i++) {
-    random += combine.charAt(Math.floor(secureRandom() * combine.length));
-  }
-  return random;
-}
-function create_fabric_element(innerCon, uniqueID, themeClass, makeElement) {
-  var svgFabric = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svgFabric.setAttribute("id", uniqueID);
-  svgFabric.setAttribute("class", themeClass);
-  var fabricCirclePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  fabricCirclePath.setAttribute("class", CLS_SPINCIRCLE);
-  var fabricCircleArc = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  fabricCircleArc.setAttribute("class", CLS_SPINARC);
-  innerCon.insertBefore(svgFabric, innerCon.firstChild);
-  svgFabric.appendChild(fabricCirclePath);
-  svgFabric.appendChild(fabricCircleArc);
-}
-function create_material_element(innerContainer, uniqueID, makeElement, cls) {
-  var svgMaterial = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  var matCirclePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  svgMaterial.setAttribute("class", cls);
-  svgMaterial.setAttribute("id", uniqueID);
-  matCirclePath.setAttribute("class", CLS_SPINCIRCLE);
-  innerContainer.insertBefore(svgMaterial, innerContainer.firstChild);
-  svgMaterial.appendChild(matCirclePath);
-}
-function create_spinner_container(target, makeElement) {
-  var spinnerContainer = makeElement("div", {});
-  var spinnerInnerContainer = makeElement("div", {});
-  spinnerContainer.classList.add(CLS_SPINWRAP);
-  spinnerInnerContainer.classList.add(CLS_SPININWRAP);
-  spinnerInnerContainer.setAttribute("aria-disabled", "true");
-  target.appendChild(spinnerContainer);
-  spinnerContainer.appendChild(spinnerInnerContainer);
-  return {
-    wrap: spinnerContainer,
-    inner_wrap: spinnerInnerContainer
-  };
-}
-function animateMaterial(spinnerInfo) {
-  var start = 1;
-  var end = 149;
-  var duration = 1333;
-  var max = 75;
-  createCircle(start, end, easeAnimation, duration, spinnerInfo.globalInfo[spinnerInfo.uniqueID].count, max, spinnerInfo);
-  spinnerInfo.globalInfo[spinnerInfo.uniqueID].count = ++spinnerInfo.globalInfo[spinnerInfo.uniqueID].count % 4;
-}
-function createCircle(start, end, easing, duration, count, max, spinnerInfo) {
-  var id = ++spinnerInfo.globalInfo[spinnerInfo.uniqueID].previousId;
-  var startTime = (/* @__PURE__ */ new Date()).getTime();
-  var change = end - start;
-  var diameter = getSize(spinnerInfo.globalInfo[spinnerInfo.uniqueID].radius * 2 + "");
-  var strokeSize = getStrokeSize(diameter);
-  var rotate = -90 * (spinnerInfo.globalInfo[spinnerInfo.uniqueID].count || 0);
-  mat_animation(spinnerInfo);
-  function mat_animation(spinnerInfo2) {
-    var currentTime = Math.max(0, Math.min((/* @__PURE__ */ new Date()).getTime() - startTime, duration));
-    updatePath(easing(currentTime, start, change, duration), spinnerInfo2.container);
-    if (id === spinnerInfo2.globalInfo[spinnerInfo2.uniqueID].previousId && currentTime < duration) {
-      globalTimeOut[spinnerInfo2.uniqueID].timeOut = setTimeout(mat_animation.bind(null, spinnerInfo2), 1);
-    } else {
-      animateMaterial(spinnerInfo2);
-    }
-  }
-  function updatePath(value, container) {
-    if (!isNullOrUndefined(container.querySelector("svg.e-spin-material")) || !isNullOrUndefined(container.querySelector("svg.e-spin-material3")) || !isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3"))) {
-      var svg = void 0;
-      if (!isNullOrUndefined(container.querySelector("svg.e-spin-material")) && !isNullOrUndefined(container.querySelector("svg.e-spin-material").querySelector("path.e-path-circle"))) {
-        svg = container.querySelector("svg.e-spin-material");
-      } else if (!isNullOrUndefined(container.querySelector("svg.e-spin-material3")) && !isNullOrUndefined(container.querySelector("svg.e-spin-material3").querySelector("path.e-path-circle"))) {
-        svg = container.querySelector("svg.e-spin-material3");
-      } else if (!isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3")) && !isNullOrUndefined(container.querySelector("svg.e-spin-tailwind3").querySelector("path.e-path-circle"))) {
-        svg = container.querySelector("svg.e-spin-tailwind3");
-      }
-      if (!isNullOrUndefined(svg)) {
-        var path = svg.querySelector("path.e-path-circle");
-        path.setAttribute("stroke-dashoffset", getDashOffset(diameter, strokeSize, value, max) + "");
-        path.setAttribute("transform", "rotate(" + rotate + " " + diameter / 2 + " " + diameter / 2 + ")");
-      }
-    }
-  }
-}
-function mat_calculate_attributes(radius, container, type, cls) {
-  var diameter = radius * 2;
-  var svg = container.querySelector("svg." + cls);
-  var path = svg.querySelector("path.e-path-circle");
-  var strokeSize = getStrokeSize(diameter);
-  var transformOrigin = diameter / 2 + "px";
-  svg.setAttribute("viewBox", "0 0 " + diameter + " " + diameter);
-  svg.style.width = svg.style.height = diameter + "px";
-  svg.style.transformOrigin = transformOrigin + " " + transformOrigin + " " + transformOrigin;
-  path.setAttribute("d", drawArc(diameter, strokeSize));
-  if (type === "Material" || type === "Material3" || type === "Fluent2" || type === "Tailwind3") {
-    path.setAttribute("stroke-width", strokeSize + "");
-    path.setAttribute("stroke-dasharray", (diameter - strokeSize) * Math.PI * 0.75 + "");
-    path.setAttribute("stroke-dashoffset", getDashOffset(diameter, strokeSize, 1, 75) + "");
-  }
-}
-function getSize(value) {
-  var parsed = parseFloat(value);
-  return parsed;
-}
-function drawArc(diameter, strokeSize) {
-  var radius = diameter / 2;
-  var offset = strokeSize / 2;
-  return "M" + radius + "," + offset + "A" + (radius - offset) + "," + (radius - offset) + " 0 1 1 " + offset + "," + radius;
-}
-function getStrokeSize(diameter) {
-  return 10 / 100 * diameter;
-}
-function getDashOffset(diameter, strokeSize, value, max) {
-  return (diameter - strokeSize) * Math.PI * (3 * max / 100 - value / 100);
-}
-function easeAnimation(current, start, change, duration) {
-  var timestamp = (current /= duration) * current;
-  var timecount = timestamp * current;
-  return start + change * (6 * timecount * timestamp + -15 * timestamp * timestamp + 10 * timecount);
-}
-function fb_calculate_attributes(radius, innerConainer, trgClass) {
-  var centerX = radius;
-  var centerY = radius;
-  var diameter = radius * 2;
-  var startArc = 315;
-  var endArc = 45;
-  var svg = innerConainer.querySelector("." + trgClass);
-  var circle = svg.querySelector(".e-path-circle");
-  var path = svg.querySelector(".e-path-arc");
-  var transformOrigin = diameter / 2 + "px";
-  circle.setAttribute("d", defineCircle(centerX, centerY, radius));
-  path.setAttribute("d", defineArc(centerX, centerY, radius, startArc, endArc));
-  svg.setAttribute("viewBox", "0 0 " + diameter + " " + diameter);
-  svg.style.transformOrigin = transformOrigin + " " + transformOrigin + " " + transformOrigin;
-  svg.style.width = svg.style.height = diameter + "px";
-}
-function defineArcPoints(centerX, centerY, radius, angle) {
-  var radians = (angle - 90) * Math.PI / 180;
-  return {
-    x: centerX + radius * Math.cos(radians),
-    y: centerY + radius * Math.sin(radians)
-  };
-}
-function defineArc(x, y, radius, startArc, endArc) {
-  var start = defineArcPoints(x, y, radius, endArc);
-  var end = defineArcPoints(x, y, radius, startArc);
-  var d = ["M", start.x, start.y, "A", radius, radius, 0, 0, 0, end.x, end.y].join(" ");
-  return d;
-}
-function defineCircle(x, y, radius) {
-  var d = ["M", x, y, "m", -radius, 0, "a", radius, radius, 0, 1, 0, radius * 2, 0, "a", radius, radius, 0, 1, 0, -radius * 2, 0].join(" ");
-  return d;
-}
-function showSpinner(container) {
-  showHideSpinner(container, false);
-  container = null;
-}
-function showHideSpinner(container, isHide) {
-  var spinnerWrap;
-  if (container) {
-    if (container.classList.contains(CLS_SPINWRAP)) {
-      spinnerWrap = container;
-    } else {
-      var spinWrapCollection = container.querySelectorAll("." + CLS_SPINWRAP);
-      if (Browser.isIE) {
-        for (var i = 0; i < spinWrapCollection.length; i++) {
-          if (spinWrapCollection[i].parentElement && spinWrapCollection[i].parentElement === container) {
-            spinnerWrap = spinWrapCollection[i];
-            break;
-          }
-        }
-      } else {
-        spinnerWrap = Array.from(spinWrapCollection).find(function(wrap) {
-          return wrap.parentElement === container;
-        }) || null;
-      }
-    }
-  }
-  if (container && spinnerWrap) {
-    var inner = spinnerWrap.querySelector("." + CLS_SPININWRAP);
-    var spinCheck = isHide ? !spinnerWrap.classList.contains(CLS_SPINTEMPLATE) && !spinnerWrap.classList.contains(CLS_HIDESPIN) : !spinnerWrap.classList.contains(CLS_SPINTEMPLATE) && !spinnerWrap.classList.contains(CLS_SHOWSPIN);
-    if (spinCheck) {
-      var svgEle = spinnerWrap.querySelector("svg");
-      if (isNullOrUndefined(svgEle)) {
-        return;
-      }
-      var id = svgEle.getAttribute("id");
-      globalTimeOut["" + id].isAnimate = !isHide;
-      switch (globalTimeOut["" + id].type) {
-        case "Material":
-        case "Material3":
-        case "Tailwind3":
-          if (isHide) {
-            clearTimeout(globalTimeOut[id].timeOut);
-          } else {
-            startMatAnimate(inner, id, globalTimeOut[id].radius);
-          }
-          break;
-        case "Bootstrap":
-          if (isHide) {
-            clearTimeout(globalTimeOut[id].timeOut);
-          } else {
-            animateBootstrap(inner);
-          }
-          break;
-      }
-    }
-    if (isHide) {
-      classList(spinnerWrap, [CLS_HIDESPIN], [CLS_SHOWSPIN]);
-    } else {
-      classList(spinnerWrap, [CLS_SHOWSPIN], [CLS_HIDESPIN]);
-    }
-    container = null;
-  }
-}
-function hideSpinner(container) {
-  showHideSpinner(container, true);
-  container = null;
-}
 
 // node_modules/@syncfusion/ej2-inputs/src/input/input.js
 var CLASSNAMES2 = {
@@ -109203,19 +109203,6 @@ export {
   ArrayBase,
   ComponentBase,
   Template,
-  Query,
-  Predicate,
-  DataUtil,
-  JsonAdaptor,
-  UrlAdaptor,
-  ODataAdaptor,
-  ODataV4Adaptor,
-  WebApiAdaptor,
-  WebMethodAdaptor,
-  RemoteSaveAdaptor,
-  CacheAdaptor,
-  DataManager,
-  Deferred,
   calculateRelativeBasedPosition,
   calculatePosition,
   isCollide,
@@ -109233,6 +109220,19 @@ export {
   createSpinner,
   showSpinner,
   hideSpinner,
+  Query,
+  Predicate,
+  DataUtil,
+  JsonAdaptor,
+  UrlAdaptor,
+  ODataAdaptor,
+  ODataV4Adaptor,
+  WebApiAdaptor,
+  WebMethodAdaptor,
+  RemoteSaveAdaptor,
+  CacheAdaptor,
+  DataManager,
+  Deferred,
   Input,
   NumericTextBox,
   MaskedTextBox,
@@ -109303,4 +109303,4 @@ export {
   PdfTrueTypeFont,
   PdfPageTemplateElement
 };
-//# sourceMappingURL=chunk-ZOGHMVPI.js.map
+//# sourceMappingURL=chunk-ECMPJ6N5.js.map

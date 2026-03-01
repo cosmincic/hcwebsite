@@ -1,9 +1,9 @@
 import {
   MatRipple
-} from "./chunk-OY2UKCGH.js";
+} from "./chunk-3UDLQU4O.js";
 import {
   MatCommonModule
-} from "./chunk-MBZZXXMK.js";
+} from "./chunk-UNHHQWWN.js";
 import {
   NgModule,
   setClassMetadata,
@@ -38,4 +38,4 @@ var MatRippleModule = class _MatRippleModule {
 export {
   MatRippleModule
 };
-//# sourceMappingURL=chunk-53NTSF6O.js.map
+//# sourceMappingURL=chunk-5QXECNYN.js.map

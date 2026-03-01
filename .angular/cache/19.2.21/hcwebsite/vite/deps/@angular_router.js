@@ -1,6 +1,7 @@
 import {
   Title
-} from "./chunk-S4GTAMNF.js";
+} from "./chunk-FPXSDJM3.js";
+import "./chunk-JXLC2ZR7.js";
 import {
   HashLocationStrategy,
   LOCATION_INITIALIZED,
@@ -9,7 +10,6 @@ import {
   PathLocationStrategy,
   ViewportScroller
 } from "./chunk-IZRZTOA4.js";
-import "./chunk-JXLC2ZR7.js";
 import {
   DOCUMENT
 } from "./chunk-IL2GYJI2.js";

@@ -34,11 +34,11 @@ import {
   withI18nSupport,
   withIncrementalHydration,
   withNoHttpTransferCache
-} from "./chunk-S4GTAMNF.js";
+} from "./chunk-FPXSDJM3.js";
+import "./chunk-JXLC2ZR7.js";
 import {
   getDOM
 } from "./chunk-IZRZTOA4.js";
-import "./chunk-JXLC2ZR7.js";
 import "./chunk-IL2GYJI2.js";
 import "./chunk-MVCAMCWA.js";
 import "./chunk-IC62NIWK.js";

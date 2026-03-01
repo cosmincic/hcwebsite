@@ -1,12 +1,12 @@
 import {
+  withHttpTransferCache
+} from "./chunk-JXLC2ZR7.js";
+import {
   CommonModule,
   DomAdapter,
   getDOM,
   setRootDomAdapter
 } from "./chunk-IZRZTOA4.js";
-import {
-  withHttpTransferCache
-} from "./chunk-JXLC2ZR7.js";
 import {
   DOCUMENT,
   PLATFORM_BROWSER_ID,
@@ -2016,4 +2016,4 @@ export {
    * License: MIT
    *)
 */
-//# sourceMappingURL=chunk-S4GTAMNF.js.map
+//# sourceMappingURL=chunk-FPXSDJM3.js.map

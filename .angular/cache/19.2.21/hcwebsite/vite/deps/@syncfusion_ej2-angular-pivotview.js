@@ -11,19 +11,14 @@ import {
   PdfExport,
   Reorder,
   Resize,
-  Selection as Selection2,
+  Selection,
   Toolbar as Toolbar2,
   VirtualScroll,
   getObject,
   getScrollBarWidth,
   headerRefreshed,
   setStyleAndAttributes
-} from "./chunk-D76SNFMR.js";
-import {
-  CheckBoxSelection,
-  DropDownList,
-  MultiSelect
-} from "./chunk-O55KILVB.js";
+} from "./chunk-BIP6GHZW.js";
 import {
   AccumulationChart,
   AccumulationDataLabel,
@@ -53,7 +48,7 @@ import {
   RangeColumnSeries,
   ScatterSeries,
   ScrollBar,
-  Selection,
+  Selection as Selection2,
   SplineAreaSeries,
   SplineSeries,
   StackingAreaSeries,
@@ -67,10 +62,15 @@ import {
   Zoom,
   getSeriesColor,
   titleSettings
-} from "./chunk-B3FUKAF5.js";
+} from "./chunk-H4PM5CRP.js";
 import {
   SvgRenderer
 } from "./chunk-MK3JQUGY.js";
+import {
+  CheckBoxSelection,
+  DropDownList,
+  MultiSelect
+} from "./chunk-5YXIM3SU.js";
 import {
   Accordion,
   Button,
@@ -123,7 +123,7 @@ import {
   hideSpinner,
   setValue as setValue2,
   showSpinner
-} from "./chunk-ZOGHMVPI.js";
+} from "./chunk-ECMPJ6N5.js";
 import {
   Ajax,
   Browser,
@@ -8757,7 +8757,7 @@ var Render = (
       if (parent.allowPdfExport) {
         Grid.Inject(PdfExport);
       }
-      Grid.Inject(Selection2, Reorder, Resize);
+      Grid.Inject(Selection, Reorder, Resize);
       if (this.gridSettings.contextMenuItems) {
         Grid.Inject(ContextMenu2);
       }
@@ -14567,7 +14567,7 @@ var DrillThroughDialog = (
         id: this.parent.element.id + "_drillthroughgrid",
         className: DRILLTHROUGH_GRID_CLASS
       });
-      Grid.Inject(Selection2, Reorder, Resize, Toolbar2, ColumnChooser);
+      Grid.Inject(Selection, Reorder, Resize, Toolbar2, ColumnChooser);
       this.drillThroughGrid = new Grid({
         cssClass: this.parent.cssClass,
         gridLines: "Default",
@@ -15644,7 +15644,7 @@ var PivotChart = (
           }));
           this.parent.toolbarModule.isMultiAxisChange = false;
         }
-        Chart.Inject(ColumnSeries, StackingColumnSeries, RangeColumnSeries, BarSeries, StackingBarSeries, ScatterSeries, BubbleSeries, LineSeries, StepLineSeries, SplineSeries, SplineAreaSeries, MultiColoredLineSeries, PolarSeries, RadarSeries, AreaSeries, RangeAreaSeries, StackingAreaSeries, StepAreaSeries, StackingLineSeries, MultiColoredAreaSeries, ParetoSeries, Legend, Tooltip2, Category, MultiLevelLabel, ScrollBar, Zoom, Export, Crosshair, Selection, StripLine, DataLabel);
+        Chart.Inject(ColumnSeries, StackingColumnSeries, RangeColumnSeries, BarSeries, StackingBarSeries, ScatterSeries, BubbleSeries, LineSeries, StepLineSeries, SplineSeries, SplineAreaSeries, MultiColoredLineSeries, PolarSeries, RadarSeries, AreaSeries, RangeAreaSeries, StackingAreaSeries, StepAreaSeries, StackingLineSeries, MultiColoredAreaSeries, ParetoSeries, Legend, Tooltip2, Category, MultiLevelLabel, ScrollBar, Zoom, Export, Crosshair, Selection2, StripLine, DataLabel);
         AccumulationChart.Inject(PieSeries, FunnelSeries, PyramidSeries, AccumulationDataLabel, AccumulationLegend, AccumulationTooltip, Export);
         if (this.accumulationType.indexOf(type) > -1) {
           this.parent.chart = new AccumulationChart({

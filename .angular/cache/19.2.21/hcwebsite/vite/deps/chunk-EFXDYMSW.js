@@ -77,8 +77,23 @@ function getSupportedInputTypes() {
   return supportedInputTypes;
 }
 
+// node_modules/@angular/cdk/fesm2022/boolean-property-DaaVhX5A.mjs
+function coerceBooleanProperty(value) {
+  return value != null && `${value}` !== "false";
+}
+
+// node_modules/@angular/cdk/fesm2022/css-pixel-value-C_HEqLhI.mjs
+function coerceCssPixelValue(value) {
+  if (value == null) {
+    return "";
+  }
+  return typeof value === "string" ? value : `${value}px`;
+}
+
 export {
   _isTestEnvironment,
-  getSupportedInputTypes
+  getSupportedInputTypes,
+  coerceBooleanProperty,
+  coerceCssPixelValue
 };
-//# sourceMappingURL=chunk-KFZ6ZNVJ.js.map
+//# sourceMappingURL=chunk-EFXDYMSW.js.map

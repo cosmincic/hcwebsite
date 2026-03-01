@@ -11,7 +11,7 @@ import {
   Platform,
   coerceElement,
   coerceNumberProperty
-} from "./chunk-47CVFKQE.js";
+} from "./chunk-Z65QQOQO.js";
 import {
   DOCUMENT
 } from "./chunk-IL2GYJI2.js";
@@ -1666,11 +1666,6 @@ var ScrollingModule = class _ScrollingModule {
 })();
 
 export {
-  DataSource,
-  isDataSource,
-  _ViewRepeaterOperation,
-  _VIEW_REPEATER_STRATEGY,
-  _RecycleViewRepeaterStrategy,
   VIRTUAL_SCROLL_STRATEGY,
   FixedSizeVirtualScrollStrategy,
   _fixedSizeVirtualScrollStrategyFactory,
@@ -1689,4 +1684,4 @@ export {
   CdkScrollableModule,
   ScrollingModule
 };
-//# sourceMappingURL=chunk-Z2QJ6IQ7.js.map
+//# sourceMappingURL=chunk-2LYMDYGK.js.map

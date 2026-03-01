@@ -48,4 +48,14 @@ export class ReportsServiceService {
   public loadPivotTaskDetail(): Observable<any[]> {
     return this.httpClient.get<any[]>('http://localhost:8081/task/pivot-task-detail');
   }
+
+  public loadProjectDataForPivot(): Observable<any[]> {
+    return this.httpClient.get<any[]>('http://localhost:8081/resource-assignment/ra-project');
+  }
+
+  public loadResourceAssignmentByProject(projectObjectId: string): Observable<any[]> {
+    return this.httpClient.get<any[]>(
+      `http://localhost:8081/resource-assignment/ra-resources?projectObjectId=${encodeURIComponent(projectObjectId)}`
+    );
+  }
 }

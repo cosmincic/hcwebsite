@@ -1,12 +1,14 @@
-<mat-tab-group>
+<mat-tab-group (selectedIndexChange)="onTabChange($event)">
   
   <mat-tab label="Pivot Task Detail">
     <section class="pivot-section">
       <h3>PIVOT TASK DETAIL</h3>
-      <div class="pivot-loading" *ngIf="isLoading">
-        <div class="pivot-spinner" aria-hidden="true"></div>
-        <span>Wait while loading all the activities from all projects.</span>
-      </div>
+      @if (isLoading) {
+        <div class="pivot-loading">
+          <div class="pivot-spinner" aria-hidden="true"></div>
+          <span>Wait while loading all the activities from all projects.</span>
+        </div>
+      }
       <details class="pivot-help">
         <summary>Help</summary>
         <p>This report summarizes activities across all projects.</p>
@@ -23,7 +25,7 @@
         height="100%"
         width="100%"
         [allowExcelExport]="true"
-        [dataSourceSettings]="dataSourceSettings3"
+        [dataSourceSettings]="dataSourceAllTasks"
         showFieldList="true">
       </ejs-pivotview>
     </section>
@@ -32,31 +34,53 @@
   <mat-tab label="Resource By Project">
     <section class="pivot-section">
       <h3>Select Project</h3>
+      <div class="pivot-actions">
+        <button type="button" (click)="exportResourceAssignmentExcel()">Export Excel</button>
+        <button type="button" (click)="exportResourceAssignmentCsv()">Export CSV</button>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Select a project</mat-label>
+        <mat-select [value]="selectedProjectObjectId" (selectionChange)="onProjectChange($event.value)">
+          <mat-option class="project-search-option" [disabled]="false">
+            <input
+              type="search"
+              placeholder="Search projects"
+              [(ngModel)]="projectSearch"
+              (click)="onProjectSearchInput($event)"
+              (keydown)="onProjectSearchInput($event)">
+          </mat-option>
+          <mat-option value="">Select a project</mat-option>
+          @for (project of filteredProjects; track project.projectObjectId) {
+            <mat-option [value]="project.projectObjectId">
+              {{ project.projectId }} - {{ project.projectName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (isLoadingResourceByProject) {
+        <div class="pivot-loading">
+          <div class="pivot-spinner" aria-hidden="true"></div>
+          <span>Wait while loading all the activities from selected project.</span>
+        </div>
+      }
+      <details class="pivot-help">
+        <summary>Help</summary>
+        <p>This report summarizes resource assignment by a single project.</p>
+        <p>Use the field list to drag fields into Rows, Columns, Values, and Filters.</p>
+        <p>Drag a field to rearrange, or remove it to simplify the view.</p>
+      </details>
       <ejs-pivotview
         #pivotview1
         id="PivotView1"
         height="100%"
         width="100%"
-        [dataSourceSettings]="dataSourceSettings1"
+        [allowExcelExport]="true"
+        [dataSourceSettings]="dataSourceResourceAssignment"
         showFieldList="true">
       </ejs-pivotview>
     </section>
   </mat-tab>
-<!-- 
-  <mat-tab label="Grouping Settings">
-    <section class="pivot-section">
-      <h3>GROUPING SETTINGS</h3>
-      <ejs-pivotview
-        #pivotview2
-        id="PivotView2"
-        height="100%"
-        width="100%"
-        [dataSourceSettings]="dataSourceSettings2"
-        [showGroupingBar]="true"
-        [allowGrouping]="true">
-      </ejs-pivotview>
-    </section>
-  </mat-tab> -->
+
 
   
 </mat-tab-group>
