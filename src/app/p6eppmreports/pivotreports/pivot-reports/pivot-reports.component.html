@@ -81,6 +81,166 @@
     </section>
   </mat-tab>
 
+  <mat-tab label="Project vs Baseline">
+    <section class="pivot-section">
+      <h3>Project vs Baseline</h3>
+      <mat-form-field appearance="outline">
+        <mat-label>Select a project</mat-label>
+        <mat-select
+          [value]="selectedBaselineProjectObjectId"
+          (selectionChange)="onBaselineProjectChange($event.value)">
+          <mat-option class="project-search-option" [disabled]="false">
+            <input
+              type="search"
+              placeholder="Search projects"
+              [(ngModel)]="projectSearch"
+              (click)="onProjectSearchInput($event)"
+              (keydown)="onProjectSearchInput($event)">
+          </mat-option>
+          <mat-option value="">Select a project</mat-option>
+          @for (project of filteredProjects; track project.projectObjectId) {
+            <mat-option [value]="project.projectObjectId">
+              {{ project.projectId }} - {{ project.projectName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (isLoadingBaseline) {
+        <div class="pivot-loading">
+          <div class="pivot-spinner" aria-hidden="true"></div>
+          <span>Loading project and baseline comparison.</span>
+        </div>
+      }
+      @if (!isLoadingBaseline && selectedBaselineProjectObjectId) {
+        @if (baselineProject || baselineBaselines.length) {
+          <div class="baseline-grid">
+            @if (baselineProject) {
+              <article class="baseline-card baseline-card-project">
+                <div class="baseline-card-header">
+                  <h4>{{ baselineProject.title }}</h4>
+                  @if (baselineProject.subtitle) {
+                    <p>{{ baselineProject.subtitle }}</p>
+                  }
+                </div>
+                <div class="baseline-metrics">
+                  <div class="baseline-metric">
+                    <span>Planned Units</span>
+                    <strong>{{ baselineProject.totals.plannedUnits | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Units</span>
+                    <strong>{{ baselineProject.totals.actualUnits | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Planned Duration</span>
+                    <strong>{{ baselineProject.totals.plannedDuration | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Duration</span>
+                    <strong>{{ baselineProject.totals.actualDuration | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Planned Cost</span>
+                    <strong>{{ baselineProject.totals.plannedCost | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Cost</span>
+                    <strong>{{ baselineProject.totals.actualCost | number:'1.0-2' }}</strong>
+                  </div>
+                </div>
+                <div class="baseline-activities">
+                  <h5>Activities</h5>
+                  @if (baselineProject.activities.length) {
+                    <div class="baseline-table">
+                      <div class="baseline-row baseline-row-head">
+                        <span>Activity</span>
+                        <span>Units (P/A)</span>
+                        <span>Duration (P/A)</span>
+                        <span>Cost (P/A)</span>
+                      </div>
+                      @for (activity of baselineProject.activities; track activity.key) {
+                        <div class="baseline-row">
+                          <span>{{ activity.activityId }} {{ activity.activityName }}</span>
+                          <span>{{ activity.plannedUnits | number:'1.0-2' }} / {{ activity.actualUnits | number:'1.0-2' }}</span>
+                          <span>{{ activity.plannedDuration | number:'1.0-2' }} / {{ activity.actualDuration | number:'1.0-2' }}</span>
+                          <span>{{ activity.plannedCost | number:'1.0-2' }} / {{ activity.actualCost | number:'1.0-2' }}</span>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="baseline-empty">No activity details found for this project.</p>
+                  }
+                </div>
+              </article>
+            }
+            @for (baseline of baselineBaselines; track baseline.title) {
+              <article class="baseline-card">
+                <div class="baseline-card-header">
+                  <h4>{{ baseline.title }}</h4>
+                  @if (baseline.subtitle) {
+                    <p>{{ baseline.subtitle }}</p>
+                  }
+                </div>
+                <div class="baseline-metrics">
+                  <div class="baseline-metric">
+                    <span>Planned Units</span>
+                    <strong>{{ baseline.totals.plannedUnits | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Units</span>
+                    <strong>{{ baseline.totals.actualUnits | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Planned Duration</span>
+                    <strong>{{ baseline.totals.plannedDuration | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Duration</span>
+                    <strong>{{ baseline.totals.actualDuration | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Planned Cost</span>
+                    <strong>{{ baseline.totals.plannedCost | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="baseline-metric">
+                    <span>Actual Cost</span>
+                    <strong>{{ baseline.totals.actualCost | number:'1.0-2' }}</strong>
+                  </div>
+                </div>
+                <div class="baseline-activities">
+                  <h5>Activities</h5>
+                  @if (baseline.activities.length) {
+                    <div class="baseline-table">
+                      <div class="baseline-row baseline-row-head">
+                        <span>Activity</span>
+                        <span>Units (P/A)</span>
+                        <span>Duration (P/A)</span>
+                        <span>Cost (P/A)</span>
+                      </div>
+                      @for (activity of baseline.activities; track activity.key) {
+                        <div class="baseline-row">
+                          <span>{{ activity.activityId }} {{ activity.activityName }}</span>
+                          <span>{{ activity.plannedUnits | number:'1.0-2' }} / {{ activity.actualUnits | number:'1.0-2' }}</span>
+                          <span>{{ activity.plannedDuration | number:'1.0-2' }} / {{ activity.actualDuration | number:'1.0-2' }}</span>
+                          <span>{{ activity.plannedCost | number:'1.0-2' }} / {{ activity.actualCost | number:'1.0-2' }}</span>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="baseline-empty">No activity details found for this baseline.</p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="baseline-empty">No baseline data found for this project.</p>
+        }
+      }
+    </section>
+    
+
+  </mat-tab>
 
   
 </mat-tab-group>

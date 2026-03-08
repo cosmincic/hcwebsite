@@ -10,6 +10,34 @@ import { ReportsServiceService } from '../../psreportservices/reports-service.se
 import { SeoMetaComponentComponent } from '../../seo-meta-component/seo-meta-component.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Visible3DLabels } from '@syncfusion/ej2-angular-charts';
+
+type ComparisonTotals = {
+  plannedUnits: number;
+  actualUnits: number;
+  plannedDuration: number;
+  actualDuration: number;
+  plannedCost: number;
+  actualCost: number;
+};
+
+type ComparisonActivity = {
+  key: string;
+  activityId: string;
+  activityName: string;
+  plannedUnits: number;
+  actualUnits: number;
+  plannedDuration: number;
+  actualDuration: number;
+  plannedCost: number;
+  actualCost: number;
+};
+
+type ComparisonCard = {
+  title: string;
+  subtitle?: string;
+  totals: ComparisonTotals;
+  activities: ComparisonActivity[];
+};
 @Component({
   selector: 'app-reports',
       imports: [CommonModule,
@@ -38,10 +66,14 @@ export class PivotReportsComponent {
   dataSourceSettings1?: any;
   dataSourceProjectId: Array<{ projectObjectId: string; projectId: string; projectName: string }> = [];
   selectedProjectObjectId = '';
+  selectedBaselineProjectObjectId = '';
   projectSearch = '';
   isLoading = false;
   hasLoadedAllTasks = false;
   isLoadingResourceByProject = true;
+  isLoadingBaseline = false;
+  baselineProject: ComparisonCard | null = null;
+  baselineBaselines: ComparisonCard[] = [];
 
   
 
@@ -175,6 +207,18 @@ export class PivotReportsComponent {
     this.loadResourceAssignmentByProject(this.selectedProjectObjectId);
   }
 
+  onBaselineProjectChange(value: string): void {
+    this.selectedBaselineProjectObjectId = value || '';
+    this.baselineProject = null;
+    this.baselineBaselines = [];
+
+    if (!this.selectedBaselineProjectObjectId) {
+      return;
+    }
+
+    this.loadBaselineComparisonByProject(this.selectedBaselineProjectObjectId);
+  }
+
   onProjectSearchInput(event: Event): void {
     event.stopPropagation();
   }
@@ -209,17 +253,18 @@ export class PivotReportsComponent {
               
               { name: 'projectId', caption: 'Project ID' },
               { name: 'projectName', caption: 'Project Name' },
-              { name: 'resourceId', caption: 'Resource ID' },
+              { name: 'activityName', caption: 'Activity Name' },
+              // { name: 'resourceId', caption: 'Resource ID' },?
               { name: 'resourceName', caption: 'Resource Name' },
               // { name: 'startDate', caption: 'Start Date', visible: false  },
               // { name: 'actualStartDate', caption: 'Actual Start Date', visible: false },
               // { name: 'finishDate', caption: 'Finish Date', visible: false },
               // { name: 'actualFinishDate', caption: 'Actual Finish Date', visible: false }
             ],
-            columns: [
-                    { name: 'activityName', caption: 'Activity Name' },
-                    { name: 'activityId', caption: 'Activity ID' },
-                  ],
+            // columns: [
+            //         { name: 'activityName', caption: 'Activity Name' },
+            //         { name: 'activityId', caption: 'Activity ID' },
+            //       ],
             values: [
               { name: 'percentComplete', caption: 'Percent Complete' },
             
@@ -237,7 +282,7 @@ export class PivotReportsComponent {
               { name: 'resourceType', caption: 'Resource Type' },
               { name: 'rateSource', caption: 'Rate Source' },
               { name: 'rateType', caption: 'Rate Type' },
-              { name: 'statusCode', caption: 'Status Code' },
+              // { name: 'statusCode', caption: 'Status Code' },
             ],
             valueaxis: 'row'
           };
@@ -255,6 +300,237 @@ export class PivotReportsComponent {
           this.isLoadingResourceByProject = false;
         }
       });
+  }
+
+  private loadBaselineComparisonByProject(projectObjectId: string): void {
+    this.isLoadingBaseline = true;
+    this.reportService.loadResourceAssignmentByProjectBaseline(projectObjectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          const normalized = this.normalizeBaselineResponse(data);
+          this.baselineProject = normalized.project;
+          this.baselineBaselines = normalized.baselines;
+          this.isLoadingBaseline = false;
+        },
+        error: (err) => {
+          console.error('Error fetching baseline comparison:', err);
+          this.baselineProject = null;
+          this.baselineBaselines = [];
+          this.isLoadingBaseline = false;
+        }
+      });
+  }
+
+  private normalizeBaselineResponse(data: any): { project: ComparisonCard | null; baselines: ComparisonCard[] } {
+    const payload = this.normalizeBaselinePayload(data);
+    const projectDTO = payload?.projectDTO as Record<string, any[]> | undefined;
+    const baselineDTO = payload?.baselineDTO as Array<Record<string, any[]>> | Record<string, any[]> | undefined;
+    let projectCard: ComparisonCard | null = null;
+
+    if (projectDTO && typeof projectDTO === 'object') {
+      const projectKey = Object.keys(projectDTO)[0] ?? null;
+      const projectItems = projectKey ? projectDTO[projectKey] : [];
+      projectCard = this.buildComparisonCard('Project', projectKey, projectItems, false);
+    }
+
+    const baselineCards: ComparisonCard[] = [];
+    const baselineEntries = Array.isArray(baselineDTO)
+      ? baselineDTO
+      : baselineDTO && typeof baselineDTO === 'object'
+        ? [baselineDTO]
+        : [];
+
+    for (const baselineEntry of baselineEntries) {
+      if (!baselineEntry || typeof baselineEntry !== 'object') {
+        continue;
+      }
+      const baselineKey = Object.keys(baselineEntry)[0] ?? null;
+      const baselineItems = baselineKey ? baselineEntry[baselineKey] : [];
+      baselineCards.push(this.buildComparisonCard('Baseline', baselineKey, baselineItems, true));
+    }
+
+    return { project: projectCard, baselines: baselineCards };
+  }
+
+  private normalizeBaselinePayload(data: any): any {
+    if (Array.isArray(data)) {
+      return data.find((item) => item && (item.projectDTO || item.baselineDTO)) ?? data[0];
+    }
+    return data;
+  }
+
+  private buildComparisonCard(
+    fallbackTitle: string,
+    labelKey: string | null,
+    rawItems: any[],
+    isBaseline: boolean
+  ): ComparisonCard {
+    const items = Array.isArray(rawItems) ? rawItems : [];
+    const assignments = items
+      .map((item) => this.extractAssignment(item))
+      .filter((item) => !!item);
+
+    const totals = this.computeTotals(assignments);
+    const activities = this.computeActivities(assignments);
+
+    const sample = assignments[0] ?? {};
+    const sampleProjectId = String(sample.projectId ?? '');
+    const sampleProjectName = String(sample.projectName ?? '');
+
+    let title = this.formatTitle(sampleProjectId, sampleProjectName, fallbackTitle);
+    let subtitle = '';
+
+    if (isBaseline) {
+      const baselineInfo = this.parseBaselineLabel(labelKey);
+      const baselineId = baselineInfo.objectId ?? '';
+      const status = baselineInfo.status ?? '';
+      if (!sampleProjectId && !sampleProjectName && baselineId) {
+        title = `Baseline ${baselineId}`;
+      }
+      if (status) {
+        subtitle = `Status: ${status}`;
+      }
+      if (baselineId) {
+        subtitle = subtitle ? `${subtitle} | Baseline ID: ${baselineId}` : `Baseline ID: ${baselineId}`;
+      }
+    } else {
+      const projectInfo = this.parseProjectLabel(labelKey);
+      const projectId = projectInfo.projectId ?? sampleProjectId;
+      const projectName = projectInfo.projectName ?? sampleProjectName;
+      title = this.formatTitle(projectId, projectName, fallbackTitle);
+      if (projectInfo.objectId) {
+        subtitle = `Project Object ID: ${projectInfo.objectId}`;
+      }
+    }
+
+    return {
+      title,
+      subtitle: subtitle || undefined,
+      totals,
+      activities
+    };
+  }
+
+  private computeTotals(assignments: any[]): ComparisonTotals {
+    return assignments.reduce<ComparisonTotals>((acc, assignment) => {
+      const plannedUnits = this.toNumber(assignment.plannedUnits);
+      const remainingUnits = this.toNumber(assignment.remainingUnits);
+      const plannedDuration = this.toNumber(assignment.plannedDuration);
+      const actualDuration = this.toNumber(assignment.actualDuration);
+      const plannedCost = this.toNumber(assignment.plannedCost);
+      const actualCost = this.toNumber(assignment.actualCost);
+      const actualUnits = this.computeActualUnits(assignment, plannedUnits, remainingUnits);
+
+      acc.plannedUnits += plannedUnits;
+      acc.actualUnits += actualUnits;
+      acc.plannedDuration += plannedDuration;
+      acc.actualDuration += actualDuration;
+      acc.plannedCost += plannedCost;
+      acc.actualCost += actualCost;
+      return acc;
+    }, {
+      plannedUnits: 0,
+      actualUnits: 0,
+      plannedDuration: 0,
+      actualDuration: 0,
+      plannedCost: 0,
+      actualCost: 0
+    });
+  }
+
+  private computeActivities(assignments: any[]): ComparisonActivity[] {
+    const activityMap = new Map<string, ComparisonActivity>();
+
+    assignments.forEach((assignment) => {
+      const activityId = String(assignment.activityId ?? '');
+      const activityName = String(assignment.activityName ?? '');
+      const key = activityId || activityName || 'Unknown activity';
+      const plannedUnits = this.toNumber(assignment.plannedUnits);
+      const remainingUnits = this.toNumber(assignment.remainingUnits);
+      const plannedDuration = this.toNumber(assignment.plannedDuration);
+      const actualDuration = this.toNumber(assignment.actualDuration);
+      const plannedCost = this.toNumber(assignment.plannedCost);
+      const actualCost = this.toNumber(assignment.actualCost);
+      const actualUnits = this.computeActualUnits(assignment, plannedUnits, remainingUnits);
+
+      const existing = activityMap.get(key);
+      if (existing) {
+        existing.plannedUnits += plannedUnits;
+        existing.actualUnits += actualUnits;
+        existing.plannedDuration += plannedDuration;
+        existing.actualDuration += actualDuration;
+        existing.plannedCost += plannedCost;
+        existing.actualCost += actualCost;
+      } else {
+        activityMap.set(key, {
+          key,
+          activityId,
+          activityName,
+          plannedUnits,
+          actualUnits,
+          plannedDuration,
+          actualDuration,
+          plannedCost,
+          actualCost
+        });
+      }
+    });
+
+    return Array.from(activityMap.values())
+      .sort((a, b) => b.plannedCost - a.plannedCost)
+      .slice(0, 12);
+  }
+
+  private extractAssignment(item: any): any {
+    return item?.resourceAssignmentDTO ?? item?.resourceAssignment ?? item ?? null;
+  }
+
+  private parseProjectLabel(labelKey: string | null): { projectId?: string; projectName?: string; objectId?: string } {
+    if (!labelKey) {
+      return {};
+    }
+    const projectIdMatch = labelKey.match(/projectId='([^']+)'/i);
+    const projectNameMatch = labelKey.match(/projectName='([^']+)'/i);
+    const objectIdMatch = labelKey.match(/objectId=([^,}]+)/i);
+    return {
+      projectId: projectIdMatch?.[1],
+      projectName: projectNameMatch?.[1],
+      objectId: objectIdMatch?.[1]
+    };
+  }
+
+  private parseBaselineLabel(labelKey: string | null): { objectId?: string; status?: string } {
+    if (!labelKey) {
+      return {};
+    }
+    const objectIdMatch = labelKey.match(/ObjectId=([^,}]+)/i);
+    const statusMatch = labelKey.match(/Status='([^']+)'/i);
+    return {
+      objectId: objectIdMatch?.[1],
+      status: statusMatch?.[1]
+    };
+  }
+
+  private formatTitle(projectId: string, projectName: string, fallback: string): string {
+    const label = [projectId, projectName].filter((value) => value).join(' - ');
+    return label || fallback;
+  }
+
+  private computeActualUnits(assignment: any, plannedUnits: number, remainingUnits: number): number {
+    const actualUnitsRaw = assignment?.actualUnits;
+    if (actualUnitsRaw !== undefined && actualUnitsRaw !== null && actualUnitsRaw !== '') {
+      return this.toNumber(actualUnitsRaw);
+    }
+    if (Number.isFinite(plannedUnits) && Number.isFinite(remainingUnits)) {
+      return plannedUnits - remainingUnits;
+    }
+    return 0;
+  }
+
+  private toNumber(value: unknown): number {
+    const numberValue = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(numberValue) ? numberValue : 0;
   }
 
   exportPivotTaskExcel(): void {
