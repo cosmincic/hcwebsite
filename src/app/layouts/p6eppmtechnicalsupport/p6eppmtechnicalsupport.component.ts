@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { SeoService } from '../project-management-blog/seo.service';
 
 @Component({
   selector: 'app-p6eppmtechnicalsupport',
@@ -7,9 +8,16 @@ import { Meta, Title } from '@angular/platform-browser';
   templateUrl: './p6eppmtechnicalsupport.component.html',
   styleUrl: './p6eppmtechnicalsupport.component.css'
 })
-export class P6eppmtechnicalsupportComponent {
+export class P6eppmtechnicalsupportComponent implements OnInit, OnDestroy {
 
-  constructor(private meta: Meta, private title: Title) {}
+  private readonly canonicalUrl = 'https://www.project-management-services.com/p6-eppm-technical-support';
+  private readonly jsonLdId = 'p6eppm-technical-support-jsonld';
+
+  constructor(
+    private meta: Meta,
+    private title: Title,
+    private seoService: SeoService
+  ) {}
 
   // ngOnInit(): void {
   //     this.title.setTitle('Primavera P6 EPPM Support & Consulting | Project-Management-Services');
@@ -37,17 +45,19 @@ export class P6eppmtechnicalsupportComponent {
 
     this.meta.addTags([
       { name: 'description', content: 'Expert Primavera P6 EPPM support, installation, training & integration. Boost performance with trusted Oracle project management specialists.' },
-      // ... all your other meta tags here
+      { name: 'robots', content: 'index, follow' }
     ]);
+
+    this.seoService.setCanonicalUrl(this.canonicalUrl);
 
     // ✅ Structured data for Google Rich Results
     const schema = {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
       "name": "Primavera P6 EPPM Support & Consulting",
-      "url": "https://project-management-services.com/primavera-p6-eppm-support",
-      "logo": "https://project-management-services.com/assets/logo.png",
-      "image": "https://project-management-services.com/assets/og-primavera-support.jpg",
+      "url": this.canonicalUrl,
+      "logo": "https://www.project-management-services.com/assets/logo.png",
+      "image": "https://www.project-management-services.com/assets/og-primavera-support.jpg",
       "description": "Expert Oracle Primavera P6 EPPM support, including installation, configuration, user training, troubleshooting, and system integration.",
       "areaServed": {
         "@type": "Country",
@@ -56,7 +66,7 @@ export class P6eppmtechnicalsupportComponent {
       "provider": {
         "@type": "Organization",
         "name": "Project-Management-Services.com",
-        "url": "https://project-management-services.com/"
+        "url": "https://www.project-management-services.com/"
       },
       "telephone": "+40 730 192 088",
       "sameAs": [
@@ -70,9 +80,22 @@ export class P6eppmtechnicalsupportComponent {
       }
     };
 
+    const existingScript = document.getElementById(this.jsonLdId);
+    if (existingScript) {
+      existingScript.remove();
+    }
+
     const script = document.createElement('script');
     script.type = 'application/ld+json';
+    script.id = this.jsonLdId;
     script.text = JSON.stringify(schema);
     document.head.appendChild(script);
+  }
+
+  ngOnDestroy(): void {
+    const existingScript = document.getElementById(this.jsonLdId);
+    if (existingScript) {
+      existingScript.remove();
+    }
   }
 }
