@@ -28,8 +28,8 @@ export class EmailMessageService {
     });
 
     return this.httpClient.post<EmailResponse>(
-      // `http://localhost:8080/send-mail/send/hcsoftware91@gmail.com`,
-      `https://reports-production-eppm.up.railway.app/send-mail/send/hcsoftware91@gmail.com`,
+      `http://p6eppm.go.ro:9790/send-mail/send/hcsoftware91@gmail.com`,
+      // `https://reports-production-eppm.up.railway.app/send-mail/send/hcsoftware91@gmail.com`,
       mailModel,
       { 
         headers,

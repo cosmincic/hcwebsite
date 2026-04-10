@@ -19,7 +19,7 @@ export interface GanttTask {
 })
 export class ProjectSelectService {
 
-  private baseUrl = 'https://contactemail-production.up.railway.app/project-upload';
+  private baseUrl = 'http://p6eppm.go.ro:9790/project-upload';
 
     
 

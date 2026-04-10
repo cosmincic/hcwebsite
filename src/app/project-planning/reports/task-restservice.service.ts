@@ -8,7 +8,7 @@ export class TaskRestserviceService {
 
   // private baseUrl = 'http://localhost:8080/project-upload';
 
-  private baseUrl = 'https://contactemail-production.up.railway.app/project-upload';
+  private baseUrl = 'http://p6eppm.go.ro:9790/project-upload';
 
   constructor(private readonly httpClient: HttpClient) {}
 
